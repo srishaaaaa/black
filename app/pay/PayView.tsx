@@ -143,7 +143,7 @@ export default function PayView({
                 New QR in <b className="text-black">{mm}:{ss}</b>.
               </p>
 
-              <a href={apps!.any} className="block text-center text-xs font-bold text-[#0B0B0B] underline">
+              <a href={apps!.any} className="block text-center text-xs font-bold text-shop underline">
                 Open in another UPI app
               </a>
             </>

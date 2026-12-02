@@ -51,10 +51,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${poppins.variable} ${playfair.variable} h-full antialiased`}
     >
       <head>
         <link rel="manifest" href="/manifest.json" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var c=localStorage.getItem('shop-card-color');if(c&&/^#[0-9a-f]{6}$/i.test(c)){var v=parseInt(c.slice(1,3),16)+' '+parseInt(c.slice(3,5),16)+' '+parseInt(c.slice(5,7),16);var s=document.documentElement.style;s.setProperty('--shop-card-rgb',v);s.setProperty('--shop-deep-rgb',v)}}catch(e){}`,
+          }}
+        />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Mr.Black men's wear" />

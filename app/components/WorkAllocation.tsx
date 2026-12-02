@@ -1032,7 +1032,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
       {/* 4 Top Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
         {[
-          { label: 'Total Jobs',        value: stats.totalJobs,        bg: 'from-[#FAF3DC] to-rose-50',     icon: <Briefcase size={18} className="text-[#0B0B0B]" /> },
+          { label: 'Total Jobs',        value: stats.totalJobs,        bg: 'from-[#FAF3DC] to-rose-50',     icon: <Briefcase size={18} className="text-shop" /> },
           { label: 'Total Staff',       value: stats.totalStaff,       bg: 'from-purple-50 to-violet-50', icon: <Users size={18} className="text-purple-500" /> },
           { label: 'Assignments',      value: stats.totalAssignments, bg: 'from-blue-50 to-indigo-50',   icon: <ClipboardList size={18} className="text-blue-500" /> },
           { label: 'Units Completed',   value: `${stats.totalUnitsDone} / ${stats.totalUnitsAssigned}`, bg: 'from-emerald-50 to-teal-50', icon: <BarChart2 size={18} className="text-emerald-500" /> },
@@ -1077,8 +1077,8 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
             {/* Date filter controls */}
             <div className="flex items-center gap-1.5 flex-wrap ml-auto mr-2">
               {/* Calendar Date Picker */}
-              <div className="relative flex items-center gap-1.5 border border-gray-200 rounded-xl px-2.5 py-1.5 bg-gray-50 hover:bg-white hover:border-[#0B0B0B]/40 transition-colors cursor-pointer">
-                <Calendar size={13} className="text-[#0B0B0B] shrink-0" />
+              <div className="relative flex items-center gap-1.5 border border-gray-200 rounded-xl px-2.5 py-1.5 bg-gray-50 hover:bg-white hover:border-shop/40 transition-colors cursor-pointer">
+                <Calendar size={13} className="text-shop shrink-0" />
                 <input
                   type="date"
                   value={dashSelectedDate}
@@ -1114,7 +1114,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                     onClick={() => { setDashDatePreset(p.id); setDashSelectedDate('') }}
                     className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all ${
                       dashDatePreset === p.id && !dashSelectedDate
-                        ? (p.id === 'overdue' ? 'bg-red-500 text-white shadow-sm' : 'bg-white text-[#0B0B0B] shadow-sm')
+                        ? (p.id === 'overdue' ? 'bg-red-500 text-white shadow-sm' : 'bg-white text-shop shadow-sm')
                         : 'text-gray-500 hover:text-gray-800'
                     }`}
                   >
@@ -1147,7 +1147,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
 
           {/* Active filter indicator */}
           {(dashSelectedDate || dashDatePreset !== 'all') && (
-            <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-[#0B0B0B]">
+            <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-shop">
               <Filter size={11} />
               <span>Showing {filteredAndSortedDashboardAssignments.length} of {assignments.length} assignments</span>
               <button
@@ -1182,7 +1182,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                       <span className="mx-2 text-gray-300">|</span>
                       <span className="text-emerald-600 font-black">Done: {a.completedQuantity}</span>
                       <span className="mx-2 text-gray-300">|</span>
-                      <span className="text-[#0B0B0B] font-black">Left: {remaining}</span>
+                      <span className="text-shop font-black">Left: {remaining}</span>
                     </div>
                     <div className="w-32 hidden md:block">
                       <ProgressBar completed={a.completedQuantity} total={a.totalQuantity} />
@@ -1206,7 +1206,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         </h3>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
-            className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+            className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
             placeholder="e.g. Shirt Stitching, Trouser Alteration…"
             value={jobForm.title}
             onChange={e => { setJobForm({ title: e.target.value }); setJobError('') }}
@@ -1248,7 +1248,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                 <p className="flex-1 text-sm sm:text-base font-bold text-gray-900">{j.title}</p>
                 <div className="flex items-center gap-1.5">
                   <button onClick={() => startEditJob(j)}
-                    className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:border-[#0B0B0B] hover:text-[#0B0B0B] transition-colors cursor-pointer">
+                    className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:border-shop hover:text-shop transition-colors cursor-pointer">
                     <Edit2 size={13} />
                   </button>
                   <button onClick={() => void deleteJob(j.id)}
@@ -1272,13 +1272,13 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
-            className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+            className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
             placeholder="Full Name (e.g. Priya S)"
             value={staffForm.name}
             onChange={e => { setStaffForm(f => ({ ...f, name: e.target.value })); setStaffError('') }}
           />
           <input
-            className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+            className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
             placeholder="Experience (e.g. 5 Years – Tailoring Specialist)"
             value={staffForm.experience}
             onChange={e => setStaffForm(f => ({ ...f, experience: e.target.value }))}
@@ -1304,7 +1304,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         <div className="relative flex-1">
           <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop transition-all"
             placeholder="Search staff by name or code…"
             value={staffSearch}
             onChange={e => setStaffSearch(e.target.value)}
@@ -1312,7 +1312,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         </div>
 
         <div className="flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-2xs shrink-0">
-          <ArrowUpDown size={13} className="text-[#0B0B0B] shrink-0" />
+          <ArrowUpDown size={13} className="text-shop shrink-0" />
           <select
             className="bg-transparent text-xs sm:text-sm font-semibold text-gray-700 focus:outline-none cursor-pointer"
             value={staffSortBy}
@@ -1329,7 +1329,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
             title={staffSortOrder === 'asc' ? 'Ascending (Click for Descending)' : 'Descending (Click for Ascending)'}
             className="p-1 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors cursor-pointer"
           >
-            {staffSortOrder === 'asc' ? <ArrowUp size={13} className="text-[#0B0B0B]" /> : <ArrowDown size={13} className="text-[#0B0B0B]" />}
+            {staffSortOrder === 'asc' ? <ArrowUp size={13} className="text-shop" /> : <ArrowDown size={13} className="text-shop" />}
           </button>
         </div>
       </div>
@@ -1368,7 +1368,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button onClick={() => startEditStaff(s)}
-                      className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:border-[#0B0B0B] hover:text-[#0B0B0B] transition-colors cursor-pointer">
+                      className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:border-shop hover:text-shop transition-colors cursor-pointer">
                       <Edit2 size={13} />
                     </button>
                     <button onClick={() => void deleteStaff(s.id)}
@@ -1397,7 +1397,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            className="pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] transition-all"
+            className="pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop transition-all"
             placeholder="Search…"
             value={asgnSearch}
             onChange={e => setAsgnSearch(e.target.value)}
@@ -1405,7 +1405,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         </div>
 
         <select
-          className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 focus:outline-none focus:border-[#0B0B0B]"
+          className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 focus:outline-none focus:border-shop"
           value={asgnFilterStatus}
           onChange={e => setAsgnFilterStatus(e.target.value as typeof asgnFilterStatus)}
         >
@@ -1417,7 +1417,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         </select>
 
         <select
-          className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 focus:outline-none focus:border-[#0B0B0B]"
+          className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 focus:outline-none focus:border-shop"
           value={asgnFilterStaff}
           onChange={e => setAsgnFilterStaff(e.target.value)}
         >
@@ -1426,7 +1426,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
         </select>
 
         <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
-          <ArrowUpDown size={13} className="text-[#0B0B0B] shrink-0" />
+          <ArrowUpDown size={13} className="text-shop shrink-0" />
           <span className="text-xs font-bold text-gray-700 uppercase tracking-wider hidden md:inline">Sort:</span>
           <select
             className="bg-transparent text-xs sm:text-sm font-semibold text-gray-800 focus:outline-none cursor-pointer"
@@ -1441,10 +1441,10 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
           </select>
           <button
             onClick={() => setAsgnSortOrder(o => o === 'asc' ? 'desc' : 'asc')}
-            className="p-1 rounded-lg hover:bg-white text-gray-600 hover:text-[#0B0B0B] transition-colors border border-transparent hover:border-gray-200 cursor-pointer"
+            className="p-1 rounded-lg hover:bg-white text-gray-600 hover:text-shop transition-colors border border-transparent hover:border-gray-200 cursor-pointer"
             title={`Toggle direction (${asgnSortOrder === 'asc' ? 'Ascending' : 'Descending'})`}
           >
-            {asgnSortOrder === 'asc' ? <ArrowUp size={12} className="text-[#0B0B0B]" /> : <ArrowDown size={12} className="text-[#0B0B0B]" />}
+            {asgnSortOrder === 'asc' ? <ArrowUp size={12} className="text-shop" /> : <ArrowDown size={12} className="text-shop" />}
           </button>
         </div>
 
@@ -1461,7 +1461,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
           className="flex items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-2 text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-50 ml-auto cursor-pointer"
           title="Refresh assignments"
         >
-          <RefreshCw size={13} className={isSyncing ? 'animate-spin text-[#0B0B0B]' : ''} />
+          <RefreshCw size={13} className={isSyncing ? 'animate-spin text-shop' : ''} />
           <span className="hidden sm:inline">Sync</span>
         </button>
 
@@ -1505,11 +1505,11 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
 
                     <div className="flex items-center gap-4 text-xs sm:text-sm text-gray-900 font-semibold flex-wrap">
                       <span className="flex items-center gap-1">
-                        <Users size={12} className="text-[#0B0B0B]" /> {getStaffName(a.staffId)}
+                        <Users size={12} className="text-shop" /> {getStaffName(a.staffId)}
                       </span>
                       {a.deadline && (
                         <span className={`flex items-center gap-1 ${isOverdue ? 'text-red-700 font-black' : 'text-gray-600'}`}>
-                          <Clock size={12} className={isOverdue ? 'text-red-600' : 'text-[#0B0B0B]'} />
+                          <Clock size={12} className={isOverdue ? 'text-red-600' : 'text-shop'} />
                           Due: {new Date(a.deadline).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </span>
                       )}
@@ -1528,8 +1528,8 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                       </div>
                       <span className="text-gray-300">|</span>
                       <div>
-                        <span className="text-[#0B0B0B] font-medium">Remaining: </span>
-                        <span className="text-[#0B0B0B] font-black">{remaining} {a.unit}</span>
+                        <span className="text-shop font-medium">Remaining: </span>
+                        <span className="text-shop font-black">{remaining} {a.unit}</span>
                       </div>
                       <span className="text-gray-300">|</span>
                       <div>
@@ -1588,7 +1588,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                       </button>
                     )}
                     <button onClick={() => startEditAsgn(a)}
-                      className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:border-[#0B0B0B] hover:text-[#0B0B0B] transition-colors cursor-pointer">
+                      className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:border-shop hover:text-shop transition-colors cursor-pointer">
                       <Edit2 size={13} />
                     </button>
                     <button onClick={() => void deleteAsgn(a.id)}
@@ -1627,7 +1627,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
               <label className="block">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1.5 block">Job Type *</span>
                 <select
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
                   value={asgnForm.jobId}
                   onChange={e => setAsgnForm(f => ({ ...f, jobId: e.target.value }))}
                 >
@@ -1639,7 +1639,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
               <label className="block">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1.5 block">Assign To *</span>
                 <select
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
                   value={asgnForm.staffId}
                   onChange={e => setAsgnForm(f => ({ ...f, staffId: e.target.value }))}
                 >
@@ -1657,7 +1657,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                     min="1"
                     step="1"
                     inputMode="numeric"
-                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
                     value={asgnForm.totalQuantity}
                     onChange={e => handleTotalQuantityChange(e.target.value)}
                     onBlur={() => {
@@ -1672,7 +1672,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                 <label className="block">
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1.5 block">Unit</span>
                   <select
-                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
                     value={asgnForm.unit}
                     onChange={e => setAsgnForm(f => ({ ...f, unit: e.target.value }))}
                   >
@@ -1691,7 +1691,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
               <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-100 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Completed Quantity</span>
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF7EE] text-[#0B0B0B] border border-[#0B0B0B]/20">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF7EE] text-shop border border-shop/20">
                     Remaining: {modalRemaining} {asgnForm.unit}
                   </span>
                 </div>
@@ -1702,7 +1702,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                     max={modalTotal}
                     step="1"
                     inputMode="numeric"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm sm:text-base font-bold text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] transition-all"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm sm:text-base font-bold text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop transition-all"
                     value={asgnForm.completedQuantity}
                     onChange={e => handleCompletedQuantityChange(e.target.value)}
                     onBlur={() => {
@@ -1731,7 +1731,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1.5 block">Deadline</span>
                   <input
                     type="date"
-                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
                     value={asgnForm.deadline}
                     onChange={e => setAsgnForm(f => ({ ...f, deadline: e.target.value }))}
                   />
@@ -1740,7 +1740,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                 <label className="block">
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1.5 block">Status (Auto-Synced)</span>
                   <select
-                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
                     value={asgnForm.status}
                     onChange={e => setAsgnForm(f => ({ ...f, status: e.target.value as AssignmentStatus }))}
                   >
@@ -1756,7 +1756,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1.5 block">Notes / Instructions</span>
                 <textarea
                   rows={2}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all resize-none"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-sm placeholder:text-gray-400 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all resize-none"
                   placeholder="Optional customer specifications, pattern notes…"
                   value={asgnForm.notes}
                   onChange={e => setAsgnForm(f => ({ ...f, notes: e.target.value }))}
@@ -1786,7 +1786,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
         <h3 className="text-base font-bold text-gray-900 uppercase tracking-wider mb-3">Staff Portal — Select Your Profile</h3>
         <select
-          className="w-full sm:max-w-xs rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/15 transition-all"
+          className="w-full sm:max-w-xs rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 transition-all"
           value={portalStaffId}
           onChange={e => handleSelectStaff(e.target.value)}
         >
@@ -1845,7 +1845,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                           onClick={() => setPortalSortBy(tab.id)}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             portalSortBy === tab.id
-                              ? 'bg-white text-[#0B0B0B] shadow-2xs font-black'
+                              ? 'bg-white text-shop shadow-2xs font-black'
                               : 'text-gray-600 hover:text-gray-900'
                           }`}
                         >
@@ -1856,10 +1856,10 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
 
                     <button
                       onClick={() => setPortalSortOrder(o => o === 'asc' ? 'desc' : 'asc')}
-                      className="flex items-center gap-1 px-2 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white text-xs font-bold text-gray-700 hover:text-[#0B0B0B] transition-colors cursor-pointer"
+                      className="flex items-center gap-1 px-2 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white text-xs font-bold text-gray-700 hover:text-shop transition-colors cursor-pointer"
                       title={`Direction: ${portalSortOrder === 'asc' ? 'Ascending' : 'Descending'}`}
                     >
-                      {portalSortOrder === 'asc' ? <ArrowUp size={12} className="text-[#0B0B0B]" /> : <ArrowDown size={12} className="text-[#0B0B0B]" />}
+                      {portalSortOrder === 'asc' ? <ArrowUp size={12} className="text-shop" /> : <ArrowDown size={12} className="text-shop" />}
                       <span className="hidden md:inline uppercase text-[9px]">{portalSortOrder}</span>
                     </button>
                   </div>
@@ -1867,11 +1867,11 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
 
                 {/* Row 2: Date Filter Toolbar */}
                 <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-gray-100">
-                  <Calendar size={13} className="text-[#0B0B0B] shrink-0" />
+                  <Calendar size={13} className="text-shop shrink-0" />
                   <span className="text-xs font-bold text-gray-600 uppercase tracking-wider shrink-0">Filter by Due:</span>
 
                   {/* Calendar Date Picker */}
-                  <div className="flex items-center gap-1.5 border border-gray-200 rounded-xl px-2.5 py-1.5 bg-gray-50 hover:border-[#0B0B0B]/40 transition-colors">
+                  <div className="flex items-center gap-1.5 border border-gray-200 rounded-xl px-2.5 py-1.5 bg-gray-50 hover:border-shop/40 transition-colors">
                     <input
                       type="date"
                       value={portalSelectedDate}
@@ -1906,7 +1906,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                         onClick={() => { setPortalDatePreset(p.id); setPortalSelectedDate('') }}
                         className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                           portalDatePreset === p.id && !portalSelectedDate
-                            ? (p.id === 'overdue' ? 'bg-red-500 text-white shadow-sm' : 'bg-white text-[#0B0B0B] shadow-sm')
+                            ? (p.id === 'overdue' ? 'bg-red-500 text-white shadow-sm' : 'bg-white text-shop shadow-sm')
                             : 'text-gray-500 hover:text-gray-800'
                         }`}
                       >
@@ -1932,7 +1932,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
 
                 {/* Active filter chip */}
                 {(portalSelectedDate || portalDatePreset !== 'all') && (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#0B0B0B]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-shop">
                     <Filter size={11} />
                     <span>Filtered: {filteredAndSortedPortalAssignments.length} of {portalAssignments.length} tasks</span>
                     <button
@@ -1947,7 +1947,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                 <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
                   <Calendar size={30} className="mx-auto mb-2 text-gray-200" />
                   <p className="text-sm font-medium text-gray-400">No tasks match the selected date filter.</p>
-                  <button onClick={() => { setPortalSelectedDate(''); setPortalDatePreset('all') }} className="mt-2 text-xs font-bold text-[#0B0B0B] hover:underline cursor-pointer">Clear filter</button>
+                  <button onClick={() => { setPortalSelectedDate(''); setPortalDatePreset('all') }} className="mt-2 text-xs font-bold text-shop hover:underline cursor-pointer">Clear filter</button>
                 </div>
               ) : filteredAndSortedPortalAssignments.map(a => {
                 const isOverdue = isAssignmentOverdue(a)
@@ -1971,7 +1971,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                         </div>
                         {a.deadline && (
                           <p className={`mt-1 text-xs sm:text-sm font-semibold flex items-center gap-1 ${isOverdue ? 'text-red-600 font-black' : 'text-gray-600'}`}>
-                            <Clock size={13} className={isOverdue ? 'text-red-600' : 'text-[#0B0B0B]'} />
+                            <Clock size={13} className={isOverdue ? 'text-red-600' : 'text-shop'} />
                             Due: {new Date(a.deadline).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                           </p>
                         )}
@@ -1990,9 +1990,9 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                         <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 block">Completed</span>
                         <span className="text-base sm:text-lg font-black text-emerald-700">{a.completedQuantity} {a.unit}</span>
                       </div>
-                      <div className="p-2 bg-[#FFF7EE] rounded-xl shadow-2xs border border-[#0B0B0B]/20">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#0B0B0B] block">Remaining</span>
-                        <span className="text-base sm:text-lg font-black text-[#0B0B0B]">{remaining} {a.unit}</span>
+                      <div className="p-2 bg-[#FFF7EE] rounded-xl shadow-2xs border border-shop/20">
+                        <span className="text-xs font-bold uppercase tracking-wider text-shop block">Remaining</span>
+                        <span className="text-base sm:text-lg font-black text-shop">{remaining} {a.unit}</span>
                       </div>
                     </div>
 
@@ -2060,7 +2060,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                       <button
                         onClick={() => void updateCompletedUnits(a.id, currentCounter)}
                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm transition-all cursor-pointer ${
-                          isUnsaved ? 'scale-102 ring-2 ring-[#0B0B0B]/40' : 'opacity-90'
+                          isUnsaved ? 'scale-102 ring-2 ring-shop/40' : 'opacity-90'
                         }`}
                         style={{ background: '#0B0B0B' }}
                       >
@@ -2113,7 +2113,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2.5 text-[28px] md:text-3xl font-black text-[#111111] tracking-tight leading-tight">
-            <span className="w-1.5 h-8 rounded-full bg-[#0B0B0B] flex-shrink-0 inline-block" />
+            <span className="w-1.5 h-8 rounded-full bg-shop flex-shrink-0 inline-block" />
             <span>{isAdmin ? "Work Allocation" : "Work Allocation — My Tasks"}</span>
           </h2>
           <p className="text-sm font-medium text-gray-500 leading-snug mt-1 ml-4">
@@ -2134,7 +2134,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
             disabled={isSyncing}
             className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-gray-700 hover:bg-gray-50 shadow-2xs transition-colors cursor-pointer"
           >
-            <RefreshCw size={13} className={isSyncing ? 'animate-spin text-[#0B0B0B]' : ''} />
+            <RefreshCw size={13} className={isSyncing ? 'animate-spin text-shop' : ''} />
             <span className="hidden sm:inline">Refresh Data</span>
           </button>
         </div>
@@ -2198,7 +2198,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
             onClick={() => setActiveView(v.id as typeof activeView)}
             className={[
               'flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer',
-              activeView === v.id ? 'bg-white shadow-sm text-[#0B0B0B]' : 'text-gray-500 hover:text-gray-700',
+              activeView === v.id ? 'bg-white shadow-sm text-shop' : 'text-gray-500 hover:text-gray-700',
             ].join(' ')}
           >
             {v.icon}{v.label}

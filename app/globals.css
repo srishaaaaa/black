@@ -13,6 +13,10 @@
   --tertiary: #FAF3DC;
 }
 
+@theme inline {
+  --color-shop: rgb(var(--shop-card-rgb));
+}
+
 body {
   font-family: var(--font-poppins), system-ui, -apple-system, "Segoe UI", sans-serif;
   background-color: #FFFFFF;
@@ -29,7 +33,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #0B0B0B;
+  background: rgb(var(--shop-card-rgb));
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {

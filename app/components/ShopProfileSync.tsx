@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { applyShopProfile, isProfileStale, profileFromSettings } from "@/lib/brand";
+import { applyShopTheme } from "@/lib/shopTheme";
 import { fetchStoreSettings } from "@/app/pos/actions";
 
 /**
@@ -18,6 +19,7 @@ export default function ShopProfileSync() {
       try {
         const row = await fetchStoreSettings();
         if (cancelled || !row) return;
+        if (row.card_color) applyShopTheme(row.card_color);
         const profile = profileFromSettings(row);
         const stale = isProfileStale(profile);
         applyShopProfile(profile);

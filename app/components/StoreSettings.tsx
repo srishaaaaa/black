@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode } from 'lucide-react';
+import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload } from 'lucide-react';
 import {
   BRAND_ADDRESS,
   BRAND_EMAIL,
@@ -19,6 +19,7 @@ import {
 } from '@/lib/brand';
 import { buildPayPageLink, fillUpiMessage, isValidUpiId, siteBaseUrl } from '@/lib/upi';
 import { fetchStoreSettings, saveStoreSettings } from '@/app/pos/actions';
+import { applyShopTheme, CARD_COLOR_PRESETS, isValidHex, normalizeHex } from '@/lib/shopTheme';
 
 type FormState = {
   logoUrl: string;
@@ -54,11 +55,33 @@ const toForm = (settings: any): FormState => ({
   upiMessage: settings?.upi_message || DEFAULT_UPI_MESSAGE,
 });
 
+/** Shrinks an uploaded logo to a small PNG data URL so it can be stored in the settings row. */
+const fileToLogoDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('That file is not a valid image'));
+      img.onload = () => {
+        const max = 384;
+        const ratio = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * ratio));
+        canvas.height = Math.max(1, Math.round(img.height * ratio));
+        canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+
 const digitsOf = (value: string) => value.replace(/\D/g, '');
 
 const SectionTitle = ({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) => (
   <div className="mb-4 flex items-start gap-2.5">
-    <span className="mt-0.5 text-[#0B0B0B]">{icon}</span>
+    <span className="mt-0.5 text-shop">{icon}</span>
     <div>
       <h3 className="text-base sm:text-lg font-bold text-[#111111]">{title}</h3>
       {hint && <p className="text-xs font-medium text-gray-500">{hint}</p>}
@@ -116,7 +139,26 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     setFeedback(null);
   };
 
+  const setColor = (hex: string) => {
+    set('cardColor', hex);
+    if (isValidHex(hex)) applyShopTheme(normalizeHex(hex)); // live preview
+  };
+
+  const handleLogoFile = async (file?: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'error', message: 'Please choose an image file (PNG, JPG or SVG)' });
+      return;
+    }
+    try {
+      set('logoUrl', await fileToLogoDataUrl(file));
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err?.message || 'Could not use that image' });
+    }
+  };
+
   const handleReset = () => {
+    applyShopTheme(toForm(settings).cardColor);
     setForm(toForm(settings));
     setErrors({});
     setFeedback(null);
@@ -136,8 +178,9 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     }
 
     if (!form.address.trim()) errs.address = 'Shop address is required';
+    if (!isValidHex(form.cardColor)) errs.cardColor = 'Enter a valid colour, e.g. #0B0B0B';
 
-    if (form.upiId.trim() && !isValidUpiId(form.upiId)) errs.upiId = 'Enter a valid UPI ID, e.g. 63812 67329@okaxis';
+    if (form.upiId.trim() && !isValidUpiId(form.upiId)) errs.upiId = 'Enter a valid UPI ID, e.g. 6381267329@okaxis';
     const gDigits = digitsOf(form.gpayNumber);
     if (gDigits && (gDigits.length < 10 || gDigits.length > 15)) errs.gpayNumber = 'Enter a valid 10-digit number';
 
@@ -163,8 +206,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         email: form.email,
         address: form.address,
         instagramId: form.instagramId,
-        logoUrl: BRAND_LOGO,
-        cardColor: '#0B0B0B',
+        logoUrl: form.logoUrl || BRAND_LOGO,
+        cardColor: normalizeHex(form.cardColor) || '#0B0B0B',
         upiId: form.upiId,
         upiPayeeName: form.upiPayeeName,
         gpayNumber: form.gpayNumber,
@@ -172,7 +215,9 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       });
 
       if (res.success) {
-        applyShopProfile(profileFromSettings({ ...form, logoUrl: BRAND_LOGO }));
+        applyShopTheme(normalizeHex(form.cardColor));
+        applyShopProfile(profileFromSettings({ ...form }));
+        setSettings((prev: any) => ({ ...(prev || {}), card_color: normalizeHex(form.cardColor), logo_url: form.logoUrl }));
         setFeedback({ type: 'success', message: 'Store profile saved successfully!' });
         setTimeout(() => setFeedback(null), 4000);
       } else {
@@ -191,7 +236,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2.5 text-[26px] font-black text-[#111111] tracking-tight leading-tight">
-            <span className="w-1.5 h-7 rounded-full bg-[#0B0B0B] flex-shrink-0 inline-block" />
+            <span className="w-1.5 h-7 rounded-full bg-shop flex-shrink-0 inline-block" />
             <span>Store Settings</span>
           </h2>
           <p className="text-sm font-medium text-gray-600 leading-snug">
@@ -212,7 +257,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             type="button"
             onClick={handleSave}
             disabled={saving || loading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0B] px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:brightness-95 active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-shop px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:brightness-95 active:scale-95 disabled:opacity-50"
           >
             <Save size={14} />
             {saving ? 'Saving...' : 'Save Settings'}
@@ -239,20 +284,30 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
           <div className="space-y-4">
             <div className="flex items-center gap-4 p-3.5 bg-gray-50/80 rounded-2xl border border-gray-100">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#FDF1E6] ring-1 ring-[#B8893E]/40 shadow-sm">
-                <img src={BRAND_LOGO} alt="Mr.Black men's wear logo" className="block h-full w-full object-contain p-1.5" />
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-black ring-1 ring-[#B8893E]/40 shadow-sm">
+                <img src={form.logoUrl || BRAND_LOGO} alt="Shop logo" className="block h-full w-full object-contain p-1.5" />
               </div>
-              <div>
-                <p className="text-sm font-bold text-gray-900">Official Brand Logo</p>
-                <p className="text-xs font-medium text-gray-500">
-                  Permanently locked brand emblem for receipts, invoices & billing
-                </p>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-gray-900">Company Logo</p>
+                <p className="text-xs font-medium text-gray-500">Shown on receipts, invoices and the app. Square PNG works best.</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-shop px-3.5 py-1.5 text-xs font-bold text-white hover:brightness-110">
+                    <Upload size={13} /> Upload logo
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => { handleLogoFile(e.target.files?.[0]); e.target.value = ''; }} />
+                  </label>
+                  {form.logoUrl !== DEFAULT_SHOP_PROFILE.logoUrl && (
+                    <button type="button" onClick={() => set('logoUrl', DEFAULT_SHOP_PROFILE.logoUrl)} className="text-xs font-bold text-gray-500 hover:text-shop hover:underline">
+                      Use default
+                    </button>
+                  )}
+                </div>
               </div>
+            </div>
             </div>
 
             <Field label="Full Name / Proprietor" error={errors.ownerName}>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.ownerName}
                 onChange={e => set('ownerName', e.target.value)}
                 placeholder="Malini Suresh"
@@ -261,7 +316,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
             <Field label="Shop Name" error={errors.name}>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.name}
                 onChange={e => set('name', e.target.value)}
                 placeholder="Mr.Black men's wear"
@@ -270,7 +325,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
             <Field label="Business Type / Tagline">
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.businessType}
                 onChange={e => set('businessType', e.target.value)}
                 placeholder="The joy of dressing is an art"
@@ -286,7 +341,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Primary Phone Number" error={errors.phone}>
               <input
                 type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.phone}
                 onChange={e => set('phone', e.target.value)}
                 placeholder="63812 67329"
@@ -296,7 +351,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Secondary / Shop Contact Number">
               <input
                 type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.shopContact}
                 onChange={e => set('shopContact', e.target.value)}
                 placeholder="63812 67329"
@@ -306,7 +361,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Email Address" error={errors.email}>
               <input
                 type="email"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.email}
                 onChange={e => set('email', e.target.value)}
                 placeholder="mrblackmenswear09@gmail.com"
@@ -322,7 +377,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Shop Address" error={errors.address}>
               <textarea
                 rows={3}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.address}
                 onChange={e => set('address', e.target.value)}
                 placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22"
@@ -335,7 +390,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   <AtSign size={16} />
                 </span>
                 <input
-                  className="w-full pl-9 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                  className="w-full pl-9 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                   value={form.instagramId}
                   onChange={e => set('instagramId', e.target.value)}
                   placeholder="mr.blackmenswear"
@@ -348,7 +403,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 href={instagramLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B0B0B] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-shop hover:underline"
               >
                 <span>Visit Instagram Profile: {instagramLink}</span>
               </a>
@@ -366,17 +421,17 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Field label="UPI ID (where money is received)" error={errors.upiId}>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.upiId}
                 onChange={e => set('upiId', e.target.value.trim())}
-                placeholder="e.g. 63812 67329@okaxis"
+                placeholder="e.g. 6381267329@okaxis"
                 autoCapitalize="none"
                 spellCheck={false}
               />
             </Field>
             <Field label="Payee Name (shown in UPI app)">
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.upiPayeeName}
                 onChange={e => set('upiPayeeName', e.target.value)}
                 placeholder={form.name || "Mr.Black men's wear"}
@@ -385,7 +440,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="GPay Number" error={errors.gpayNumber}>
               <input
                 type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.gpayNumber}
                 onChange={e => set('gpayNumber', e.target.value)}
                 placeholder="63812 67329"
@@ -403,7 +458,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="WhatsApp Payment Message">
               <textarea
                 rows={10}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#0B0B0B] focus:ring-2 focus:ring-[#0B0B0B]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.upiMessage}
                 onChange={e => set('upiMessage', e.target.value)}
               />
@@ -411,7 +466,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 <span>
                   Use <b>{'{name}'}</b>, <b>{'{amount}'}</b>, <b>{'{shop}'}</b>, <b>{'{link}'}</b>, <b>{'{upi}'}</b>, <b>{'{gpay}'}</b>, <b>{'{bill}'}</b>.
                 </span>
-                <button type="button" onClick={() => set('upiMessage', DEFAULT_UPI_MESSAGE)} className="font-bold text-[#0B0B0B] hover:underline">
+                <button type="button" onClick={() => set('upiMessage', DEFAULT_UPI_MESSAGE)} className="font-bold text-shop hover:underline">
                   Reset to default
                 </button>
               </span>
@@ -435,6 +490,43 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
+        {/* THEME */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Main colour used for the sidebar, buttons and accents" />
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2.5">
+              {CARD_COLOR_PRESETS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  title={c}
+                  onClick={() => setColor(c)}
+                  className={`h-10 w-10 rounded-full border-2 transition-transform hover:scale-110 ${normalizeHex(form.cardColor) === c ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/40' : 'border-white ring-1 ring-gray-200'}`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+            <Field label="Custom colour" error={errors.cardColor}>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={normalizeHex(form.cardColor) || '#0B0B0B'}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="h-11 w-14 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
+                />
+                <input
+                  value={form.cardColor}
+                  onChange={(e) => setColor(e.target.value)}
+                  placeholder="#0B0B0B"
+                  maxLength={7}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm uppercase focus:border-shop focus:bg-white focus:outline-none"
+                />
+              </div>
+            </Field>
+            <p className="text-xs font-medium text-gray-500">The colour previews instantly. Click Save Settings to keep it.</p>
+          </div>
+        </div>
+
         {/* CATALOGUE OVERVIEW */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
           <SectionTitle
@@ -443,7 +535,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             hint="Live synchronized inventory from Supabase database"
           />
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[#FFF7EE] border border-[#0B0B0B]/30 px-3.5 py-1 text-xs font-bold text-[#0B0B0B]">
+            <span className="rounded-full bg-[#FFF7EE] border border-shop/30 px-3.5 py-1 text-xs font-bold text-shop">
               {productsCount} Items in Live Catalogue
             </span>
           </div>

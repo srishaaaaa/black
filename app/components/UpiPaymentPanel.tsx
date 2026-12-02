@@ -129,7 +129,7 @@ export default function UpiPaymentPanel({
         <select
           value={upiVia}
           onChange={e => onUpiViaChange(e.target.value as UpiVia)}
-          className="w-full cursor-pointer rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm font-semibold text-black outline-none focus:border-[#0B0B0B]"
+          className="w-full cursor-pointer rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm font-semibold text-black outline-none focus:border-shop"
         >
           {UPI_VIA_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
@@ -170,7 +170,7 @@ export default function UpiPaymentPanel({
             <p>Add your shop&apos;s UPI ID in Store Settings to show a scan-to-pay QR here.</p>
             {BRAND_GPAY_NUMBER && <p className="mt-1">Meanwhile the customer can pay to the GPay number <b>{BRAND_GPAY_NUMBER}</b>.</p>}
             {onOpenSettings && (
-              <button type="button" onClick={onOpenSettings} className="mt-1.5 inline-flex items-center gap-1 font-bold text-[#0B0B0B] hover:underline">
+              <button type="button" onClick={onOpenSettings} className="mt-1.5 inline-flex items-center gap-1 font-bold text-shop hover:underline">
                 <Settings size={12} /> Open Store Settings
               </button>
             )}

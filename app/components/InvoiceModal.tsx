@@ -99,7 +99,7 @@ export default function InvoiceModal({
         {/* Header Bar — Streamlined Single-Action Layout */}
         <div className="px-4 py-3 flex justify-between items-center bg-neutral-900 text-white border-b border-neutral-800 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#0B0B0B]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-shop" />
             <h3 className="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 text-white">
               <span>Invoice Preview</span>
               <span className="text-neutral-400 font-mono">#{orderId}</span>
@@ -111,7 +111,7 @@ export default function InvoiceModal({
               type="button"
               onClick={handlePrint}
               disabled={!normalizedOrder}
-              className="flex items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 bg-[#0B0B0B] hover:bg-[#1F1F1F] rounded-lg transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 bg-shop hover:bg-[#1F1F1F] rounded-lg transition-colors cursor-pointer shadow-xs disabled:opacity-50"
             >
               <Printer className="w-4 h-4" />
               <span>Print Invoice</span>
@@ -141,7 +141,7 @@ export default function InvoiceModal({
         <div className="flex-1 w-full bg-neutral-100 overflow-y-auto p-3 sm:p-6 flex flex-col items-center">
           {loading && (
             <div className="min-h-[300px] flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 text-[#0B0B0B] animate-spin" />
+              <Loader2 className="w-8 h-8 text-shop animate-spin" />
               <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                 Loading Invoice Details...
               </span>
@@ -151,7 +151,7 @@ export default function InvoiceModal({
           {error && !loading && (
             <div className="min-h-[300px] flex flex-col items-center justify-center p-6 text-center">
               <div className="w-12 h-12 rounded-xl bg-white border border-gray-200 flex items-center justify-center mb-3 text-gray-400 shadow-xs">
-                <FileText className="w-6 h-6 text-[#0B0B0B]" />
+                <FileText className="w-6 h-6 text-shop" />
               </div>
               <h4 className="text-sm font-bold text-gray-900 mb-1">Invoice Not Found</h4>
               <p className="text-xs text-gray-500 max-w-sm mb-4">{error}</p>

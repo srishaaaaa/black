@@ -367,18 +367,18 @@ export default function AdminOutstandingCreditsPage() {
       />
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#0B0B0B]/20 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-shop/20 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
                 href="/pos"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-[#0B0B0B] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-shop transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back to POS Control Panel
               </Link>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight flex items-center gap-2">
-              <CreditCard className="w-6 h-6 text-[#0B0B0B]" />
+              <CreditCard className="w-6 h-6 text-shop" />
               {BRAND_EN} — Outstanding Credits
             </h1>
             <p className="text-xs text-gray-500 mt-0.5 font-medium">
@@ -403,7 +403,7 @@ export default function AdminOutstandingCreditsPage() {
             </Link>
             <Link
               href="/admin/analytics"
-              className="px-3.5 py-2 bg-[#0B0B0B] hover:bg-[#D4AF37] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-shop hover:bg-[#D4AF37] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               Analytics
             </Link>
@@ -544,7 +544,7 @@ export default function AdminOutstandingCreditsPage() {
               placeholder="Search invoice, name, phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#0B0B0B]"
+              className="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-shop"
             />
           </div>
         </div>
@@ -625,7 +625,7 @@ export default function AdminOutstandingCreditsPage() {
                                 type="date"
                                 value={dueDateVal ? dueDateVal.slice(0, 10) : ""}
                                 onChange={(e) => handleUpdateDueDate(ord.id, e.target.value)}
-                                className="text-[11px] font-semibold text-gray-800 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#0B0B0B] cursor-pointer"
+                                className="text-[11px] font-semibold text-gray-800 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-shop cursor-pointer"
                               />
                               <div>
                                 <span

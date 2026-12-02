@@ -63,12 +63,12 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-black tracking-tight">Bill Generated</h1>
               {bt && (
-                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${bt.gstAmount > 0 ? "bg-[#0B0B0B]/10 text-[#0B0B0B]" : "bg-black/5 text-[#111827]"}`}>
+                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${bt.gstAmount > 0 ? "bg-shop/10 text-shop" : "bg-black/5 text-[#111827]"}`}>
                   {bt.gstAmount > 0 ? "GST" : "Non-GST"}
                 </span>
               )}
             </div>
-            <p className="text-[11px] font-mono font-bold text-[#0B0B0B] mt-0.5">{invoiceNo ? `#${invoiceNo}` : title}</p>
+            <p className="text-[11px] font-mono font-bold text-shop mt-0.5">{invoiceNo ? `#${invoiceNo}` : title}</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-black hover:bg-gray-100 cursor-pointer">
             <X className="w-5 h-5" />
@@ -79,16 +79,16 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-black/10 shadow-xs space-y-3">
           <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 flex justify-between items-center">
             <span>Payment Receipt</span>
-            <span className="text-[9px] font-black text-[#0B0B0B] bg-black/5 px-2 py-0.5 rounded">Credit · Unpaid</span>
+            <span className="text-[9px] font-black text-shop bg-black/5 px-2 py-0.5 rounded">Credit · Unpaid</span>
           </div>
 
           {bt && (
             <div className="space-y-1.5 pb-2 border-b border-dashed border-gray-200">
               {row("Subtotal", money(bt.subtotal))}
               {bt.manualDiscount > 0 &&
-                row(`Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`, `-${money(bt.manualDiscount)}`, "text-[#0B0B0B]")}
+                row(`Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`, `-${money(bt.manualDiscount)}`, "text-shop")}
               {bt.couponDiscount > 0 &&
-                row(`Coupon${order?.coupon_code ? ` (${order.coupon_code})` : ""}`, `-${money(bt.couponDiscount)}`, "text-[#0B0B0B]")}
+                row(`Coupon${order?.coupon_code ? ` (${order.coupon_code})` : ""}`, `-${money(bt.couponDiscount)}`, "text-shop")}
               {bt.gstAmount > 0 ? (
                 <>
                   {row(bt.taxMode === "exclusive" ? "Taxable Amount (before GST)" : "Taxable Amount", money(bt.taxableAmount))}
@@ -124,7 +124,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
         </div>
 
         {/* Collect payment */}
-        <div className="rounded-xl p-4 sm:p-5 border border-[#0B0B0B]/30 bg-[#0B0B0B]/5 space-y-3">
+        <div className="rounded-xl p-4 sm:p-5 border border-shop/30 bg-shop/5 space-y-3">
           <div className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">
             How is the customer paying {money(balance)}?
           </div>
@@ -134,7 +134,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
                 key={m}
                 onClick={() => setMode(m)}
                 className={`py-2.5 rounded-lg text-xs font-black border cursor-pointer ${
-                  mode === m ? "bg-[#0B0B0B] text-white border-[#0B0B0B]" : "bg-white text-gray-700 border-gray-200"
+                  mode === m ? "bg-shop text-white border-shop" : "bg-white text-gray-700 border-gray-200"
                 }`}
               >
                 {m === "GPAY" ? "GPay" : m === "CASH" ? "Cash" : "Split"}
@@ -187,7 +187,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
             <button
               disabled={!splitOk || busy}
               onClick={() => onConfirm({ mode, cash: cashN, gpay: gpayN })}
-              className="bg-[#0B0B0B] hover:bg-[#1F1F1F] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider disabled:opacity-40 cursor-pointer"
+              className="bg-shop hover:bg-[#1F1F1F] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider disabled:opacity-40 cursor-pointer"
             >
               {busy ? "Saving…" : "Confirm Payment"}
             </button>

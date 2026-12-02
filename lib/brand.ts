@@ -18,7 +18,7 @@ export interface ShopProfile {
   address: string
   instagramId: string
   logoUrl: string
-  /** UPI ID (VPA) that QR codes and payment links pay to, e.g. 63812 67329@okaxis */
+  /** UPI ID (VPA) that QR codes and payment links pay to, e.g. 6381267329@okaxis */
   upiId: string
   /** Name shown in the customer's UPI app; blank = shop name */
   upiPayeeName: string

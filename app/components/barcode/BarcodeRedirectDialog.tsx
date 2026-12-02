@@ -23,13 +23,13 @@ export const BarcodeRedirectDialog: React.FC<BarcodeRedirectDialogProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) handleCancel()
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0B]/70 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-shop/70 backdrop-blur-xs p-4 animate-in fade-in duration-150"
     >
       <div className="bg-white rounded-3xl w-full max-w-sm border border-[#F3F4F6] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#0B0B0B] to-[#000000] p-4 border-b border-[#C9A063]/40 flex items-center justify-between text-white">
+        <div className="bg-gradient-to-r from-shop to-[#000000] p-4 border-b border-[#C9A063]/40 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#1F1F1F] border border-[#0B0B0B] flex items-center justify-center text-white shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-[#1F1F1F] border border-shop flex items-center justify-center text-white shrink-0 shadow-sm">
               <ScanBarcode size={20} />
             </div>
             <div className="flex-1 min-w-0">
@@ -76,7 +76,7 @@ export const BarcodeRedirectDialog: React.FC<BarcodeRedirectDialogProps> = ({
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-5 py-2 text-xs font-semibold rounded-xl bg-[#0B0B0B] border border-[#0B0B0B] text-white hover:bg-[#1F1F1F] transition-all shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
+            className="px-5 py-2 text-xs font-semibold rounded-xl bg-shop border border-shop text-white hover:bg-[#1F1F1F] transition-all shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
           >
             <ShoppingCart size={14} />
             <span>Go to Billing</span>

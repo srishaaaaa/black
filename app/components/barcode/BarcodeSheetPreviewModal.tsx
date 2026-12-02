@@ -91,11 +91,11 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
   if (!isOpen) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0B0B0B]/75 backdrop-blur-sm p-0 sm:p-4 overflow-hidden animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-shop/75 backdrop-blur-sm p-0 sm:p-4 overflow-hidden animate-in fade-in duration-150">
       <div className="absolute inset-0" onClick={onClose} />
       <div className="relative z-10 bg-white rounded-none sm:rounded-3xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[92vh] border-0 sm:border border-gray-200 shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[#C9A063]/40 bg-gradient-to-r from-[#0B0B0B] to-[#000000] text-white shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[#C9A063]/40 bg-gradient-to-r from-shop to-[#000000] text-white shrink-0">
           <div>
             <h3 className="text-lg sm:text-xl font-serif font-semibold tracking-normal text-white">Print Preview</h3>
             <p className="text-[11px] sm:text-xs text-[#F6E3B4] font-semibold">
@@ -178,7 +178,7 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                 )}
                 {label.line3 && (
                   <span
-                    className="font-semibold text-[#0B0B0B] truncate max-w-full leading-none"
+                    className="font-semibold text-shop truncate max-w-full leading-none"
                     style={{ fontSize: `${Math.max(8, Math.round(cardHeightPx * 0.095))}px` }}
                   >
                     {label.line3}
@@ -217,7 +217,7 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                 onClose()
                 onPrint()
               }}
-              className="px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-[#0B0B0B] border border-[#0B0B0B] text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#1F1F1F] transition-all shadow-md flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
+              className="px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-shop border border-shop text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#1F1F1F] transition-all shadow-md flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
             >
               <Printer size={15} /> Print Labels
             </button>

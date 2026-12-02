@@ -66,6 +66,7 @@ import {
   MessageSquare,
   CreditCard,
   SlidersHorizontal,
+  Settings,
 } from "lucide-react";
 import {
   verifyPasscode,
@@ -97,6 +98,7 @@ import { Product, ProductVariant, Expense, Category, AdvanceOrderWithRelations, 
 import Attendance from "@/app/components/Attendance";
 import WorkAllocation from "@/app/components/WorkAllocation";
 import Measurements from "@/app/components/Measurements";
+import StoreSettings from "@/app/components/StoreSettings";
 import Coupons from "@/app/components/Coupons";
 import OutstandingCredits from "@/app/components/OutstandingCredits";
 import LowStockAlarmModal from "@/app/components/LowStockAlarmModal";
@@ -222,7 +224,7 @@ type VariantDraft = {
 const pfLabel =
   "block text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-1.5";
 const pfInput =
-  "w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-[#0B0B0B] rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs";
+  "w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-shop rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs";
 const pfHint = "text-[9px] text-gray-400 font-semibold mt-1";
 
 const newVariantId = () =>
@@ -429,7 +431,7 @@ const SearchableItemInput = ({
                   return (
                     <li
                       key={catItem.id}
-                      className={`px-5 py-3 border-b border-transparent last:border-0 transition-colors cursor-pointer ${idx === selectedIndex ? "bg-[#FFFFFF] border-l-4 border-l-[#0B0B0B]" : "hover:bg-[#FFFFFF] border-l-4 border-l-transparent"}`}
+                      className={`px-5 py-3 border-b border-transparent last:border-0 transition-colors cursor-pointer ${idx === selectedIndex ? "bg-[#FFFFFF] border-l-4 border-l-shop" : "hover:bg-[#FFFFFF] border-l-4 border-l-transparent"}`}
                       onMouseDown={(e) => {
                         e.preventDefault();
                         selectItem(catItem);
@@ -3315,7 +3317,7 @@ export default function POSBilling() {
     return (
       <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0B0B0B]"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-shop"></div>
           <span className="text-xs text-[#000000] font-bold uppercase tracking-wider">
             Verifying Session...
           </span>
@@ -3392,7 +3394,7 @@ export default function POSBilling() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-2xl bg-gradient-to-b from-[#E2C25A] to-[#B8922C] hover:brightness-110 active:scale-[0.98] text-[#0B0B0B] font-black text-xs uppercase tracking-[0.25em] shadow-[0_14px_34px_-10px_rgba(212,175,55,0.6)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-4 rounded-2xl bg-gradient-to-b from-[#E2C25A] to-[#B8922C] hover:brightness-110 active:scale-[0.98] text-shop font-black text-xs uppercase tracking-[0.25em] shadow-[0_14px_34px_-10px_rgba(212,175,55,0.6)] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   Authenticate
                   <ChevronRight className="w-4 h-4" />
@@ -3426,7 +3428,7 @@ export default function POSBilling() {
             <button
               type="button"
               onClick={handleInstallPwa}
-              className="bg-gradient-to-r from-[#0B0B0B] to-[#000000] hover:from-[#1F1F1F] hover:to-[#4A0822] text-[#F6E3B4] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-md"
+              className="bg-gradient-to-r from-shop to-[#000000] hover:from-[#1F1F1F] hover:to-[#4A0822] text-[#F6E3B4] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-md"
             >
               <Download className="w-3.5 h-3.5" />
               INSTALL
@@ -3678,7 +3680,7 @@ export default function POSBilling() {
           <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] border border-black/10 w-full max-w-md overflow-hidden transform animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-5 border-b border-black/10">
               <div className="flex items-center gap-2">
-                <Tag className="w-5 h-5 text-[#0B0B0B]" />
+                <Tag className="w-5 h-5 text-shop" />
                 <div>
                   <h3 className="text-base font-black text-black tracking-tight">
                     Manage Categories
@@ -3711,7 +3713,7 @@ export default function POSBilling() {
                   <input
                     type="text"
                     placeholder="e.g., Shirts, Trousers, Fabrics"
-                    className="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-[#0B0B0B] rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs"
+                    className="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-shop rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs"
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
                     onKeyDown={(e) => {
@@ -3722,7 +3724,7 @@ export default function POSBilling() {
                 <button
                   onClick={handleAddCategory}
                   disabled={isSavingCategory}
-                  className="py-2.5 px-4 bg-[#0B0B0B] hover:bg-[#27272A] text-white rounded-lg font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="py-2.5 px-4 bg-shop hover:bg-[#27272A] text-white rounded-lg font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSavingCategory ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -3749,7 +3751,7 @@ export default function POSBilling() {
                         <>
                           <input
                             type="text"
-                            className="flex-1 bg-white border border-black/15 focus:border-[#0B0B0B] rounded-lg px-3 py-1.5 text-sm font-semibold text-black focus:outline-none"
+                            className="flex-1 bg-white border border-black/15 focus:border-shop rounded-lg px-3 py-1.5 text-sm font-semibold text-black focus:outline-none"
                             value={editCategoryName}
                             onChange={(e) => setEditCategoryName(e.target.value)}
                             onKeyDown={(e) => {
@@ -3784,7 +3786,7 @@ export default function POSBilling() {
                               setEditingCategoryId(cat.id);
                               setEditCategoryName(cat.name);
                             }}
-                            className="text-[10px] font-bold text-[#0B0B0B] hover:text-white hover:bg-[#0B0B0B] border border-[#0B0B0B]/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                            className="text-[10px] font-bold text-shop hover:text-white hover:bg-shop border border-shop/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
                           >
                             <Pencil className="w-3 h-3" /> Edit
                           </button>
@@ -3812,7 +3814,7 @@ export default function POSBilling() {
             {/* Header */}
             <div className="px-6 py-5 bg-white border-b border-black/10 flex justify-between items-center">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#0B0B0B]/10 rounded-xl flex items-center justify-center text-[#0B0B0B]">
+                <div className="w-10 h-10 bg-shop/10 rounded-xl flex items-center justify-center text-shop">
                   <PackagePlus className="w-5 h-5" />
                 </div>
                 <div>
@@ -3844,7 +3846,7 @@ export default function POSBilling() {
             <div className="p-6 space-y-4 max-h-[78vh] overflow-y-auto bg-white">
               <div>
                 <label className={pfLabel}>
-                  Product Name <span className="text-[#0B0B0B]">*</span>
+                  Product Name <span className="text-shop">*</span>
                 </label>
                 <input
                   type="text"
@@ -3935,7 +3937,7 @@ export default function POSBilling() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className={pfLabel}>
-                      Original Price (₹) <span className="text-[#0B0B0B]">*</span>
+                      Original Price (₹) <span className="text-shop">*</span>
                     </label>
                     <input
                       type="number"
@@ -4011,7 +4013,7 @@ export default function POSBilling() {
                   </div>
                   <input
                     type="checkbox"
-                    className="w-5 h-5 mt-0.5 accent-[#0B0B0B] cursor-pointer shrink-0"
+                    className="w-5 h-5 mt-0.5 accent-shop cursor-pointer shrink-0"
                     checked={newCatHasVariants}
                     onChange={(e) => toggleVariants(e.target.checked)}
                   />
@@ -4098,7 +4100,7 @@ export default function POSBilling() {
                     <button
                       type="button"
                       onClick={addVariantDraft}
-                      className="px-4 py-2.5 border border-dashed border-gray-300 hover:border-[#0B0B0B] hover:text-[#0B0B0B] rounded-lg text-[10px] font-bold uppercase tracking-widest text-gray-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-4 py-2.5 border border-dashed border-gray-300 hover:border-shop hover:text-shop rounded-lg text-[10px] font-bold uppercase tracking-widest text-gray-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Variant
                     </button>
@@ -4112,7 +4114,7 @@ export default function POSBilling() {
               <label className="flex items-center gap-3 border border-black/10 rounded-xl px-4 py-3 cursor-pointer">
                 <input
                   type="checkbox"
-                  className="w-5 h-5 accent-[#0B0B0B] cursor-pointer"
+                  className="w-5 h-5 accent-shop cursor-pointer"
                   checked={newCatShowInBilling}
                   onChange={(e) => setNewCatShowInBilling(e.target.checked)}
                 />
@@ -4124,7 +4126,7 @@ export default function POSBilling() {
               <button
                 onClick={addToCatalog}
                 disabled={isSavingCatalog}
-                className="w-full py-3.5 mt-2 bg-[#0B0B0B] hover:bg-[#27272A] text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3.5 mt-2 bg-shop hover:bg-[#27272A] text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSavingCatalog ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -4148,7 +4150,7 @@ export default function POSBilling() {
 
       {/* Collapsible Left Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 bottom-0 left-0 bg-[#0B0B0B] text-[#FFFFFF] flex flex-col h-screen max-h-screen shrink-0 shadow-2xl z-40 transition-all duration-300 ease-in-out ${isSidebarOpen ? "w-64 border-r border-white/20 translate-x-0" : "w-0 min-w-0 border-r-0 -translate-x-64 overflow-hidden"}`}
+        className={`fixed lg:sticky top-0 bottom-0 left-0 bg-shop text-[#FFFFFF] flex flex-col h-screen max-h-screen shrink-0 shadow-2xl z-40 transition-all duration-300 ease-in-out ${isSidebarOpen ? "w-64 border-r border-white/20 translate-x-0" : "w-0 min-w-0 border-r-0 -translate-x-64 overflow-hidden"}`}
       >
         <div className="w-64 flex flex-col h-full shrink-0 overflow-hidden relative">
           {/* Header branding - Fixed Static Header */}
@@ -4267,7 +4269,7 @@ export default function POSBilling() {
                 <CreditCard className="w-5 h-5 shrink-0" />
                 Outstanding Credits
                 {orders.filter((o: any) => (o.is_credit || o.payment_mode === "CREDIT" || o.credit_status) && o.credit_status !== "paid").length > 0 && (
-                  <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-white text-[#0B0B0B] shadow-xs">
+                  <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-white text-shop shadow-xs">
                     {orders.filter((o: any) => (o.is_credit || o.payment_mode === "CREDIT" || o.credit_status) && o.credit_status !== "paid").length}
                   </span>
                 )}
@@ -4395,10 +4397,28 @@ export default function POSBilling() {
               <ClipboardList className="w-5 h-5 shrink-0" />
               Work Allocation
             </button>
+            {role === "admin" && (
+              <button
+                onClick={() => {
+                  setActiveTab("store_settings");
+                  setCompletedBillData(null);
+                  if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                }}
+                className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                  activeTab === "store_settings"
+                    ? "bg-white text-[#27272A] shadow-md"
+                    : "text-white/90 hover:bg-white/20 hover:text-white"
+                }`}
+              >
+                <Settings className="w-5 h-5 shrink-0" />
+                Settings
+              </button>
+            )}
           </nav>
 
           {/* Bottom Footer Section (Logout + Staff Badge) - Pinned to Bottom */}
-          <div className="flex-shrink-0 p-3 border-t border-white/20 mt-auto bg-[#0B0B0B] space-y-2">
+          <div className="flex-shrink-0 p-3 border-t border-white/20 mt-auto bg-shop space-y-2">
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-white/10 hover:bg-white/25 hover:shadow-md border border-white/20 transition-all cursor-pointer"
@@ -4433,7 +4453,7 @@ export default function POSBilling() {
                 className="w-9 h-9 bg-white border border-black/10 hover:bg-[#FFFFFF]/40 rounded-lg flex items-center justify-center transition-all shadow-sm cursor-pointer"
                 title="Open Menu"
               >
-                <Menu className="w-4.5 h-4.5 text-[#0B0B0B]" />
+                <Menu className="w-4.5 h-4.5 text-shop" />
               </button>
             )}
             <div>
@@ -4476,12 +4496,12 @@ export default function POSBilling() {
                       Bill Generated
                     </h1>
                     <span
-                      className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${completedBillData.isGst ? "bg-[#0B0B0B]/10 text-[#0B0B0B]" : "bg-black/5 text-[#111827]"}`}
+                      className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${completedBillData.isGst ? "bg-shop/10 text-shop" : "bg-black/5 text-[#111827]"}`}
                     >
                       {completedBillData.isGst ? "GST" : "Non-GST"}
                     </span>
                   </div>
-                  <p className="text-[11px] font-mono font-bold text-[#0B0B0B] mt-0.5">
+                  <p className="text-[11px] font-mono font-bold text-shop mt-0.5">
                     #{(completedBillData as any).invoice_no || (completedBillData as any).invoiceNo || completedBillData.id}
                   </p>
                 </div>
@@ -4498,7 +4518,7 @@ export default function POSBilling() {
               <div className="bg-white rounded-xl p-4 sm:p-5 border border-black/10 shadow-xs space-y-3">
                 <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 flex justify-between items-center">
                   <span>Payment Receipt</span>
-                  <span className="text-[9px] font-black text-[#0B0B0B] bg-black/5 px-2 py-0.5 rounded">
+                  <span className="text-[9px] font-black text-shop bg-black/5 px-2 py-0.5 rounded">
                     {completedBillData.paymentMode === "CREDIT"
                       ? "Credit · Unpaid"
                       : (() => {
@@ -4525,13 +4545,13 @@ export default function POSBilling() {
                         row(
                           `Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`,
                           `-${money(bt.manualDiscount)}`,
-                          "text-[#0B0B0B]",
+                          "text-shop",
                         )}
                       {bt.couponDiscount > 0 &&
                         row(
                           `Coupon${(completedBillData as any).coupon_code ? ` (${(completedBillData as any).coupon_code})` : ""}`,
                           `-${money(bt.couponDiscount)}`,
-                          "text-[#0B0B0B]",
+                          "text-shop",
                         )}
                       {bt.gstAmount > 0 ? (
                         <>
@@ -4627,7 +4647,7 @@ export default function POSBilling() {
                   onClick={() => setPrintModalData({ id: completedBillData.id, type: "invoice" })}
                   className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                  <Printer className="w-3.5 h-3.5 text-shop" />
                   Print Receipt
                 </button>
                 <button
@@ -4637,7 +4657,7 @@ export default function POSBilling() {
                   }}
                   className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Eye className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                  <Eye className="w-3.5 h-3.5 text-shop" />
                   View
                 </button>
                 <button
@@ -4711,7 +4731,7 @@ export default function POSBilling() {
                       Deposit
                     </span>
                   </div>
-                  <p className="text-[11px] font-mono font-bold text-[#0B0B0B] mt-0.5">
+                  <p className="text-[11px] font-mono font-bold text-shop mt-0.5">
                     #{advanceReceipt.id}
                   </p>
                 </div>
@@ -4756,8 +4776,8 @@ export default function POSBilling() {
                     <>
                       <div className="space-y-1.5 pb-2 border-b border-dashed border-gray-200">
                         {line("Subtotal", money(bt.subtotal))}
-                        {bt.manualDiscount > 0 && line(`Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`, `-${money(bt.manualDiscount)}`, "text-[#0B0B0B]")}
-                        {bt.couponDiscount > 0 && line(`Coupon${advanceReceipt.couponCode ? ` (${advanceReceipt.couponCode})` : ""}`, `-${money(bt.couponDiscount)}`, "text-[#0B0B0B]")}
+                        {bt.manualDiscount > 0 && line(`Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`, `-${money(bt.manualDiscount)}`, "text-shop")}
+                        {bt.couponDiscount > 0 && line(`Coupon${advanceReceipt.couponCode ? ` (${advanceReceipt.couponCode})` : ""}`, `-${money(bt.couponDiscount)}`, "text-shop")}
                         {bt.gstAmount > 0 ? (
                           <>
                             {line(bt.taxMode === "exclusive" ? "Taxable Amount (before GST)" : "Taxable Amount", money(bt.taxableAmount))}
@@ -4793,7 +4813,7 @@ export default function POSBilling() {
                   onClick={() => printAdvanceReceipt(advanceReceipt.id)}
                   className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                  <Printer className="w-3.5 h-3.5 text-shop" />
                   Print Receipt
                 </button>
                 <button
@@ -4826,7 +4846,7 @@ export default function POSBilling() {
               <div className="flex justify-between items-center py-2 border-b border-black/10 w-full">
                 <div>
                   <h2 className="flex items-center gap-2.5 text-[28px] md:text-3xl font-black text-[#111111] tracking-tight leading-tight">
-                    <span className="w-1.5 h-8 rounded-full bg-[#0B0B0B] flex-shrink-0 inline-block" />
+                    <span className="w-1.5 h-8 rounded-full bg-shop flex-shrink-0 inline-block" />
                     <span>POS Billing Panel</span>
                   </h2>
                   <p className="text-sm font-medium text-gray-500 leading-snug mt-1 ml-4">
@@ -4842,7 +4862,7 @@ export default function POSBilling() {
                   {/* Customer Details */}
                   <div className="flex-shrink-0 bg-white border border-black/10 rounded-xl p-4 sm:p-6 shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 relative overflow-hidden group">
                     <h2 className="text-base font-black flex items-center gap-3 text-[#000000] mb-6 tracking-tight">
-                      <User className="w-4 h-4 text-[#0B0B0B]" />
+                      <User className="w-4 h-4 text-shop" />
                       Customer Details
                     </h2>
 
@@ -4854,7 +4874,7 @@ export default function POSBilling() {
                         <input
                           type="text"
                           placeholder="Walk-in Customer"
-                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#0B0B0B] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-[#000000] placeholder:font-normal shadow-sm"
+                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-shop focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-[#000000] placeholder:font-normal shadow-sm"
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                         />
@@ -4867,7 +4887,7 @@ export default function POSBilling() {
                           type="tel"
                           placeholder="Enter 10-digit number"
                           maxLength={10}
-                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#0B0B0B] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-[#000000] placeholder:font-normal shadow-sm"
+                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-shop focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-[#000000] placeholder:font-normal shadow-sm"
                           value={customerPhone}
                           onChange={(e) =>
                             setCustomerPhone(
@@ -4879,17 +4899,17 @@ export default function POSBilling() {
                       <div>
                         <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2 flex items-center justify-between">
                           <span className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                            <Calendar className="w-3.5 h-3.5 text-shop" />
                             Bill Date
                           </span>
-                          <span className="text-[9px] text-[#0B0B0B] font-extrabold uppercase">
+                          <span className="text-[9px] text-shop font-extrabold uppercase">
                             Custom / Past
                           </span>
                         </label>
                         <input
                           type="date"
                           max={new Date().toISOString().split("T")[0]}
-                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#0B0B0B] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-bold focus:outline-none transition-colors cursor-pointer shadow-sm"
+                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-shop focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-bold focus:outline-none transition-colors cursor-pointer shadow-sm"
                           value={customOrderDate}
                           onChange={(e) => setCustomOrderDate(e.target.value)}
                         />
@@ -4903,7 +4923,7 @@ export default function POSBilling() {
                         <input
                           type="date"
                           max={new Date().toISOString().split("T")[0]}
-                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#0B0B0B] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors cursor-pointer shadow-sm"
+                          className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-shop focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors cursor-pointer shadow-sm"
                           value={customerBirthday}
                           onChange={(e) => setCustomerBirthday(e.target.value)}
                         />
@@ -4915,7 +4935,7 @@ export default function POSBilling() {
                   <div className="flex-1 bg-white border border-black/10 rounded-xl shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 flex flex-col overflow-visible">
                     <div className="flex-shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center px-4 sm:px-6 pt-4 sm:pt-6 pb-2 border-b border-transparent gap-4">
                       <h2 className="text-base font-black flex items-center gap-3 text-[#000000] tracking-tight">
-                        <Receipt className="w-4 h-4 text-[#0B0B0B]" />
+                        <Receipt className="w-4 h-4 text-shop" />
                         Order Items
                       </h2>
                       <div className="flex flex-wrap gap-2 w-full sm:w-auto justify-start sm:justify-end">
@@ -4935,12 +4955,12 @@ export default function POSBilling() {
                           }}
                           className="text-[10px] font-bold text-[#000000] bg-[#FFFFFF] hover:bg-[#FFFFFF] border border-black/10 px-4 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <PackagePlus className="w-3.5 h-3.5 text-[#0B0B0B]" />{" "}
+                          <PackagePlus className="w-3.5 h-3.5 text-shop" />{" "}
                           Add To Catalog
                         </button>
                         <button
                           onClick={addItem}
-                          className="text-[10px] font-bold text-[#0B0B0B] bg-[#0B0B0B]/5 hover:bg-[#0B0B0B]/10 border border-[#0B0B0B]/20 px-4 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="text-[10px] font-bold text-shop bg-shop/5 hover:bg-shop/10 border border-shop/20 px-4 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" /> Add Custom Item
                         </button>
@@ -4980,7 +5000,7 @@ export default function POSBilling() {
                               <input
                                 type="text"
                                 placeholder="Type custom item name..."
-                                className="flex-1 bg-white border border-black/10 focus:border-[#0B0B0B] rounded-lg px-4 py-2 text-xs font-semibold text-[#000000] focus:outline-none transition-colors placeholder:text-[#000000] min-w-0"
+                                className="flex-1 bg-white border border-black/10 focus:border-shop rounded-lg px-4 py-2 text-xs font-semibold text-[#000000] focus:outline-none transition-colors placeholder:text-[#000000] min-w-0"
                                 value={item.name}
                                 onChange={(e) =>
                                   updateItem(item.id, "name", e.target.value)
@@ -4995,7 +5015,7 @@ export default function POSBilling() {
                                   );
                                   setCatalogSearch("");
                                 }}
-                                className="flex items-center justify-center gap-1.5 border border-[#0B0B0B]/30 bg-[#0B0B0B]/5 text-[#0B0B0B] hover:bg-[#0B0B0B]/10 px-3 py-2 rounded-lg text-[10px] font-bold transition-colors uppercase tracking-wider shrink-0 cursor-pointer w-full sm:w-auto"
+                                className="flex items-center justify-center gap-1.5 border border-shop/30 bg-shop/5 text-shop hover:bg-shop/10 px-3 py-2 rounded-lg text-[10px] font-bold transition-colors uppercase tracking-wider shrink-0 cursor-pointer w-full sm:w-auto"
                               >
                                 <List className="w-3.5 h-3.5" />
                                 Catalog
@@ -5009,7 +5029,7 @@ export default function POSBilling() {
                                       <input
                                         type="text"
                                         placeholder="Search catalog items..."
-                                        className="w-full bg-white border border-black/10 focus:border-[#0B0B0B] rounded-md px-3 py-1.5 text-xs font-semibold focus:outline-none transition-colors"
+                                        className="w-full bg-white border border-black/10 focus:border-shop rounded-md px-3 py-1.5 text-xs font-semibold focus:outline-none transition-colors"
                                         value={catalogSearch}
                                         onChange={(e) =>
                                           setCatalogSearch(e.target.value)
@@ -5030,7 +5050,7 @@ export default function POSBilling() {
                                       onChange={(e) =>
                                         setActiveCategory(e.target.value)
                                       }
-                                      className="w-full bg-white border border-black/10 focus:border-[#0B0B0B] rounded-md px-3 py-1.5 text-xs font-bold text-[#000000] focus:outline-none transition-colors cursor-pointer"
+                                      className="w-full bg-white border border-black/10 focus:border-shop rounded-md px-3 py-1.5 text-xs font-bold text-[#000000] focus:outline-none transition-colors cursor-pointer"
                                     >
                                       <option value="ALL">All categories</option>
                                       {categories.map((c) => (
@@ -5108,7 +5128,7 @@ export default function POSBilling() {
                                                 )}
                                                 {catItem.price !==
                                                   undefined && (
-                                                  <span className="text-[10px] font-bold text-[#0B0B0B] mt-0.5">
+                                                  <span className="text-[10px] font-bold text-shop mt-0.5">
                                                     ₹{catItem.price}
                                                   </span>
                                                 )}
@@ -5125,7 +5145,7 @@ export default function POSBilling() {
                                                     );
                                                     setActiveCatalogRowId(null);
                                                   }}
-                                                  className="px-3 py-2.5 text-[#000000] hover:text-[#0B0B0B] transition-colors cursor-pointer"
+                                                  className="px-3 py-2.5 text-[#000000] hover:text-shop transition-colors cursor-pointer"
                                                   title="Edit item"
                                                 >
                                                   <Pencil className="w-4 h-4" />
@@ -5164,7 +5184,7 @@ export default function POSBilling() {
                                               setShowCatalogModal(true);
                                               setActiveCatalogRowId(null);
                                             }}
-                                            className="text-[10px] font-bold text-[#0B0B0B] bg-[#0B0B0B]/10 hover:bg-[#0B0B0B]/20 px-3 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer"
+                                            className="text-[10px] font-bold text-shop bg-shop/10 hover:bg-shop/20 px-3 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer"
                                           >
                                             + Add to Catalog
                                           </button>
@@ -5185,7 +5205,7 @@ export default function POSBilling() {
                                 </span>
                                 <input
                                   type="number"
-                                  className="w-full min-w-0 text-center bg-white border border-black/10 focus:border-[#0B0B0B] rounded-lg px-2 sm:px-3 py-2 text-xs font-semibold text-[#000000] focus:outline-none transition-colors"
+                                  className="w-full min-w-0 text-center bg-white border border-black/10 focus:border-shop rounded-lg px-2 sm:px-3 py-2 text-xs font-semibold text-[#000000] focus:outline-none transition-colors"
                                   value={item.price || ""}
                                   onChange={(e) =>
                                     updateItem(
@@ -5248,7 +5268,7 @@ export default function POSBilling() {
                 <div className="w-full lg:w-[40%] xl:w-[35%] flex flex-col shrink-0 bg-white text-[#000000] border border-black/10 rounded-2xl shadow-sm lg:sticky lg:top-28 lg:self-start transition-all duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:-translate-y-1 overflow-hidden group">
                   <div className="p-4 sm:p-6 pb-4 border-b border-black/10 flex justify-between items-center bg-[#FFFFFF]">
                     <h2 className="text-base font-black flex items-center gap-3 text-[#000000] tracking-tight">
-                      <ShoppingBag className="w-4 h-4 text-[#0B0B0B]" />
+                      <ShoppingBag className="w-4 h-4 text-shop" />
                       Current Order
                     </h2>
                     <span
@@ -5309,7 +5329,7 @@ export default function POSBilling() {
                                   <span className="text-[#000000] font-semibold">
                                     {item.qty}x {item.name}
                                   </span>
-                                  <span className="font-bold text-[#0B0B0B]">
+                                  <span className="font-bold text-shop">
                                     ₹{formatINR(item.price * item.qty)}
                                   </span>
                                 </div>
@@ -5335,14 +5355,14 @@ export default function POSBilling() {
                               );
                               setSelectedCoupon("none");
                             }}
-                            className="bg-white border border-black/10 text-[#000000] rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-[#0B0B0B] cursor-pointer"
+                            className="bg-white border border-black/10 text-[#000000] rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-shop cursor-pointer"
                           >
                             <option value="fixed">₹</option>
                             <option value="percent">%</option>
                           </select>
                           <input
                             type="number"
-                            className="flex-1 text-right bg-white border border-black/10 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none focus:border-[#0B0B0B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none min-w-0"
+                            className="flex-1 text-right bg-white border border-black/10 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none focus:border-shop [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none min-w-0"
                             value={discountValue || ""}
                             onWheel={(e) => e.currentTarget.blur()}
                             onChange={(e) => {
@@ -5359,12 +5379,12 @@ export default function POSBilling() {
                         <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.1em] mb-1.5 flex items-center justify-between">
                           <span>Coupon Discount</span>
                           {appliedCoupon && (
-                            <span className="text-[#0B0B0B] font-black">{appliedCoupon.code} applied</span>
+                            <span className="text-shop font-black">{appliedCoupon.code} applied</span>
                           )}
                         </label>
                         {appliedCoupon ? (
-                          <div className="flex items-center justify-between p-2 rounded-lg bg-[#FFF7EE] border border-[#0B0B0B]/30 text-xs">
-                            <span className="font-bold text-[#0B0B0B]">{appliedCoupon.code} ({appliedCoupon.percentage}% off)</span>
+                          <div className="flex items-center justify-between p-2 rounded-lg bg-[#FFF7EE] border border-shop/30 text-xs">
+                            <span className="font-bold text-shop">{appliedCoupon.code} ({appliedCoupon.percentage}% off)</span>
                             <div className="flex items-center gap-2">
                               <span className="font-black text-[#111111]">-₹{appliedCoupon.discountAmount.toFixed(2)}</span>
                               <button
@@ -5386,13 +5406,13 @@ export default function POSBilling() {
                                 setCouponValidationMessage(null);
                               }}
                               placeholder="e.g. WELCOME10"
-                              className="flex-1 uppercase font-bold tracking-wider bg-white border border-black/10 rounded-lg px-3 py-2 text-xs text-[#000000] placeholder:text-gray-400 focus:outline-none focus:border-[#0B0B0B]"
+                              className="flex-1 uppercase font-bold tracking-wider bg-white border border-black/10 rounded-lg px-3 py-2 text-xs text-[#000000] placeholder:text-gray-400 focus:outline-none focus:border-shop"
                             />
                             <button
                               type="button"
                               onClick={handleApplyCoupon}
                               disabled={isValidatingCoupon || !couponCodeInput.trim()}
-                              className="px-3.5 py-2 rounded-lg bg-[#0B0B0B] text-white text-xs font-bold uppercase tracking-wider hover:brightness-95 disabled:opacity-50 transition-all cursor-pointer"
+                              className="px-3.5 py-2 rounded-lg bg-shop text-white text-xs font-bold uppercase tracking-wider hover:brightness-95 disabled:opacity-50 transition-all cursor-pointer"
                             >
                               {isValidatingCoupon ? "..." : "Apply"}
                             </button>
@@ -5429,7 +5449,7 @@ export default function POSBilling() {
                           </span>
                         </div>
                         {appliedCoupon && (
-                          <div className="flex justify-between items-center text-xs font-semibold text-[#0B0B0B]">
+                          <div className="flex justify-between items-center text-xs font-semibold text-shop">
                             <span>Coupon Discount ({appliedCoupon.code})</span>
                             <span className="font-bold font-mono">
                               -₹{appliedCoupon.discountAmount.toFixed(2)}
@@ -5441,7 +5461,7 @@ export default function POSBilling() {
                           <span className="text-[#000000]">Delivery</span>
                           <input
                             type="number"
-                            className="w-20 text-right bg-white border border-black/10 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                            className="w-20 text-right bg-white border border-black/10 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none focus:border-shop"
                             value={deliveryFee || ""}
                             onWheel={(e) => e.currentTarget.blur()}
                             onChange={(e) =>
@@ -5464,7 +5484,7 @@ export default function POSBilling() {
                             <button
                               type="button"
                               onClick={() => setGstBill(true)}
-                              className={`flex-1 py-1.5 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer ${applyGST ? "bg-[#0B0B0B] text-white shadow-sm" : "text-[#000000]"}`}
+                              className={`flex-1 py-1.5 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer ${applyGST ? "bg-shop text-white shadow-sm" : "text-[#000000]"}`}
                             >
                               GST Invoice
                             </button>
@@ -5505,7 +5525,7 @@ export default function POSBilling() {
                                 <div className="flex items-center gap-1">
                                   <input
                                     type="number"
-                                    className="w-14 text-right bg-white border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0B0B0B] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    className="w-14 text-right bg-white border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-[#000000] focus:outline-none focus:border-shop [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     value={gstPercentage || ""}
                                     onChange={(e) =>
                                       setGstPercentage(
@@ -5534,7 +5554,7 @@ export default function POSBilling() {
                                 <span className="text-[#000000]">
                                   GST Total ({taxMode === "inclusive" ? `included @ ${gstPercentage || 0}%` : `+${gstPercentage || 0}% added`})
                                 </span>
-                                <span className="text-xs font-bold text-[#0B0B0B] font-mono">
+                                <span className="text-xs font-bold text-shop font-mono">
                                   ₹{gstAmount.toLocaleString("en-IN", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2,
@@ -5581,8 +5601,8 @@ export default function POSBilling() {
                               }}
                               className={`py-1.5 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer border ${
                                 paymentMode === mode
-                                  ? "bg-[#0B0B0B] text-white border-[#0B0B0B] shadow-sm"
-                                  : "bg-white text-[#000000] border-black/10 hover:border-[#0B0B0B]"
+                                  ? "bg-shop text-white border-shop shadow-sm"
+                                  : "bg-white text-[#000000] border-black/10 hover:border-shop"
                               }`}
                             >
                               {mode === "GPAY" ? "UPI" : mode === "SPLIT" ? "Split" : mode === "CREDIT" ? "Credit" : mode}
@@ -5596,7 +5616,7 @@ export default function POSBilling() {
                         <span className="text-[#000000] uppercase tracking-wider">
                           Grand Total
                         </span>
-                        <span className="text-xl text-[#0B0B0B] font-black font-mono">
+                        <span className="text-xl text-shop font-black font-mono">
                           ₹
                           {grandTotal.toLocaleString("en-IN", {
                             minimumFractionDigits: 2,
@@ -5616,7 +5636,7 @@ export default function POSBilling() {
                             value={creditDueDate}
                             onChange={(e) => setCreditDueDate(e.target.value)}
                             min={new Date().toISOString().split("T")[0]}
-                            className="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm text-[#111111] font-medium focus:ring-2 focus:ring-[#0B0B0B] focus:outline-none"
+                            className="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm text-[#111111] font-medium focus:ring-2 focus:ring-shop focus:outline-none"
                             required
                           />
                           <p className="text-[11px] font-medium text-amber-800 leading-tight">
@@ -5635,7 +5655,7 @@ export default function POSBilling() {
                               </label>
                               <input
                                 type="number"
-                                className="w-full bg-white border border-black/10 focus:border-[#0B0B0B] rounded-lg px-3 py-2 text-base font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none transition-colors"
+                                className="w-full bg-white border border-black/10 focus:border-shop rounded-lg px-3 py-2 text-base font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none transition-colors"
                                 value={splitCash || ""}
                                 onWheel={(e) => e.currentTarget.blur()}
                                 onChange={(e) => {
@@ -5652,7 +5672,7 @@ export default function POSBilling() {
                               </label>
                               <input
                                 type="number"
-                                className="w-full bg-white border border-black/10 focus:border-[#0B0B0B] rounded-lg px-3 py-2 text-base font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none transition-colors"
+                                className="w-full bg-white border border-black/10 focus:border-shop rounded-lg px-3 py-2 text-base font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none transition-colors"
                                 value={splitGpay || ""}
                                 onWheel={(e) => e.currentTarget.blur()}
                                 onChange={(e) => {
@@ -5668,7 +5688,7 @@ export default function POSBilling() {
                             <span className="font-bold text-[#000000] uppercase tracking-[0.05em]">
                               Total Received
                             </span>
-                            <span className="font-black text-sm text-[#0B0B0B] font-mono">
+                            <span className="font-black text-sm text-shop font-mono">
                               ₹
                               {(splitCash + splitGpay).toLocaleString("en-IN", {
                                 minimumFractionDigits: 2,
@@ -5723,7 +5743,7 @@ export default function POSBilling() {
                           </label>
                           <input
                             type="number"
-                            className="w-full bg-white border border-black/10 focus:border-[#0B0B0B] rounded-lg px-3 py-2 text-base font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none transition-colors"
+                            className="w-full bg-white border border-black/10 focus:border-shop rounded-lg px-3 py-2 text-base font-bold text-[#000000] placeholder:text-[#000000] focus:outline-none transition-colors"
                             value={cashReceived || ""}
                             onWheel={(e) => e.currentTarget.blur()}
                             onChange={(e) =>
@@ -5759,7 +5779,7 @@ export default function POSBilling() {
                       <button
                         onClick={() => completeSale()}
                         disabled={isSubmittingOrder}
-                        className={`w-full mt-2 bg-[#0B0B0B] hover:bg-[#27272A] text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-[0_4px_14px_rgba(63,63,70,0.35)] ${
+                        className={`w-full mt-2 bg-shop hover:bg-[#27272A] text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-[0_4px_14px_rgba(63,63,70,0.35)] ${
                           isSubmittingOrder
                             ? "opacity-60 cursor-not-allowed"
                             : "cursor-pointer"
@@ -5846,7 +5866,7 @@ export default function POSBilling() {
                         key={mode}
                         onClick={() => setAdvDepositPaymentMode(mode)}
                         className={`py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-all cursor-pointer ${
-                          advDepositPaymentMode === mode ? "bg-[#0B0B0B] text-white border-[#0B0B0B]" : "bg-white text-black border-black/10 hover:border-[#0B0B0B]"
+                          advDepositPaymentMode === mode ? "bg-shop text-white border-shop" : "bg-white text-black border-black/10 hover:border-shop"
                         }`}
                       >
                         {mode === "GPAY" ? "GPay" : mode}
@@ -6109,7 +6129,7 @@ export default function POSBilling() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center pb-3 border-b border-black/10">
                     <div>
-                      <p className="text-[11px] font-mono font-bold text-[#0B0B0B]">{selectedAdvance.id}</p>
+                      <p className="text-[11px] font-mono font-bold text-shop">{selectedAdvance.id}</p>
                       <h3 className="text-lg font-black text-[#000000] tracking-tight">Advance Order Details</h3>
                     </div>
                     <button onClick={closeAdvanceDialog} className="text-black hover:bg-black/5 w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer">
@@ -6164,7 +6184,7 @@ export default function POSBilling() {
                               <span>₹{selTotals.subtotal.toFixed(2)}</span>
                             </div>
                             {selTotals.discount > 0 && (
-                              <div className="flex justify-between text-[#0B0B0B] font-bold">
+                              <div className="flex justify-between text-shop font-bold">
                                 <span>{selTotals.discountType === "PERCENT" ? `Discount (${selTotals.discountValue}%)` : "Manual Discount"}</span>
                                 <span>-₹{selTotals.discount.toFixed(2)}</span>
                               </div>
@@ -6214,7 +6234,7 @@ export default function POSBilling() {
                       onClick={() => printAdvanceReceipt(selectedAdvance.id)}
                       className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Printer className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                      <Printer className="w-3.5 h-3.5 text-shop" />
                       Print Receipt
                     </button>
                     <button
@@ -6281,7 +6301,7 @@ export default function POSBilling() {
                             }}
                             className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                               isActive
-                                ? "bg-[#0B0B0B] text-[#FFFFFF] shadow-sm"
+                                ? "bg-shop text-[#FFFFFF] shadow-sm"
                                 : "text-[#000000] hover:bg-[#000000]/50"
                             }`}
                           >
@@ -6377,7 +6397,7 @@ export default function POSBilling() {
                   value={advSearchQuery}
                   onChange={(e) => setAdvSearchQuery(e.target.value)}
                   placeholder="Search by ID, customer, phone, product or status"
-                  className="w-full bg-white border border-black/10 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full bg-white border border-black/10 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-shop"
                 />
               </div>
               <div className="flex gap-1.5 flex-wrap">
@@ -6386,7 +6406,7 @@ export default function POSBilling() {
                     key={s}
                     onClick={() => setAdvStatusFilter(s)}
                     className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                      advStatusFilter === s ? "bg-[#0B0B0B] text-white" : "bg-[#F4F4F5] text-black hover:bg-black/10"
+                      advStatusFilter === s ? "bg-shop text-white" : "bg-[#F4F4F5] text-black hover:bg-black/10"
                     }`}
                   >
                     {s === "ALL" ? "All" : s.charAt(0) + s.slice(1).toLowerCase()}
@@ -6511,7 +6531,7 @@ export default function POSBilling() {
                               alert("Could not update the order status.");
                             }
                           }}
-                          className={`w-full text-[10px] font-black uppercase tracking-wider border rounded-lg px-2 py-1.5 ${a.status === "COMPLETED" ? "cursor-not-allowed appearance-none opacity-100" : "cursor-pointer"} focus:outline-none focus:ring-2 focus:ring-[#0B0B0B]/30 transition-colors ${
+                          className={`w-full text-[10px] font-black uppercase tracking-wider border rounded-lg px-2 py-1.5 ${a.status === "COMPLETED" ? "cursor-not-allowed appearance-none opacity-100" : "cursor-pointer"} focus:outline-none focus:ring-2 focus:ring-shop/30 transition-colors ${
                             a.status === "PENDING" ? "bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/40" :
                             a.status === "READY" ? "bg-[#DBEAFE] text-[#1E3A8A] border-[#2563EB]/40" :
                             a.status === "COMPLETED" ? "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40" :
@@ -6623,7 +6643,7 @@ export default function POSBilling() {
                             }}
                             className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                               isActive
-                                ? "bg-[#0B0B0B] text-[#FFFFFF] shadow-sm"
+                                ? "bg-shop text-[#FFFFFF] shadow-sm"
                                 : "text-[#000000] hover:bg-[#000000]/50"
                             }`}
                           >
@@ -6667,7 +6687,7 @@ export default function POSBilling() {
 
                   <button
                     onClick={handleExportCSV}
-                    className="flex items-center gap-1.5 px-4 py-2 border-2 border-[#0B0B0B] bg-transparent text-[#0B0B0B] hover:bg-[#0B0B0B] hover:text-[#FFFFFF] rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm"
+                    className="flex items-center gap-1.5 px-4 py-2 border-2 border-shop bg-transparent text-shop hover:bg-shop hover:text-[#FFFFFF] rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Export CSV
@@ -6696,7 +6716,7 @@ export default function POSBilling() {
                         <input
                           type="text"
                           placeholder="e.g. INV-..."
-                          className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-[#0B0B0B] rounded-lg pl-8 pr-3 py-1.5 text-xs font-semibold text-[#000000] focus:outline-none"
+                          className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-shop rounded-lg pl-8 pr-3 py-1.5 text-xs font-semibold text-[#000000] focus:outline-none"
                           value={orderSearchId}
                           onChange={(e) => setOrderSearchId(e.target.value)}
                         />
@@ -6709,7 +6729,7 @@ export default function POSBilling() {
                       <input
                         type="text"
                         placeholder="Search name..."
-                        className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-[#0B0B0B] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#000000] focus:outline-none"
+                        className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-shop rounded-lg px-3 py-1.5 text-xs font-semibold text-[#000000] focus:outline-none"
                         value={orderSearchName}
                         onChange={(e) => setOrderSearchName(e.target.value)}
                       />
@@ -6721,7 +6741,7 @@ export default function POSBilling() {
                       <input
                         type="text"
                         placeholder="Search phone..."
-                        className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-[#0B0B0B] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#000000] focus:outline-none"
+                        className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-shop rounded-lg px-3 py-1.5 text-xs font-semibold text-[#000000] focus:outline-none"
                         value={orderSearchPhone}
                         onChange={(e) => setOrderSearchPhone(e.target.value)}
                       />
@@ -6731,7 +6751,7 @@ export default function POSBilling() {
                         Order Source
                       </label>
                       <select
-                        className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-[#0B0B0B] rounded-lg px-3 py-1.5 text-xs font-bold text-[#000000] focus:outline-none cursor-pointer"
+                        className="w-full bg-[#FFFFFF]/30 border border-black/10 focus:border-shop rounded-lg px-3 py-1.5 text-xs font-bold text-[#000000] focus:outline-none cursor-pointer"
                         value={orderFilterSource}
                         onChange={(e) => setOrderFilterSource(e.target.value)}
                       >
@@ -6826,13 +6846,13 @@ export default function POSBilling() {
                                     {order.source}
                                   </span>
                                   <span
-                                    className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-widest border ${order.isGst ? "border-[#0B0B0B] text-[#0B0B0B] bg-[#0B0B0B]/10" : "border-black/20 text-[#111827] bg-black/5"}`}
+                                    className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-widest border ${order.isGst ? "border-shop text-shop bg-shop/10" : "border-black/20 text-[#111827] bg-black/5"}`}
                                   >
                                     {order.isGst ? "GST" : "NON-GST"}
                                   </span>
                                 </div>
                               </td>
-                              <td className="p-4 text-sm font-black text-[#0B0B0B]">
+                              <td className="p-4 text-sm font-black text-shop">
                                 ₹{order.grandTotal.toLocaleString()}
                               </td>
                               <td className="p-4 text-right">
@@ -6869,7 +6889,7 @@ export default function POSBilling() {
                                     }}
                                     title="View invoice"
                                     aria-label="View invoice"
-                                    className="flex items-center justify-center w-8 h-8 bg-[#0B0B0B]/10 hover:bg-[#0B0B0B]/20 text-[#0B0B0B] rounded-md transition-colors cursor-pointer"
+                                    className="flex items-center justify-center w-8 h-8 bg-shop/10 hover:bg-shop/20 text-shop rounded-md transition-colors cursor-pointer"
                                   >
                                     <svg
                                       className="w-4 h-4"
@@ -6937,7 +6957,7 @@ export default function POSBilling() {
                           <div className="flex gap-2">
                             <button
                               onClick={() => setHistoryVisible((v) => v + HISTORY_PAGE)}
-                              className="px-4 py-2 rounded-lg bg-[#0B0B0B] hover:bg-[#1F1F1F] text-white text-[11px] font-black uppercase tracking-wider cursor-pointer"
+                              className="px-4 py-2 rounded-lg bg-shop hover:bg-[#1F1F1F] text-white text-[11px] font-black uppercase tracking-wider cursor-pointer"
                             >
                               Show {HISTORY_PAGE} more
                             </button>
@@ -7010,7 +7030,7 @@ export default function POSBilling() {
                               }}
                               className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                                 isActive
-                                  ? "bg-[#0B0B0B] text-[#FFFFFF] shadow-sm"
+                                  ? "bg-shop text-[#FFFFFF] shadow-sm"
                                   : "text-[#000000] hover:bg-[#000000]/50"
                               }`}
                             >
@@ -7073,10 +7093,10 @@ export default function POSBilling() {
                     className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                       isActive
                         ? key === "gst"
-                          ? "bg-[#0B0B0B] text-white shadow-sm"
+                          ? "bg-shop text-white shadow-sm"
                           : key === "nongst"
                             ? "bg-[#111827] text-white shadow-sm"
-                            : "bg-[#0B0B0B] text-white shadow-sm"
+                            : "bg-shop text-white shadow-sm"
                         : "text-[#000000] hover:bg-black/5"
                     }`}
                   >
@@ -7105,13 +7125,13 @@ export default function POSBilling() {
                       onClick={() => setAnalyticsSubTab(tab)}
                       className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all relative cursor-pointer shrink-0 ${
                         isActive
-                          ? "text-[#0B0B0B]"
+                          ? "text-shop"
                           : "text-[#000000] hover:text-[#000000]"
                       }`}
                     >
                       {displayLabel}
                       {isActive && (
-                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0B0B0B] rounded-full" />
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-shop rounded-full" />
                       )}
                     </button>
                   );
@@ -7259,7 +7279,7 @@ export default function POSBilling() {
                                     )}{" "}
                                     pcs
                                   </td>
-                                  <td className="p-3 text-xs font-black text-[#0B0B0B] text-right">
+                                  <td className="p-3 text-xs font-black text-shop text-right">
                                     ₹{order.grandTotal.toLocaleString()}
                                   </td>
                                 </tr>
@@ -7344,13 +7364,13 @@ export default function POSBilling() {
                                   <span className="text-xs font-bold text-[#000000]">
                                     {item.name}
                                   </span>
-                                  <span className="text-xs font-black text-[#0B0B0B]">
+                                  <span className="text-xs font-black text-shop">
                                     ₹{item.revenue.toLocaleString()}
                                   </span>
                                 </div>
                                 <div className="h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-[#0B0B0B] rounded-full transition-all duration-700"
+                                    className="h-full bg-shop rounded-full transition-all duration-700"
                                     style={{
                                       width: `${(item.revenue / todayTopItems[0].revenue) * 100}%`,
                                     }}
@@ -7412,16 +7432,16 @@ export default function POSBilling() {
                       })()}
 
                       {/* Card 2: GST Revenue */}
-                      <div className="bg-white border border-[#0B0B0B]/30 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+                      <div className="bg-white border border-shop/30 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
                         <div className="flex justify-between items-start mb-2">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">
                             GST Sales
                           </span>
-                          <div className="w-8 h-8 rounded-full bg-[#0B0B0B]/10 flex items-center justify-center">
-                            <IndianRupee className="w-4 h-4 text-[#0B0B0B]" />
+                          <div className="w-8 h-8 rounded-full bg-shop/10 flex items-center justify-center">
+                            <IndianRupee className="w-4 h-4 text-shop" />
                           </div>
                         </div>
-                        <div className="text-2xl font-black text-[#0B0B0B]">
+                        <div className="text-2xl font-black text-shop">
                           ₹
                           {gstRevenue.toLocaleString("en-IN", {
                             minimumFractionDigits: 2,
@@ -7789,7 +7809,7 @@ export default function POSBilling() {
                         <div>
                           <h3 className="font-bold text-[#000000] text-sm mb-2 flex items-center">
                             Revenue Trend This Year{" "}
-                            <span className="text-[#0B0B0B] font-black ml-1.5">
+                            <span className="text-shop font-black ml-1.5">
                               {now.getFullYear()}
                             </span>
                           </h3>
@@ -7798,7 +7818,7 @@ export default function POSBilling() {
                               ₹{totalYearRevenue.toLocaleString()}
                             </span>
                             {avgMonthRevenue > 0 && (
-                              <span className="bg-[#FFFFFF] border border-black/10 text-[#0B0B0B] px-2 py-0.5 rounded text-[10px] font-bold">
+                              <span className="bg-[#FFFFFF] border border-black/10 text-shop px-2 py-0.5 rounded text-[10px] font-bold">
                                 Avg ₹
                                 {Math.round(avgMonthRevenue).toLocaleString()}
                                 /mo
@@ -7822,7 +7842,7 @@ export default function POSBilling() {
                                 tabIndex={0}
                               >
                                 {/* Monthly sales text on top for mobile/visibility */}
-                                <span className="text-[8px] font-black text-[#0B0B0B] h-3 flex items-end">
+                                <span className="text-[8px] font-black text-shop h-3 flex items-end">
                                   {monthRevenue[i] > 0
                                     ? monthRevenue[i] >= 1000
                                       ? `₹${(monthRevenue[i] / 1000).toFixed(1)}k`
@@ -7839,7 +7859,7 @@ export default function POSBilling() {
                                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#000000]"></div>
                                 </div>
                                 <div
-                                  className="w-full max-w-[24px] bg-[#0B0B0B] rounded-t-sm transition-all duration-1000 group-hover/bar:bg-[#6E9DB8] cursor-pointer min-h-[4px]"
+                                  className="w-full max-w-[24px] bg-shop rounded-t-sm transition-all duration-1000 group-hover/bar:bg-[#6E9DB8] cursor-pointer min-h-[4px]"
                                   style={{
                                     height: `${Math.max(4, (monthRevenue[i] / maxMonthRevenue) * 100)}px`,
                                   }}
@@ -7860,7 +7880,7 @@ export default function POSBilling() {
                         <div>
                           <h3 className="font-bold text-[#000000] text-sm flex items-center">
                             Revenue This Week{" "}
-                            <span className="text-[#0B0B0B] font-black ml-1.5">
+                            <span className="text-shop font-black ml-1.5">
                               (Week {currentWeekNumber} of {now.getFullYear()})
                             </span>
                           </h3>
@@ -7886,7 +7906,7 @@ export default function POSBilling() {
                               className="flex flex-col items-center gap-3 w-full group/bar relative outline-none"
                               tabIndex={0}
                             >
-                              <span className="text-[9px] font-black text-[#0B0B0B]">
+                              <span className="text-[9px] font-black text-shop">
                                 {weekRevenue[i] > 0
                                   ? `₹${weekRevenue[i] >= 1000 ? (weekRevenue[i] / 1000).toFixed(1) + "k" : weekRevenue[i]}`
                                   : ""}
@@ -7903,7 +7923,7 @@ export default function POSBilling() {
 
                               <div className="w-full max-w-[20px] h-32 bg-[#F3F4F6] rounded-full relative overflow-hidden cursor-pointer">
                                 <div
-                                  className="absolute bottom-0 w-full bg-[#0B0B0B] rounded-full transition-all duration-1000 group-hover/bar:bg-[#6E9DB8]"
+                                  className="absolute bottom-0 w-full bg-shop rounded-full transition-all duration-1000 group-hover/bar:bg-[#6E9DB8]"
                                   style={{
                                     height: `${(weekRevenue[i] / maxWeekRevenue) * 100}%`,
                                   }}
@@ -7992,13 +8012,13 @@ export default function POSBilling() {
                                   <span className="text-xs font-bold text-[#000000]">
                                     {item.name}
                                   </span>
-                                  <span className="text-xs font-black text-[#0B0B0B]">
+                                  <span className="text-xs font-black text-shop">
                                     ₹{item.revenue.toLocaleString()}
                                   </span>
                                 </div>
                                 <div className="h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-[#0B0B0B] rounded-full transition-all duration-700"
+                                    className="h-full bg-shop rounded-full transition-all duration-700"
                                     style={{
                                       width: `${(item.revenue / topItems[0].revenue) * 100}%`,
                                     }}
@@ -8027,7 +8047,7 @@ export default function POSBilling() {
                     </h3>
                     <button
                       onClick={exportProductsExcel}
-                      className="text-[10px] font-black uppercase tracking-wider border-2 border-[#0B0B0B] text-[#0B0B0B] bg-white hover:bg-[#0B0B0B]/5 px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer"
+                      className="text-[10px] font-black uppercase tracking-wider border-2 border-shop text-shop bg-white hover:bg-shop/5 px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" /> Export Excel
                     </button>
@@ -8113,14 +8133,14 @@ export default function POSBilling() {
                                   <td className="p-3 text-xs font-bold text-[#000000] text-right">
                                     {item.qty} pcs
                                   </td>
-                                  <td className="p-3 text-xs font-black text-[#0B0B0B] text-right">
+                                  <td className="p-3 text-xs font-black text-shop text-right">
                                     ₹{item.revenue.toLocaleString()}
                                   </td>
                                   <td className="p-3 w-1/4">
                                     <div className="flex items-center gap-3">
                                       <div className="flex-1 h-2 bg-[#F3F4F6] rounded-full overflow-hidden">
                                         <div
-                                          className="h-full bg-[#0B0B0B] rounded-full"
+                                          className="h-full bg-shop rounded-full"
                                           style={{ width: `${share}%` }}
                                         />
                                       </div>
@@ -8152,9 +8172,9 @@ export default function POSBilling() {
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">
                         Total Discounts Given
                       </span>
-                      <Percent className="w-4 h-4 text-[#0B0B0B]" />
+                      <Percent className="w-4 h-4 text-shop" />
                     </div>
-                    <span className="text-2xl font-black text-[#0B0B0B]">
+                    <span className="text-2xl font-black text-shop">
                       ₹
                       {analyticsFilteredOrders
                         .reduce((acc, o) => acc + o.discount, 0)
@@ -8319,7 +8339,7 @@ export default function POSBilling() {
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
               <div>
                 <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-                  <Wallet className="w-7 h-7 text-[#0B0B0B]" />
+                  <Wallet className="w-7 h-7 text-shop" />
                   Expense Tracker
                 </h2>
                 <p className="text-xs text-[#000000] font-semibold mt-1">
@@ -8331,13 +8351,13 @@ export default function POSBilling() {
               <button
                 onClick={exportExpensesExcel}
                 disabled={expenseStats.count === 0}
-                className="text-[10px] font-black uppercase tracking-wider border-2 border-[#0B0B0B] text-[#0B0B0B] bg-white hover:bg-[#0B0B0B]/5 disabled:opacity-40 px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer"
+                className="text-[10px] font-black uppercase tracking-wider border-2 border-shop text-shop bg-white hover:bg-shop/5 disabled:opacity-40 px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer"
               >
                 <Download className="w-4 h-4" /> Export Excel
               </button>
               <button
                 onClick={() => setShowCategoryManager(true)}
-                className="text-[10px] font-black uppercase tracking-wider border-2 border-black/15 text-black bg-white hover:border-[#0B0B0B] hover:text-[#0B0B0B] px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                className="text-[10px] font-black uppercase tracking-wider border-2 border-black/15 text-black bg-white hover:border-shop hover:text-shop px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <Tag className="w-4 h-4" /> Manage Categories
               </button>
@@ -8358,7 +8378,7 @@ export default function POSBilling() {
                     onClick={() => setExpensePeriod(key)}
                     className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                       expensePeriod === key
-                        ? "bg-[#0B0B0B] text-white shadow-sm"
+                        ? "bg-shop text-white shadow-sm"
                         : "text-[#000000] hover:bg-black/5"
                     }`}
                   >
@@ -8379,7 +8399,7 @@ export default function POSBilling() {
                     type="date"
                     value={expenseStartDate}
                     onChange={(e) => setExpenseStartDate(e.target.value)}
-                    className="bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                    className="bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop"
                   />
                 </div>
                 <div>
@@ -8390,7 +8410,7 @@ export default function POSBilling() {
                     type="date"
                     value={expenseEndDate}
                     onChange={(e) => setExpenseEndDate(e.target.value)}
-                    className="bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                    className="bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop"
                   />
                 </div>
               </div>
@@ -8398,7 +8418,7 @@ export default function POSBilling() {
 
             {/* Summary cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              <div className="rounded-2xl p-5 shadow-sm text-white bg-gradient-to-br from-[#0B0B0B] to-[#18181B]">
+              <div className="rounded-2xl p-5 shadow-sm text-white bg-gradient-to-br from-shop to-[#18181B]">
                 <div className="flex justify-between items-start mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/90">
                     Total Expenses
@@ -8457,7 +8477,7 @@ export default function POSBilling() {
               {/* Add expense form */}
               <div className="lg:col-span-2 bg-white border border-black/10 rounded-2xl p-5 shadow-sm h-fit">
                 <h3 className="text-sm font-black text-[#000000] uppercase tracking-wider flex items-center gap-2 mb-4">
-                  <span className="w-1.5 h-6 bg-[#0B0B0B] rounded-full" />
+                  <span className="w-1.5 h-6 bg-shop rounded-full" />
                   Add Expense
                 </h3>
                 <form onSubmit={handleAddExpense} className="space-y-3">
@@ -8470,7 +8490,7 @@ export default function POSBilling() {
                       value={expTitle}
                       onChange={(e) => setExpTitle(e.target.value)}
                       placeholder="e.g. October shop rent"
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] placeholder:text-black/30"
+                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop placeholder:text-black/30"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -8491,7 +8511,7 @@ export default function POSBilling() {
                           )
                         }
                         placeholder="0.00"
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] placeholder:text-black/30"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop placeholder:text-black/30"
                       />
                     </div>
                     <div>
@@ -8502,7 +8522,7 @@ export default function POSBilling() {
                         type="date"
                         value={expDate}
                         onChange={(e) => setExpDate(e.target.value)}
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop"
                       />
                     </div>
                   </div>
@@ -8514,7 +8534,7 @@ export default function POSBilling() {
                       <button
                         type="button"
                         onClick={() => setShowCategoryManager(true)}
-                        className="text-[10px] font-black uppercase tracking-wider text-[#0B0B0B] hover:underline cursor-pointer flex items-center gap-1"
+                        className="text-[10px] font-black uppercase tracking-wider text-shop hover:underline cursor-pointer flex items-center gap-1"
                       >
                         <Pencil className="w-3 h-3" /> Manage
                       </button>
@@ -8522,7 +8542,7 @@ export default function POSBilling() {
                     <select
                       value={expCategory}
                       onChange={(e) => setExpCategory(e.target.value)}
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] cursor-pointer"
+                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop cursor-pointer"
                     >
                       {allExpenseCategories.map((c) => (
                         <option key={c} value={c}>
@@ -8542,7 +8562,7 @@ export default function POSBilling() {
                         value={expCustomCategory}
                         onChange={(e) => setExpCustomCategory(e.target.value)}
                         placeholder="e.g. Festival decorations"
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] placeholder:text-black/30"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop placeholder:text-black/30"
                       />
                     </div>
                   )}
@@ -8553,7 +8573,7 @@ export default function POSBilling() {
                     <select
                       value={expPaymentMode}
                       onChange={(e) => setExpPaymentMode(e.target.value)}
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] cursor-pointer"
+                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop cursor-pointer"
                     >
                       {EXPENSE_PAYMENT_MODES.map((m) => (
                         <option key={m} value={m}>
@@ -8571,13 +8591,13 @@ export default function POSBilling() {
                       value={expNotes}
                       onChange={(e) => setExpNotes(e.target.value)}
                       placeholder="Reference / supplier / bill no."
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] placeholder:text-black/30"
+                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-shop placeholder:text-black/30"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={isSavingExpense}
-                    className="w-full mt-1 bg-[#0B0B0B] hover:bg-[#27272A] disabled:opacity-60 text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-sm cursor-pointer"
+                    className="w-full mt-1 bg-shop hover:bg-[#27272A] disabled:opacity-60 text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-sm cursor-pointer"
                   >
                     {isSavingExpense ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -8592,7 +8612,7 @@ export default function POSBilling() {
               {/* Category breakdown */}
               <div className="lg:col-span-3 bg-white border border-black/10 rounded-2xl p-5 shadow-sm">
                 <h3 className="text-sm font-black text-[#000000] uppercase tracking-wider flex items-center gap-2 mb-4">
-                  <span className="w-1.5 h-6 bg-[#0B0B0B] rounded-full" />
+                  <span className="w-1.5 h-6 bg-shop rounded-full" />
                   Spend by Category
                 </h3>
                 {expenseStats.categoryBreakdown.length === 0 ? (
@@ -8650,14 +8670,14 @@ export default function POSBilling() {
             <div className="bg-white border border-black/10 rounded-2xl shadow-sm overflow-hidden">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 p-4 border-b border-black/10">
                 <h3 className="text-sm font-black text-[#000000] uppercase tracking-wider flex items-center gap-2">
-                  <List className="w-4 h-4 text-[#0B0B0B]" />
+                  <List className="w-4 h-4 text-shop" />
                   Expense Log
                 </h3>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
                     value={expenseCategoryFilter}
                     onChange={(e) => setExpenseCategoryFilter(e.target.value)}
-                    className="bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0B0B0B] cursor-pointer"
+                    className="bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-xs font-bold text-[#000000] focus:outline-none focus:border-shop cursor-pointer"
                   >
                     <option value="ALL">All categories</option>
                     {expenseStats.allCategories.map((c) => (
@@ -8673,7 +8693,7 @@ export default function POSBilling() {
                       value={expenseSearch}
                       onChange={(e) => setExpenseSearch(e.target.value)}
                       placeholder="Search expenses…"
-                      className="bg-[#FAFAFA] border border-black/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#000000] focus:outline-none focus:border-[#0B0B0B] placeholder:text-black/30 w-44"
+                      className="bg-[#FAFAFA] border border-black/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#000000] focus:outline-none focus:border-shop placeholder:text-black/30 w-44"
                     />
                   </div>
                 </div>
@@ -8812,8 +8832,8 @@ export default function POSBilling() {
                 <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-black/10 animate-in zoom-in-95 duration-200">
                   <div className="flex justify-between items-center mb-6 pb-4 border-b border-black/10">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[#0B0B0B]/10 flex items-center justify-center">
-                        <Pencil className="w-4 h-4 text-[#0B0B0B]" />
+                      <div className="w-9 h-9 rounded-xl bg-shop/10 flex items-center justify-center">
+                        <Pencil className="w-4 h-4 text-shop" />
                       </div>
                       <div>
                         <h3 className="text-lg font-black text-[#000000]">
@@ -8836,7 +8856,7 @@ export default function POSBilling() {
                   <form onSubmit={handleSaveEditExpense} className="space-y-4">
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
-                        What for? <span className="text-[#0B0B0B]">*</span>
+                        What for? <span className="text-shop">*</span>
                       </label>
                       <input
                         type="text"
@@ -8844,14 +8864,14 @@ export default function POSBilling() {
                         onChange={(e) => setEditTitle(e.target.value)}
                         placeholder="e.g. October shop rent"
                         required
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
-                          Amount (₹) <span className="text-[#0B0B0B]">*</span>
+                          Amount (₹) <span className="text-shop">*</span>
                         </label>
                         <input
                           type="number"
@@ -8865,19 +8885,19 @@ export default function POSBilling() {
                           }
                           placeholder="0.00"
                           required
-                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop"
                         />
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
-                          Date <span className="text-[#0B0B0B]">*</span>
+                          Date <span className="text-shop">*</span>
                         </label>
                         <input
                           type="date"
                           value={editDate}
                           onChange={(e) => setEditDate(e.target.value)}
                           required
-                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop"
                         />
                       </div>
                     </div>
@@ -8889,7 +8909,7 @@ export default function POSBilling() {
                       <select
                         value={editCategory}
                         onChange={(e) => setEditCategory(e.target.value)}
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] cursor-pointer"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop cursor-pointer"
                       >
                         {allExpenseCategories.map((c) => (
                           <option key={c} value={c}>
@@ -8910,7 +8930,7 @@ export default function POSBilling() {
                           value={editCustomCategory}
                           onChange={(e) => setEditCustomCategory(e.target.value)}
                           placeholder="e.g. Festival decorations"
-                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop"
                         />
                       </div>
                     )}
@@ -8922,7 +8942,7 @@ export default function POSBilling() {
                       <select
                         value={editPaymentMode}
                         onChange={(e) => setEditPaymentMode(e.target.value)}
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B] cursor-pointer"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop cursor-pointer"
                       >
                         {EXPENSE_PAYMENT_MODES.map((m) => (
                           <option key={m} value={m}>
@@ -8941,7 +8961,7 @@ export default function POSBilling() {
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
                         placeholder="Reference / supplier / bill no."
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#0B0B0B]"
+                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-shop"
                       />
                     </div>
 
@@ -8957,7 +8977,7 @@ export default function POSBilling() {
                       <button
                         type="submit"
                         disabled={isSavingEditExpense}
-                        className="px-6 py-2.5 rounded-xl bg-[#0B0B0B] hover:bg-[#27272A] disabled:opacity-60 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-transform active:scale-98 shadow-sm cursor-pointer"
+                        className="px-6 py-2.5 rounded-xl bg-shop hover:bg-[#27272A] disabled:opacity-60 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-transform active:scale-98 shadow-sm cursor-pointer"
                       >
                         {isSavingEditExpense && <Loader2 className="w-4 h-4 animate-spin" />}
                         {isSavingEditExpense ? "Saving…" : "Save Changes"}
@@ -8981,7 +9001,7 @@ export default function POSBilling() {
                   key={key}
                   onClick={() => setInventoryView(key)}
                   className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
-                    inventoryView === key ? "bg-[#0B0B0B] text-white shadow-sm" : "text-black hover:bg-gray-50"
+                    inventoryView === key ? "bg-shop text-white shadow-sm" : "text-black hover:bg-gray-50"
                   }`}
                 >
                   <Icon className="w-4 h-4" /> {label}
@@ -9010,7 +9030,7 @@ export default function POSBilling() {
             <div className="flex flex-col gap-4 mb-6">
               <div>
                 <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-                  <Boxes className="w-7 h-7 text-[#0B0B0B]" />
+                  <Boxes className="w-7 h-7 text-shop" />
                   Inventory
                 </h2>
                 <p className="text-xs text-[#000000] font-semibold mt-1">
@@ -9023,7 +9043,7 @@ export default function POSBilling() {
                   <input
                     type="text"
                     placeholder="Search products…"
-                    className="pl-9 pr-3 py-2 bg-white border border-black/10 rounded-lg text-xs font-semibold focus:outline-none focus:border-[#0B0B0B] w-full"
+                    className="pl-9 pr-3 py-2 bg-white border border-black/10 rounded-lg text-xs font-semibold focus:outline-none focus:border-shop w-full"
                     value={inventorySearch}
                     onChange={(e) => setInventorySearch(e.target.value)}
                   />
@@ -9032,7 +9052,7 @@ export default function POSBilling() {
                   onClick={exportInventoryCSV}
                   className="text-[10px] font-bold text-[#000000] bg-white border border-black/10 hover:bg-[#FAFAFA] px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#0B0B0B]" /> Inventory CSV
+                  <Download className="w-3.5 h-3.5 text-shop" /> Inventory CSV
                 </button>
                 <button
                   onClick={() => setShowBarcodeModal(true)}
@@ -9047,7 +9067,7 @@ export default function POSBilling() {
                     setEditCategoryName("");
                     setShowCategoryModal(true);
                   }}
-                  className="text-[10px] font-bold text-[#0B0B0B] bg-white border border-[#0B0B0B]/40 hover:bg-[#0B0B0B]/10 px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-bold text-shop bg-white border border-shop/40 hover:bg-shop/10 px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Tag className="w-3.5 h-3.5" /> Manage Categories
                 </button>
@@ -9058,7 +9078,7 @@ export default function POSBilling() {
                     setCatalogTargetRowId(null);
                     setShowCatalogModal(true);
                   }}
-                  className="text-[10px] font-bold text-white bg-[#0B0B0B] hover:bg-[#27272A] px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-bold text-white bg-shop hover:bg-[#27272A] px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Product
                 </button>
@@ -9067,8 +9087,8 @@ export default function POSBilling() {
 
             {inventoryProducts.length === 0 ? (
               <div className="bg-white border border-black/10 rounded-xl p-12 text-center">
-                <div className="w-14 h-14 rounded-full bg-[#0B0B0B]/10 flex items-center justify-center mx-auto mb-4">
-                  <Boxes className="w-7 h-7 text-[#0B0B0B]" />
+                <div className="w-14 h-14 rounded-full bg-shop/10 flex items-center justify-center mx-auto mb-4">
+                  <Boxes className="w-7 h-7 text-shop" />
                 </div>
                 <p className="text-base font-bold text-[#000000]">
                   No products yet.
@@ -9087,7 +9107,7 @@ export default function POSBilling() {
                     setCatalogTargetRowId(null);
                     setShowCatalogModal(true);
                   }}
-                  className="text-[10px] font-bold text-white bg-[#0B0B0B] hover:bg-[#0B0B0B] px-4 py-2 rounded-lg uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-bold text-white bg-shop hover:bg-shop px-4 py-2 rounded-lg uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add First Product
                 </button>
@@ -9134,7 +9154,7 @@ export default function POSBilling() {
                                     }}
                                     className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center transition-all shrink-0 cursor-pointer ${
                                       isExpanded
-                                        ? "bg-[#0B0B0B] text-white shadow-xs"
+                                        ? "bg-shop text-white shadow-xs"
                                         : "bg-black/5 hover:bg-black/15 text-black/70 hover:text-black"
                                     }`}
                                     title={
@@ -9163,7 +9183,7 @@ export default function POSBilling() {
                                           e.stopPropagation();
                                           setExpandedProductId(isExpanded ? null : p.id);
                                         }}
-                                        className="text-[9px] text-[#0B0B0B] hover:underline font-bold cursor-pointer inline-flex items-center gap-0.5"
+                                        className="text-[9px] text-shop hover:underline font-bold cursor-pointer inline-flex items-center gap-0.5"
                                       >
                                         {isExpanded ? "▲ Hide Details" : "▼ Open in detail"}
                                       </span>
@@ -9179,7 +9199,7 @@ export default function POSBilling() {
                                       </div>
                                     )}
                                     {p.variants && p.variants.length > 0 && (
-                                      <div className="text-[9px] font-bold text-[#0B0B0B] mt-0.5 uppercase tracking-wider">
+                                      <div className="text-[9px] font-bold text-shop mt-0.5 uppercase tracking-wider">
                                         {p.variants.length} variant{p.variants.length === 1 ? "" : "s"}
                                       </div>
                                     )}
@@ -9222,8 +9242,8 @@ export default function POSBilling() {
                                     onClick={() => setExpandedProductId(isExpanded ? null : p.id)}
                                     className={`text-[10px] font-bold px-2.5 py-1.5 rounded uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1 ${
                                       isExpanded
-                                        ? "bg-[#0B0B0B] text-white shadow-xs"
-                                        : "text-[#0B0B0B] hover:bg-[#0B0B0B]/10 border border-[#0B0B0B]/30"
+                                        ? "bg-shop text-white shadow-xs"
+                                        : "text-shop hover:bg-shop/10 border border-shop/30"
                                     }`}
                                     title={
                                       isExpanded
@@ -9240,7 +9260,7 @@ export default function POSBilling() {
                                   </button>
                                   <button
                                     onClick={() => openEditCatalog(p)}
-                                    className="text-[10px] font-bold text-[#0B0B0B] hover:text-white hover:bg-[#0B0B0B] border border-[#0B0B0B]/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    className="text-[10px] font-bold text-shop hover:text-white hover:bg-shop border border-shop/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
                                   >
                                     <Pencil className="w-3 h-3" /> Edit
                                   </button>
@@ -9273,7 +9293,7 @@ export default function POSBilling() {
                                   <div className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
                                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-black/5">
                                       <div className="flex items-center gap-2">
-                                        <span className="w-2 h-2 rounded-full bg-[#0B0B0B]" />
+                                        <span className="w-2 h-2 rounded-full bg-shop" />
                                         <h4 className="text-xs font-black text-black uppercase tracking-wider">
                                           Product Detail — {p.name}
                                         </h4>
@@ -9281,7 +9301,7 @@ export default function POSBilling() {
                                       <div className="flex items-center gap-2">
                                         <button
                                           onClick={() => openEditCatalog(p)}
-                                          className="text-[10px] font-bold text-white bg-[#0B0B0B] hover:bg-[#27272A] px-3 py-1.5 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 shadow-xs"
+                                          className="text-[10px] font-bold text-white bg-shop hover:bg-[#27272A] px-3 py-1.5 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 shadow-xs"
                                         >
                                           <Pencil className="w-3 h-3" /> Edit
                                         </button>
@@ -9473,7 +9493,7 @@ export default function POSBilling() {
                       Bill Type
                     </div>
                     <span
-                      className={`inline-block text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${selectedOrder.isGst ? "bg-[#0B0B0B]/10 text-[#0B0B0B]" : "bg-black/5 text-[#111827]"}`}
+                      className={`inline-block text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${selectedOrder.isGst ? "bg-shop/10 text-shop" : "bg-black/5 text-[#111827]"}`}
                     >
                       {selectedOrder.isGst ? "GST Invoice" : "Non-GST Bill"}
                     </span>
@@ -9535,9 +9555,9 @@ export default function POSBilling() {
                       <>
                         {line("Subtotal", money(bt.subtotal))}
                         {bt.manualDiscount > 0 &&
-                          line(`Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`, `-${money(bt.manualDiscount)}`, "text-[#0B0B0B]")}
+                          line(`Manual Discount${bt.discountType === "PERCENT" && bt.discountValue > 0 ? ` (${bt.discountValue}%)` : ""}`, `-${money(bt.manualDiscount)}`, "text-shop")}
                         {bt.couponDiscount > 0 &&
-                          line(`Coupon${(selectedOrder as any).coupon_code ? ` (${(selectedOrder as any).coupon_code})` : ""}`, `-${money(bt.couponDiscount)}`, "text-[#0B0B0B]")}
+                          line(`Coupon${(selectedOrder as any).coupon_code ? ` (${(selectedOrder as any).coupon_code})` : ""}`, `-${money(bt.couponDiscount)}`, "text-shop")}
                         {bt.gstAmount > 0 ? (
                           <>
                             {line(excl ? "Taxable Amount (before GST)" : "Taxable Amount", money(bt.taxableAmount))}
@@ -9553,7 +9573,7 @@ export default function POSBilling() {
                           <span className="text-[#000000] font-black uppercase tracking-tight">
                             Total{bt.gstAmount > 0 ? (excl ? " (GST added)" : " (incl. GST)") : ""}
                           </span>
-                          <span className="text-[#0B0B0B] font-black">{money(bt.grandTotal)}</span>
+                          <span className="text-shop font-black">{money(bt.grandTotal)}</span>
                         </div>
                       </>
                     );
@@ -9615,6 +9635,19 @@ export default function POSBilling() {
         {activeTab === "work_allocation" && (
           <div className="max-w-7xl mx-auto w-full pb-8">
             <WorkAllocation role={role || "admin"} />
+          </div>
+        )}
+
+        {/* STORE SETTINGS TAB */}
+        {role === "admin" && activeTab === "store_settings" && (
+          <div className="max-w-7xl mx-auto w-full pb-8">
+            <StoreSettings
+              productsCount={catalog.length}
+              categoriesList={categories.map((c: any) => {
+                const n = c.name_en || c.name;
+                return { name: n, count: catalog.filter((p: any) => p.category === n).length };
+              })}
+            />
           </div>
         )}
 
