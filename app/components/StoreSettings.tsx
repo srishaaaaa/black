@@ -530,34 +530,6 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
-        {/* CATALOGUE OVERVIEW */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
-          <SectionTitle
-            icon={<Sparkles size={18} />}
-            title="Catalogue Overview"
-            hint="Live synchronized inventory from Supabase database"
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[#FFF7EE] border border-shop/30 px-3.5 py-1 text-xs font-bold text-shop">
-              {productsCount} Items in Live Catalogue
-            </span>
-          </div>
-          {categoriesList.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {categoriesList.map(cat => (
-                <span
-                  key={cat.name}
-                  className="rounded-full border border-shopSoft bg-gray-50 px-3 py-1 text-xs font-bold text-gray-700"
-                >
-                  {cat.name} ({cat.count})
-                </span>
-              ))}
-            </div>
-          )}
-          <p className="mt-3 text-xs text-gray-500 font-medium">
-            Items, SKU codes, prices, GST rates, and stock adjustments are managed on the Inventory screen.
-          </p>
-        </div>
       </div>
     </div>
   );
