@@ -91,3 +91,23 @@ export const CARD_COLOR_PRESETS = [
   '#111827', // Charcoal
   '#B8893E', // Antique gold
 ]
+
+/** Named colours offered in Store Settings. */
+export const CARD_COLOR_OPTIONS: { name: string; hex: string }[] = [
+  { name: 'Jet Black', hex: '#0B0B0B' },
+  { name: 'Onyx', hex: '#1F1F1F' },
+  { name: 'Charcoal', hex: '#27272A' },
+  { name: 'Royal Gold', hex: '#D4AF37' },
+  { name: 'Antique Gold', hex: '#B8893E' },
+  { name: 'Midnight Navy', hex: '#14213D' },
+  { name: 'Deep Maroon', hex: '#5E0B2B' },
+  { name: 'Emerald', hex: '#0F5132' },
+  { name: 'Bronze', hex: '#8A5A2B' },
+]
+
+/** Lightens (amount > 0, towards white) or darkens (amount < 0, towards black) a hex colour. */
+export const shadeHex = (hex: string, amount: number): string => {
+  const { r, g, b } = toRgb(hex)
+  const mix = (c: number) => Math.round(amount >= 0 ? c + (255 - c) * amount : c * (1 + amount))
+  return toHex({ r: mix(r), g: mix(g), b: mix(b) })
+}

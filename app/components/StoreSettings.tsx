@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload } from 'lucide-react';
 import {
   BRAND_ADDRESS,
@@ -19,7 +19,7 @@ import {
 } from '@/lib/brand';
 import { buildPayPageLink, fillUpiMessage, isValidUpiId, siteBaseUrl } from '@/lib/upi';
 import { fetchStoreSettings, saveStoreSettings } from '@/app/pos/actions';
-import { applyShopTheme, CARD_COLOR_PRESETS, isValidHex, normalizeHex } from '@/lib/shopTheme';
+import { applyShopTheme, CARD_COLOR_OPTIONS, DEFAULT_CARD_COLOR, isValidHex, normalizeHex, shadeHex } from '@/lib/shopTheme';
 
 type FormState = {
   logoUrl: string;
@@ -130,6 +130,13 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     })();
     return () => { isMounted = false; };
   }, []);
+
+  // Leaving the screen without saving puts the saved colour back.
+  const savedColor = useRef<string>(DEFAULT_CARD_COLOR);
+  useEffect(() => {
+    savedColor.current = normalizeHex(settings?.card_color || '') || DEFAULT_CARD_COLOR;
+  }, [settings]);
+  useEffect(() => () => applyShopTheme(savedColor.current), []);
 
   const instagramLink = useMemo(() => toInstagramLink(form.instagramId), [form.instagramId]);
 
@@ -278,8 +285,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="flex flex-col gap-5">
+      <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* SHOP PROFILE */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
@@ -334,125 +341,110 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
-        {/* THEME */}
-        <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Main colour used for the sidebar, buttons and accents" />
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-2.5">
-              {CARD_COLOR_PRESETS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  title={c}
-                  onClick={() => setColor(c)}
-                  className={`h-10 w-10 rounded-full border-2 transition-transform hover:scale-110 ${normalizeHex(form.cardColor) === c ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/40' : 'border-white ring-1 ring-gray-200'}`}
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-            </div>
-            <Field label="Custom colour" error={errors.cardColor}>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={normalizeHex(form.cardColor) || '#0B0B0B'}
-                  onChange={(e) => setColor(e.target.value)}
-                  className="h-11 w-14 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
-                />
-                <input
-                  value={form.cardColor}
-                  onChange={(e) => setColor(e.target.value)}
-                  placeholder="#0B0B0B"
-                  maxLength={7}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm uppercase focus:border-shop focus:bg-white focus:outline-none"
-                />
-              </div>
-            </Field>
-            <p className="text-xs font-medium text-gray-500">The colour previews instantly. Click Save Settings to keep it.</p>
-          </div>
-        </div>
-        </div>
-
-        <div className="flex flex-col gap-5">
         {/* CONTACT DETAILS */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Official contact numbers displayed on bills" />
+          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Phone, email and Instagram shown on bills and messages" />
           <div className="space-y-4">
             <Field label="Primary Phone Number" error={errors.phone}>
-              <input
-                type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.phone}
-                onChange={e => set('phone', e.target.value)}
-                placeholder="63812 67329"
-              />
+              <input type="tel" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="63812 67329" />
             </Field>
-
             <Field label="Secondary / Shop Contact Number">
-              <input
-                type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.shopContact}
-                onChange={e => set('shopContact', e.target.value)}
-                placeholder="63812 67329"
-              />
+              <input type="tel" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.shopContact} onChange={e => set('shopContact', e.target.value)} placeholder="63812 67329" />
             </Field>
-
             <Field label="Email Address" error={errors.email}>
-              <input
-                type="email"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.email}
-                onChange={e => set('email', e.target.value)}
-                placeholder="mrblackmenswear09@gmail.com"
-              />
+              <input type="email" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.email} onChange={e => set('email', e.target.value)} placeholder="mrblackmenswear09@gmail.com" />
             </Field>
-          </div>
-        </div>
-
-        {/* SHOP LOCATION & SOCIAL */}
-        <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<MapPin size={18} />} title="Shop Location & Social" hint="Physical address printed on invoices" />
-          <div className="space-y-4">
-            <Field label="Shop Address" error={errors.address}>
-              <textarea
-                rows={3}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.address}
-                onChange={e => set('address', e.target.value)}
-                placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22"
-              />
-            </Field>
-
             <Field label="Instagram ID">
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
-                  <AtSign size={16} />
-                </span>
-                <input
-                  className="w-full pl-9 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                  value={form.instagramId}
-                  onChange={e => set('instagramId', e.target.value)}
-                  placeholder="mr.blackmenswear"
-                />
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"><AtSign size={16} /></span>
+                <input className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 pl-9" value={form.instagramId} onChange={e => set('instagramId', e.target.value)} placeholder="mr.blackmenswear" autoCapitalize="none" spellCheck={false} />
               </div>
             </Field>
-
             {form.instagramId.trim() && (
-              <a
-                href={instagramLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-shop hover:underline"
-              >
-                <span>Visit Instagram Profile: {instagramLink}</span>
+              <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-bold text-shop hover:underline">
+                Visit Instagram Profile: {instagramLink}
               </a>
             )}
           </div>
         </div>
         </div>
 
+        {/* SHOP ADDRESS */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
+          <Field label="Shop Address" error={errors.address}>
+            <textarea rows={3} className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
+          </Field>
+        </div>
+
+        {/* THEME */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Buttons, sidebar, headers and highlights across the app, coupons and payment pages" />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
+            <div>
+              <div className="flex flex-wrap gap-2.5">
+                {CARD_COLOR_OPTIONS.map((o) => {
+                  const active = normalizeHex(form.cardColor) === o.hex;
+                  return (
+                    <button
+                      key={o.hex}
+                      type="button"
+                      onClick={() => setColor(o.hex)}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${active ? 'border-[#111827] bg-[#111827] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-400'}`}
+                    >
+                      <span className="h-5 w-5 rounded-full border border-white/40" style={{ backgroundColor: o.hex }} />
+                      {o.name}
+                      {active && <Check size={13} />}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-gray-800">Custom colour</span>
+                <input
+                  type="color"
+                  value={normalizeHex(form.cardColor) || DEFAULT_CARD_COLOR}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="h-10 w-12 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
+                />
+                <input
+                  value={form.cardColor}
+                  onChange={(e) => setColor(e.target.value)}
+                  placeholder="#0B0B0B"
+                  maxLength={7}
+                  className="w-32 rounded-xl border border-gray-200 bg-white px-3 py-2 font-mono text-sm uppercase focus:border-shop focus:outline-none"
+                />
+                {errors.cardColor && <span className="text-xs font-bold text-red-600">{errors.cardColor}</span>}
+              </div>
+              <p className="mt-4 text-[11px] font-medium text-gray-500">
+                The app previews the colour as you pick it. Click <b>Save Settings</b> to keep it; leaving without saving goes back to the saved colour.
+              </p>
+            </div>
+
+            {(() => {
+              const c = normalizeHex(form.cardColor) || DEFAULT_CARD_COLOR;
+              return (
+                <div className="overflow-hidden rounded-2xl border border-gray-200 bg-[#FBF8F1] shadow-sm">
+                  <div className="px-5 py-4 font-serif text-lg text-white" style={{ background: `linear-gradient(90deg, ${c}, ${shadeHex(c, -0.45)})` }}>
+                    {form.name || DEFAULT_SHOP_PROFILE.name}
+                  </div>
+                  <div className="space-y-3 p-4">
+                    <div className="flex gap-2">
+                      {[c, shadeHex(c, -0.2), shadeHex(c, -0.45), shadeHex(c, 0.92), shadeHex(c, 0.86)].map((x, i) => (
+                        <span key={i} className="h-9 flex-1 rounded-lg border border-black/5" style={{ backgroundColor: x }} />
+                      ))}
+                    </div>
+                    <div className="rounded-lg py-2.5 text-center text-xs font-bold text-white" style={{ backgroundColor: c }}>Primary button</div>
+                    <div className="rounded-lg px-3 py-2.5 text-xs font-bold" style={{ backgroundColor: shadeHex(c, 0.92), color: c }}>Highlight &middot; ₹2,500</div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+
         {/* UPI PAYMENTS */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle
             icon={<QrCode size={18} />}
             title="UPI Payments"
