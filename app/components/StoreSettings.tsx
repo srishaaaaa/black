@@ -44,6 +44,7 @@ type FormState = {
   gstRate: string;
   lowStockAlarm: boolean;
   alarmSound: boolean;
+  defaultStockLimit: string;
 };
 
 const toForm = (settings: any): FormState => ({
@@ -64,7 +65,7 @@ const toForm = (settings: any): FormState => ({
   qrMinutes: String(DEFAULT_QR_MINUTES),
   ...(() => {
     const p = prefsFromRow(settings, getPrefs());
-    return { gstDefault: p.gstDefault, taxMode: p.taxMode, gstRate: String(p.gstRate), lowStockAlarm: p.lowStockAlarm, alarmSound: p.alarmSound };
+    return { gstDefault: p.gstDefault, taxMode: p.taxMode, gstRate: String(p.gstRate), lowStockAlarm: p.lowStockAlarm, alarmSound: p.alarmSound, defaultStockLimit: String(p.defaultStockLimit) };
   })(),
 });
 
@@ -274,6 +275,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
     const rate = Number(form.gstRate);
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) errs.gstRate = 'Enter a rate from 0 to 100';
+    const stockLimit = Number(form.defaultStockLimit);
+    if (!Number.isInteger(stockLimit) || stockLimit < 0) errs.defaultStockLimit = 'Enter a whole number, 0 or more';
     const q = Number(form.qrMinutes);
     if (!Number.isFinite(q) || q < 1 || q > 60) errs.qrMinutes = 'Enter 1 to 60 minutes';
 
@@ -315,6 +318,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           gstRate: Number(form.gstRate),
           lowStockAlarm: form.lowStockAlarm,
           alarmSound: form.alarmSound,
+          defaultStockLimit: Number(form.defaultStockLimit) || 0,
         };
         savePrefsLocal(prefs); // works on this device straight away
         const prefRes = await saveShopPrefs(prefs);
@@ -616,7 +620,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
 
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <SectionTitle icon={<Bell size={18} />} title="Inventory Stock Alert" hint="Each product's limit is its “Low Stock Alert” number in Inventory. Products without one never alert." />
+            <SectionTitle icon={<Bell size={18} />} title="Inventory Stock Alert" hint="A product alerts when its stock reaches its own “Low Stock Alert” number in Inventory. Set a default below for products without one." />
             <div className="space-y-3">
               {([
                 ['lowStockAlarm', 'Low-stock alarm', 'A pop-up on every screen when a product is at or below its alert limit. Acknowledging it keeps it quiet until another product runs low.'],
@@ -638,6 +642,19 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   </button>
                 </div>
               ))}
+              <Field label="Default low-stock limit (units)" error={errors.defaultStockLimit}>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]"
+                  value={form.defaultStockLimit}
+                  onChange={e => set('defaultStockLimit', e.target.value)}
+                />
+                <span className="mt-1.5 block text-[11px] font-medium text-gray-500">
+                  Used for products that have no limit of their own. {Number(form.defaultStockLimit) > 0 ? `They alert at ${Number(form.defaultStockLimit)} or fewer.` : '0 means those products never alert.'}
+                </span>
+              </Field>
               <button type="button" onClick={testAlarmSound} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 hover:bg-gray-50">
                 <Volume2 size={14} /> Test sound
               </button>

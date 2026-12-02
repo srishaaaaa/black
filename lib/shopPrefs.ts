@@ -14,6 +14,8 @@ export interface ShopPrefs {
   lowStockAlarm: boolean
   /** Beep until the alarm is acknowledged. */
   alarmSound: boolean
+  /** Alert limit (units) for products that have no "Low Stock Alert" number of their own. 0 = they never alert. */
+  defaultStockLimit: number
 }
 
 export const DEFAULT_PREFS: ShopPrefs = {
@@ -22,6 +24,7 @@ export const DEFAULT_PREFS: ShopPrefs = {
   gstRate: 5,
   lowStockAlarm: true,
   alarmSound: true,
+  defaultStockLimit: 0,
 }
 
 export const PREFS_EVENT = 'shop-prefs-changed'
@@ -35,6 +38,7 @@ export const normalizePrefs = (p: Partial<ShopPrefs> | null | undefined): ShopPr
   gstRate: clampRate(Number(p?.gstRate ?? DEFAULT_PREFS.gstRate)),
   lowStockAlarm: typeof p?.lowStockAlarm === 'boolean' ? p.lowStockAlarm : DEFAULT_PREFS.lowStockAlarm,
   alarmSound: typeof p?.alarmSound === 'boolean' ? p.alarmSound : DEFAULT_PREFS.alarmSound,
+  defaultStockLimit: Math.min(100000, Math.max(0, Math.floor(Number(p?.defaultStockLimit ?? DEFAULT_PREFS.defaultStockLimit)) || 0)),
 })
 
 export const getPrefs = (): ShopPrefs => {
@@ -68,6 +72,7 @@ export const prefsFromRow = (row: any, fallback: ShopPrefs = getPrefs()): ShopPr
     gstRate: row?.gst_rate != null ? Number(row.gst_rate) : fallback.gstRate,
     lowStockAlarm: row?.low_stock_alarm ?? fallback.lowStockAlarm,
     alarmSound: row?.alarm_sound ?? fallback.alarmSound,
+    defaultStockLimit: row?.low_stock_default != null ? Number(row.low_stock_default) : fallback.defaultStockLimit,
   })
 
 /** True when the row actually carries the preference columns (they may not exist yet). */

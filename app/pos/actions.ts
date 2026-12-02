@@ -96,6 +96,7 @@ export async function saveShopPrefs(prefs: ShopPrefs): Promise<{ success: boolea
       gst_rate: prefs.gstRate,
       low_stock_alarm: prefs.lowStockAlarm,
       alarm_sound: prefs.alarmSound,
+      low_stock_default: prefs.defaultStockLimit,
     })
     .eq("id", 1);
   if (error) {

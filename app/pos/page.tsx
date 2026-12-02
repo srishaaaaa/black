@@ -67,6 +67,7 @@ import {
   CreditCard,
   SlidersHorizontal,
   Settings,
+  Bell,
 } from "lucide-react";
 import {
   verifyPasscode,
@@ -943,6 +944,7 @@ export default function POSBilling() {
 
   const [isSavingCatalog, setIsSavingCatalog] = useState<boolean>(false); // guards Save Product against double-clicks
   const [inventorySearch, setInventorySearch] = useState<string>("");
+  const [showLowStockOnly, setShowLowStockOnly] = useState<boolean>(false);
   const [isSeedingCatalog, setIsSeedingCatalog] = useState(false);
   const [seedResult, setSeedResult] = useState<string | null>(null);
 
@@ -1562,18 +1564,23 @@ export default function POSBilling() {
     setCouponValidationMessage(null);
   };
 
+  // A product's own "Low Stock Alert" number wins; otherwise the default from Settings applies (0 = no alert).
+  const stockLimitOf = (p: CatalogItem) =>
+    (p.lowStockAlert ?? 0) > 0 ? (p.lowStockAlert as number) : shopPrefs.defaultStockLimit;
+
   const lowStockItems = useMemo(() => {
     if (alarmDismissed || !shopPrefs.lowStockAlarm) return [];
     return catalog
-      .filter((p) => typeof p.stockQuantity === 'number' && typeof p.lowStockAlert === 'number' && p.lowStockAlert > 0 && p.stockQuantity <= p.lowStockAlert)
+      .filter((p) => !p.id.startsWith('default-') && typeof p.stockQuantity === 'number' && stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p))
       .map((p) => ({
         id: p.id,
         name: p.name,
         category: p.category,
         stock: p.stockQuantity ?? 0,
-        alertLimit: p.lowStockAlert ?? 5,
+        alertLimit: stockLimitOf(p),
       }));
-  }, [catalog, alarmDismissed, shopPrefs.lowStockAlarm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog, alarmDismissed, shopPrefs.lowStockAlarm, shopPrefs.defaultStockLimit]);
 
   // Suggest a GST % from the products currently in the cart (their per-product
   // default rate). Used to pre-fill the changeable GST field when a GST invoice
@@ -3306,7 +3313,14 @@ export default function POSBilling() {
   // Inventory-derived data (pure catalog — stock tracking removed).
   const inventoryProducts = catalog.filter((c) => !c.id.startsWith("default-"));
 
+  // Products at or below their own "Low Stock Alert" number (0 = no alert set for that product).
+  const isLowStock = (p: CatalogItem) =>
+    typeof p.stockQuantity === "number" && stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p);
+  const lowStockProducts = inventoryProducts.filter(isLowStock);
+  const outOfStockCount = lowStockProducts.filter((p) => (p.stockQuantity ?? 0) <= 0).length;
+
   const filteredInventory = inventoryProducts
+    .filter((p) => !showLowStockOnly || isLowStock(p))
     .filter((p) => {
       if (!inventorySearch.trim()) return true;
       const q = inventorySearch.toLowerCase();
@@ -9064,6 +9078,51 @@ export default function POSBilling() {
                   Manage products and categories — add, edit and delete.
                 </p>
               </div>
+              {!shopPrefs.lowStockAlarm ? (
+                <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-xs font-semibold text-gray-600">
+                  <Bell className="w-4 h-4 text-gray-400" />
+                  Stock alerts are switched off. Turn them on in Settings &rarr; Inventory Stock Alert.
+                </div>
+              ) : lowStockProducts.length > 0 ? (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+                      <div>
+                        <p className="text-sm font-black text-amber-900">
+                          {lowStockProducts.length} product{lowStockProducts.length === 1 ? "" : "s"} need restocking
+                          {outOfStockCount > 0 && <span className="text-red-700"> &middot; {outOfStockCount} out of stock</span>}
+                        </p>
+                        <p className="text-[11px] font-semibold text-amber-800">
+                          {lowStockProducts.slice(0, 4).map((p) => `${p.name} (${p.stockQuantity ?? 0})`).join(", ")}
+                          {lowStockProducts.length > 4 ? ` +${lowStockProducts.length - 4} more` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setShowLowStockOnly((v) => !v)}
+                        className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition-colors cursor-pointer"
+                      >
+                        {showLowStockOnly ? "Show all products" : "Show low stock only"}
+                      </button>
+                      {alarmDismissed && (
+                        <button
+                          onClick={() => setAlarmDismissed(false)}
+                          className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 transition-colors cursor-pointer"
+                        >
+                          Re-arm alarm
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
+                  <Bell className="w-4 h-4" />
+                  Stock alerts are on. Every product is above its alert limit.
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2 w-full">
                 <div className="relative flex-1 min-w-[200px]">
                   <Search className="w-3.5 h-3.5 text-[#000000]/40 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -9236,8 +9295,7 @@ export default function POSBilling() {
                               <td className="p-3 text-right">
                                 {(() => {
                                   const stock = p.stockQuantity ?? 0;
-                                  const low =
-                                    (p.lowStockAlert ?? 0) > 0 && stock <= (p.lowStockAlert ?? 0);
+                                  const low = stockLimitOf(p) > 0 && stock <= stockLimitOf(p);
                                   return (
                                     <span
                                       className={`text-sm font-black ${
@@ -9250,6 +9308,15 @@ export default function POSBilling() {
                                       title={low ? "Low stock" : undefined}
                                     >
                                       {stock}
+                                      {shopPrefs.lowStockAlarm && (stock === 0 || low) && (
+                                        <span
+                                          className={`ml-1.5 align-middle rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                                            stock === 0 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
+                                          }`}
+                                        >
+                                          {stock === 0 ? "Out" : "Low"}
+                                        </span>
+                                      )}
                                     </span>
                                   );
                                 })()}

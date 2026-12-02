@@ -638,5 +638,6 @@ ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS tax_mode            T
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS gst_rate            NUMERIC NOT NULL DEFAULT 5;
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS low_stock_alarm     BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS alarm_sound         BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS low_stock_default   INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS admin_passcode_hash TEXT;
 ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS staff_passcode_hash TEXT;
