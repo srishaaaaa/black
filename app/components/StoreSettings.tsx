@@ -17,7 +17,8 @@ import {
   profileFromSettings,
   DEFAULT_UPI_MESSAGE,
 } from '@/lib/brand';
-import { buildPayPageLink, fillUpiMessage, isValidUpiId, siteBaseUrl } from '@/lib/upi';
+import { buildPayPageLink, buildUpiLink, clampQrMinutes, DEFAULT_QR_MINUTES, fillUpiMessage, getQrMinutes, isValidUpiId, newPaymentNote, setQrMinutes, siteBaseUrl } from '@/lib/upi';
+import QRCode from 'qrcode';
 import { fetchStoreSettings, saveStoreSettings } from '@/app/pos/actions';
 import { applyShopTheme, CARD_COLOR_OPTIONS, DEFAULT_CARD_COLOR, isValidHex, normalizeHex, shadeHex } from '@/lib/shopTheme';
 
@@ -36,6 +37,7 @@ type FormState = {
   upiPayeeName: string;
   gpayNumber: string;
   upiMessage: string;
+  qrMinutes: string;
 };
 
 const toForm = (settings: any): FormState => ({
@@ -53,6 +55,7 @@ const toForm = (settings: any): FormState => ({
   upiPayeeName: settings?.upi_payee_name || DEFAULT_SHOP_PROFILE.upiPayeeName || settings?.name || DEFAULT_SHOP_PROFILE.name,
   gpayNumber: settings?.gpay_number || settings?.phone || DEFAULT_SHOP_PROFILE.gpayNumber,
   upiMessage: settings?.upi_message || DEFAULT_UPI_MESSAGE,
+  qrMinutes: String(DEFAULT_QR_MINUTES),
 });
 
 /** Shrinks an uploaded logo to a small PNG data URL so it can be stored in the settings row. */
@@ -102,6 +105,70 @@ interface StoreSettingsProps {
   categoriesList?: { name: string; count: number }[];
 }
 
+/** Counter QR preview, like the one shown at billing (test amount of ₹100). */
+function UpiQrPreview({ upiId, payee, gpay, minutes }: { upiId: string; payee: string; gpay: string; minutes: number }) {
+  const lifetime = clampQrMinutes(minutes) * 60;
+  const [note, setNote] = useState(newPaymentNote);
+  const [left, setLeft] = useState(lifetime);
+  const [qr, setQr] = useState('');
+  const ok = isValidUpiId(upiId);
+
+  useEffect(() => {
+    setNote(newPaymentNote());
+    setLeft(lifetime);
+  }, [lifetime]);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setLeft(s => {
+        if (s <= 1) {
+          setNote(newPaymentNote());
+          return lifetime;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [lifetime]);
+
+  useEffect(() => {
+    if (!ok) { setQr(''); return; }
+    let cancelled = false;
+    QRCode.toDataURL(buildUpiLink({ upiId, payee, amount: 100, note }), { margin: 1, width: 360, errorCorrectionLevel: 'M' })
+      .then(url => { if (!cancelled) setQr(url); })
+      .catch(() => { if (!cancelled) setQr(''); });
+    return () => { cancelled = true; };
+  }, [ok, upiId, payee, note]);
+
+  if (!ok) {
+    return (
+      <div className="rounded-2xl border border-dashed border-gray-300 bg-[#F3EEE6] p-6 text-center text-xs font-semibold text-gray-500">
+        Enter a valid UPI ID to see the counter QR preview.
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-black/10 bg-[#F3EEE6] p-6 text-center">
+      <div className="rounded-2xl border border-black/10 bg-white p-3 shadow-sm">
+        {qr ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={qr} alt="UPI QR preview" className="h-44 w-44" />
+        ) : (
+          <div className="flex h-44 w-44 items-center justify-center text-[10px] font-bold text-gray-400">Making QR…</div>
+        )}
+      </div>
+      <p className="text-base font-black text-black">Scan to pay ₹100</p>
+      <p className="text-xs text-gray-700">Ask the customer to scan this with any UPI app.</p>
+      <p className="text-xs text-gray-700">
+        New QR in <b className="text-black">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b> · note <span className="font-mono text-[11px]">{note}</span>
+      </p>
+      <p className="break-all text-xs text-gray-700">Pays to <b className="text-black">{upiId}</b></p>
+      {gpay.trim() && <p className="text-xs text-gray-700">Or the customer can pay to the GPay number <b className="text-black">{gpay}</b></p>}
+      <p className="text-[11px] text-gray-500">Check your UPI app for the payment, then complete the bill.</p>
+    </div>
+  );
+}
+
 export default function StoreSettings({ productsCount = 221, categoriesList = [] }: StoreSettingsProps) {
   const [settings, setSettings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -119,7 +186,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         if (isMounted) {
           if (data) {
             setSettings(data);
-            setForm(toForm(data));
+            setForm({ ...toForm(data), qrMinutes: String(getQrMinutes()) });
           }
         }
       } catch (err) {
@@ -137,6 +204,10 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     savedColor.current = normalizeHex(settings?.card_color || '') || DEFAULT_CARD_COLOR;
   }, [settings]);
   useEffect(() => () => applyShopTheme(savedColor.current), []);
+
+  useEffect(() => {
+    setForm(prev => ({ ...prev, qrMinutes: String(getQrMinutes()) }));
+  }, []);
 
   const instagramLink = useMemo(() => toInstagramLink(form.instagramId), [form.instagramId]);
 
@@ -166,7 +237,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
   const handleReset = () => {
     applyShopTheme(toForm(settings).cardColor);
-    setForm(toForm(settings));
+    setForm({ ...toForm(settings), qrMinutes: String(getQrMinutes()) });
     setErrors({});
     setFeedback(null);
   };
@@ -190,6 +261,9 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     if (form.upiId.trim() && !isValidUpiId(form.upiId)) errs.upiId = 'Enter a valid UPI ID, e.g. 6381267329@okaxis';
     const gDigits = digitsOf(form.gpayNumber);
     if (gDigits && (gDigits.length < 10 || gDigits.length > 15)) errs.gpayNumber = 'Enter a valid 10-digit number';
+
+    const q = Number(form.qrMinutes);
+    if (!Number.isFinite(q) || q < 1 || q > 60) errs.qrMinutes = 'Enter 1 to 60 minutes';
 
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -222,6 +296,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       });
 
       if (res.success) {
+        setQrMinutes(Number(form.qrMinutes));
         applyShopTheme(normalizeHex(form.cardColor));
         applyShopProfile(profileFromSettings({ ...form }));
         setSettings((prev: any) => ({ ...(prev || {}), card_color: normalizeHex(form.cardColor), logo_url: form.logoUrl }));
@@ -445,46 +520,30 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
         {/* UPI PAYMENTS */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle
-            icon={<QrCode size={18} />}
-            title="UPI Payments"
-            hint="Used for the billing QR code and the WhatsApp payment link"
-          />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Field label="UPI ID (where money is received)" error={errors.upiId}>
-              <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.upiId}
-                onChange={e => set('upiId', e.target.value.trim())}
-                placeholder="e.g. 6381267329@okaxis"
-                autoCapitalize="none"
-                spellCheck={false}
-              />
+          <SectionTitle icon={<QrCode size={18} />} title="UPI Payments" hint="Used for the billing QR code and the WhatsApp payment link" />
+          <div className="space-y-5">
+            <Field label="UPI ID" error={errors.upiId}>
+              <input className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiId} onChange={e => set('upiId', e.target.value.trim())} placeholder="e.g. 6381267329@okaxis" autoCapitalize="none" spellCheck={false} />
+              <span className="mt-1.5 block text-[11px] font-medium text-gray-500">Where customers&apos; payments arrive. Leave empty to switch UPI QR and payment links off.</span>
             </Field>
-            <Field label="Payee Name (shown in UPI app)">
-              <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.upiPayeeName}
-                onChange={e => set('upiPayeeName', e.target.value)}
-                placeholder={form.name || "Mr.Black men's wear"}
-              />
+            <Field label="Payee Name">
+              <input className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiPayeeName} onChange={e => set('upiPayeeName', e.target.value)} placeholder={form.name || "Mr.Black men's wear"} />
             </Field>
-            <Field label="GPay Number" error={errors.gpayNumber}>
-              <input
-                type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.gpayNumber}
-                onChange={e => set('gpayNumber', e.target.value)}
-                placeholder="63812 67329"
-              />
-            </Field>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="GPay Number (optional)" error={errors.gpayNumber}>
+                <input type="tel" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.gpayNumber} onChange={e => set('gpayNumber', e.target.value)} placeholder="63812 67329" />
+              </Field>
+              <Field label="QR Renews Every (minutes)" error={errors.qrMinutes}>
+                <input type="number" min={1} max={60} className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.qrMinutes} onChange={e => set('qrMinutes', e.target.value)} />
+              </Field>
+            </div>
 
-          {!form.upiId.trim() && (
-            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800">
-              Add your UPI ID to show a scan-to-pay QR in billing and to send UPI payment links.
-            </p>
-          )}
+            <div className="border-t border-gray-200 pt-5">
+              <p className="text-sm font-bold text-gray-900">Preview</p>
+              <p className="mb-3 text-xs font-medium text-gray-500">How the counter QR will look at billing (a test amount of ₹100).</p>
+              <UpiQrPreview upiId={form.upiId} payee={form.upiPayeeName.trim() || form.name} gpay={form.gpayNumber} minutes={Number(form.qrMinutes) || DEFAULT_QR_MINUTES} />
+            </div>
+          </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Field label="WhatsApp Payment Message">

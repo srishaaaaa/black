@@ -9,6 +9,7 @@ import {
   buildPayPageLink,
   buildUpiLink,
   fillUpiMessage,
+  getQrMinutes,
   isPrivateAddress,
   isValidUpiId,
   newPaymentNote,
@@ -17,7 +18,6 @@ import {
 } from '@/lib/upi';
 import { whatsappUrl } from '@/lib/whatsapp';
 
-const QR_LIFETIME_SECONDS = 120;
 
 const money = (n: number) => {
   const v = Math.round((Number(n) || 0) * 100) / 100;
@@ -47,31 +47,37 @@ export default function UpiPaymentPanel({
   const upiId = BRAND_UPI_ID;
   const hasUpi = isValidUpiId(upiId);
   const [note, setNote] = useState(newPaymentNote);
-  const [secondsLeft, setSecondsLeft] = useState(QR_LIFETIME_SECONDS);
+  const [lifetime, setLifetime] = useState(120);
+  const [secondsLeft, setSecondsLeft] = useState(120);
+  useEffect(() => {
+    const secs = getQrMinutes() * 60;
+    setLifetime(secs);
+    setSecondsLeft(secs);
+  }, []);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [sendError, setSendError] = useState('');
   const [siteBase, setSiteBase] = useState('');
   useEffect(() => setSiteBase(siteBaseUrl()), []);
   const linkUnreachable = !siteBase || isPrivateAddress(siteBase);
 
-  // Fresh QR (new reference note) every 2 minutes, and whenever the amount changes.
+  // Fresh QR (new reference note) every few minutes (set in Store Settings), and whenever the amount changes.
   useEffect(() => {
     setNote(newPaymentNote());
-    setSecondsLeft(QR_LIFETIME_SECONDS);
-  }, [amount]);
+    setSecondsLeft(lifetime);
+  }, [amount, lifetime]);
 
   useEffect(() => {
     const t = setInterval(() => {
       setSecondsLeft(s => {
         if (s <= 1) {
           setNote(newPaymentNote());
-          return QR_LIFETIME_SECONDS;
+          return lifetime;
         }
         return s - 1;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [lifetime]);
 
   const link = useMemo(
     () => (hasUpi && amount > 0 ? buildUpiLink({ upiId, payee: BRAND_UPI_PAYEE, amount, note }) : ''),
