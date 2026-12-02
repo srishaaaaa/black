@@ -44,7 +44,7 @@ Please share the payment screenshot once done. 🙏`
 export const DEFAULT_SHOP_PROFILE: ShopProfile = {
   name: "Mr.Black men's wear",
   ownerName: 'Hariharan M',
-  businessType: '',
+  businessType: "Men's Wear",
   phone: '63812 67329',
   shopContact: '63812 67329',
   email: 'mrblackmenswear09@gmail.com',
@@ -52,7 +52,7 @@ export const DEFAULT_SHOP_PROFILE: ShopProfile = {
   instagramId: 'mr.blackmenswear',
   logoUrl: '/logo.png',
   upiId: '',
-  upiPayeeName: '',
+  upiPayeeName: "Mr.Black men's wear",
   gpayNumber: '63812 67329',
   upiMessage: DEFAULT_UPI_MESSAGE,
 }
@@ -122,7 +122,7 @@ export let BRAND_UPI_MESSAGE = DEFAULT_SHOP_PROFILE.upiMessage
 export const profileFromSettings = (row: any): ShopProfile => ({
   name: row?.name || DEFAULT_SHOP_PROFILE.name,
   ownerName: row?.owner_name ?? row?.ownerName ?? DEFAULT_SHOP_PROFILE.ownerName,
-  businessType: row?.business_type ?? row?.businessType ?? DEFAULT_SHOP_PROFILE.businessType,
+  businessType: row?.business_type || row?.businessType || DEFAULT_SHOP_PROFILE.businessType,
   phone: row?.phone || DEFAULT_SHOP_PROFILE.phone,
   shopContact: row?.shop_contact ?? row?.shopContact ?? DEFAULT_SHOP_PROFILE.shopContact,
   email: row?.email ?? DEFAULT_SHOP_PROFILE.email,

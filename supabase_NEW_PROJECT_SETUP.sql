@@ -504,7 +504,7 @@ VALUES
   (1,
    'Mr.Black men''s wear',
    'Hariharan M',
-   '',
+   'Men''s Wear',
    '63812 67329',
    '63812 67329',
    'mrblackmenswear09@gmail.com',

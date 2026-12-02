@@ -44,14 +44,14 @@ const toForm = (settings: any): FormState => ({
   name: settings?.name || DEFAULT_SHOP_PROFILE.name,
   businessType: settings?.business_type || settings?.businessType || DEFAULT_SHOP_PROFILE.businessType,
   phone: settings?.phone || DEFAULT_SHOP_PROFILE.phone,
-  shopContact: settings?.shop_contact || settings?.shopContact || DEFAULT_SHOP_PROFILE.shopContact,
+  shopContact: settings?.shop_contact || settings?.shopContact || settings?.phone || DEFAULT_SHOP_PROFILE.shopContact,
   email: settings?.email || DEFAULT_SHOP_PROFILE.email,
   address: settings?.address || DEFAULT_SHOP_PROFILE.address,
   instagramId: settings?.instagram_id || settings?.instagramId || DEFAULT_SHOP_PROFILE.instagramId,
   cardColor: settings?.card_color || settings?.cardColor || '#0B0B0B',
   upiId: settings?.upi_id ?? DEFAULT_SHOP_PROFILE.upiId,
-  upiPayeeName: settings?.upi_payee_name ?? DEFAULT_SHOP_PROFILE.upiPayeeName,
-  gpayNumber: settings?.gpay_number ?? DEFAULT_SHOP_PROFILE.gpayNumber,
+  upiPayeeName: settings?.upi_payee_name || DEFAULT_SHOP_PROFILE.upiPayeeName || settings?.name || DEFAULT_SHOP_PROFILE.name,
+  gpayNumber: settings?.gpay_number || settings?.phone || DEFAULT_SHOP_PROFILE.gpayNumber,
   upiMessage: settings?.upi_message || DEFAULT_UPI_MESSAGE,
 });
 
@@ -279,6 +279,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div className="flex flex-col gap-5">
         {/* SHOP PROFILE */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
@@ -333,6 +334,45 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
+        {/* THEME */}
+        <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Main colour used for the sidebar, buttons and accents" />
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2.5">
+              {CARD_COLOR_PRESETS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  title={c}
+                  onClick={() => setColor(c)}
+                  className={`h-10 w-10 rounded-full border-2 transition-transform hover:scale-110 ${normalizeHex(form.cardColor) === c ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/40' : 'border-white ring-1 ring-gray-200'}`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+            <Field label="Custom colour" error={errors.cardColor}>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={normalizeHex(form.cardColor) || '#0B0B0B'}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="h-11 w-14 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
+                />
+                <input
+                  value={form.cardColor}
+                  onChange={(e) => setColor(e.target.value)}
+                  placeholder="#0B0B0B"
+                  maxLength={7}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm uppercase focus:border-shop focus:bg-white focus:outline-none"
+                />
+              </div>
+            </Field>
+            <p className="text-xs font-medium text-gray-500">The colour previews instantly. Click Save Settings to keep it.</p>
+          </div>
+        </div>
+        </div>
+
+        <div className="flex flex-col gap-5">
         {/* CONTACT DETAILS */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Official contact numbers displayed on bills" />
@@ -370,7 +410,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         </div>
 
         {/* SHOP LOCATION & SOCIAL */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<MapPin size={18} />} title="Shop Location & Social" hint="Physical address printed on invoices" />
           <div className="space-y-4">
             <Field label="Shop Address" error={errors.address}>
@@ -408,6 +448,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
               </a>
             )}
           </div>
+        </div>
         </div>
 
         {/* UPI PAYMENTS */}
@@ -486,43 +527,6 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 })}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* THEME */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Main colour used for the sidebar, buttons and accents" />
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-2.5">
-              {CARD_COLOR_PRESETS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  title={c}
-                  onClick={() => setColor(c)}
-                  className={`h-10 w-10 rounded-full border-2 transition-transform hover:scale-110 ${normalizeHex(form.cardColor) === c ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/40' : 'border-white ring-1 ring-gray-200'}`}
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-            </div>
-            <Field label="Custom colour" error={errors.cardColor}>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={normalizeHex(form.cardColor) || '#0B0B0B'}
-                  onChange={(e) => setColor(e.target.value)}
-                  className="h-11 w-14 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
-                />
-                <input
-                  value={form.cardColor}
-                  onChange={(e) => setColor(e.target.value)}
-                  placeholder="#0B0B0B"
-                  maxLength={7}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm uppercase focus:border-shop focus:bg-white focus:outline-none"
-                />
-              </div>
-            </Field>
-            <p className="text-xs font-medium text-gray-500">The colour previews instantly. Click Save Settings to keep it.</p>
           </div>
         </div>
 
