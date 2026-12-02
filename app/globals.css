@@ -143,3 +143,8 @@ input[type="number"] {
 }
 
 
+
+@keyframes shimmer {
+  from { transform: translateX(0) skewX(-20deg); }
+  to { transform: translateX(520%) skewX(-20deg); }
+}
