@@ -430,8 +430,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         </div>
       )}
 
-      <div className="space-y-5">
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-2">
+        <div className="flex flex-col gap-5">
         {/* SHOP PROFILE */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
@@ -512,20 +512,11 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             )}
           </div>
         </div>
-        </div>
-
-        {/* SHOP ADDRESS */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
-          <Field label="Shop Address" error={errors.address}>
-            <textarea rows={3} className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
-          </Field>
-        </div>
 
         {/* THEME */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Buttons, sidebar, headers and highlights across the app, coupons and payment pages" />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
+          <div className="grid grid-cols-1 gap-6">
             <div>
               <div className="flex flex-wrap gap-2.5">
                 {CARD_COLOR_OPTIONS.map((o) => {
@@ -588,8 +579,59 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
-        {/* BILLING DEFAULTS + INVENTORY ALERT */}
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        {/* PASSCODES */}
+        <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
+          <div className="grid grid-cols-1 gap-5">
+            <div className="space-y-4">
+              <div>
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-800">Change the passcode for</span>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setPcTarget('staff')} className={`flex-1 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${pcTarget === 'staff' ? 'border-shop bg-shop/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Staff (billing only)</button>
+                  <button type="button" onClick={() => setPcTarget('admin')} className={`flex-1 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${pcTarget === 'admin' ? 'border-shop bg-shop/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Admin (full access)</button>
+                </div>
+              </div>
+              <Field label="Current admin passcode *">
+                <input type="password" autoComplete="off" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcCurrent} onChange={e => { setPcCurrent(e.target.value); setPcMsg(null); }} />
+              </Field>
+            </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label={`New ${pcTarget} passcode *`}>
+                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcNew} onChange={e => { setPcNew(e.target.value); setPcMsg(null); }} />
+                </Field>
+                <Field label="Type it again *">
+                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcAgain} onChange={e => { setPcAgain(e.target.value); setPcMsg(null); }} />
+                </Field>
+              </div>
+              <p className="text-[11px] font-medium text-gray-500">
+                At least 4 characters, no spaces.{pcAgain && pcNew !== pcAgain ? ' The two entries do not match yet.' : ''}
+              </p>
+              <button
+                type="button"
+                onClick={handleChangePasscode}
+                disabled={!pcReady || pcBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-shop px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-400"
+              >
+                <KeyRound size={14} /> {pcBusy ? 'Changing…' : `Change ${pcTarget} passcode`}
+              </button>
+              {pcMsg && (
+                <p className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${pcMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>{pcMsg.text}</p>
+              )}
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div className="flex flex-col gap-5">
+        {/* SHOP ADDRESS */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
+          <Field label="Shop Address" error={errors.address}>
+            <textarea rows={3} className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
+          </Field>
+        </div>
+
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             <SectionTitle icon={<Receipt size={18} />} title="Billing Defaults" hint="Every new bill starts with these. Staff can still change them on a single bill." />
             <div className="space-y-5">
@@ -660,10 +702,9 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
               </button>
             </div>
           </div>
-        </div>
 
         {/* UPI PAYMENTS */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<QrCode size={18} />} title="UPI Payments" hint="Used for the billing QR code and the WhatsApp payment link" />
           <div className="space-y-5">
             <Field label="UPI ID" error={errors.upiId}>
@@ -724,50 +765,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             </div>
           </div>
         </div>
-
-        {/* PASSCODES */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="space-y-4">
-              <div>
-                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-800">Change the passcode for</span>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setPcTarget('staff')} className={`flex-1 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${pcTarget === 'staff' ? 'border-shop bg-shop/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Staff (billing only)</button>
-                  <button type="button" onClick={() => setPcTarget('admin')} className={`flex-1 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${pcTarget === 'admin' ? 'border-shop bg-shop/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Admin (full access)</button>
-                </div>
-              </div>
-              <Field label="Current admin passcode *">
-                <input type="password" autoComplete="off" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcCurrent} onChange={e => { setPcCurrent(e.target.value); setPcMsg(null); }} />
-              </Field>
-            </div>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label={`New ${pcTarget} passcode *`}>
-                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcNew} onChange={e => { setPcNew(e.target.value); setPcMsg(null); }} />
-                </Field>
-                <Field label="Type it again *">
-                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcAgain} onChange={e => { setPcAgain(e.target.value); setPcMsg(null); }} />
-                </Field>
-              </div>
-              <p className="text-[11px] font-medium text-gray-500">
-                At least 4 characters, no spaces.{pcAgain && pcNew !== pcAgain ? ' The two entries do not match yet.' : ''}
-              </p>
-              <button
-                type="button"
-                onClick={handleChangePasscode}
-                disabled={!pcReady || pcBusy}
-                className="inline-flex items-center gap-2 rounded-xl bg-shop px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-400"
-              >
-                <KeyRound size={14} /> {pcBusy ? 'Changing…' : `Change ${pcTarget} passcode`}
-              </button>
-              {pcMsg && (
-                <p className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${pcMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>{pcMsg.text}</p>
-              )}
-            </div>
-          </div>
         </div>
-
       </div>
     </div>
   );
