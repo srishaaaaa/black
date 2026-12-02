@@ -3326,61 +3326,61 @@ export default function POSBilling() {
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-[#070707] flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
-        {/* Gold light, vignette and fine pinstripes */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.16),transparent_55%),radial-gradient(ellipse_at_bottom,rgba(212,175,55,0.08),transparent_60%)]" />
-        <div className="absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(90deg,#D4AF37_0,#D4AF37_1px,transparent_1px,transparent_72px)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.75)_100%)]" />
-        <div className="absolute top-[-18%] left-1/2 -translate-x-1/2 w-[700px] h-[420px] bg-[#D4AF37]/10 rounded-full blur-[140px] animate-pulse" />
+      <div className="min-h-screen w-full flex flex-col lg:flex-row font-sans bg-[#FBF8F1]">
+        {/* Brand panel */}
+        <aside className="relative lg:w-[46%] min-h-[260px] lg:min-h-screen bg-[#0A0A0A] text-white overflow-hidden flex flex-col justify-between p-8 lg:p-14">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(212,175,55,0.22),transparent_45%),radial-gradient(circle_at_90%_95%,rgba(212,175,55,0.12),transparent_50%)]" />
+          <div className="absolute -right-24 -bottom-24 w-[420px] h-[420px] rounded-full border border-[#D4AF37]/20" />
+          <div className="absolute -right-10 -bottom-10 w-[280px] h-[280px] rounded-full border border-[#D4AF37]/30" />
+          <div className="absolute left-8 lg:left-14 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#D4AF37]/40 to-transparent" />
 
-        {/* Card with gold gradient hairline border */}
-        <div className="relative z-10 w-full max-w-md rounded-[2rem] p-px bg-gradient-to-b from-[#F3DC8A]/70 via-[#D4AF37]/25 to-[#8A6A1E]/60 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9),0_0_80px_-30px_rgba(212,175,55,0.45)]">
-          <div className="relative rounded-[calc(2rem-1px)] bg-gradient-to-b from-[#161513] to-[#0C0B0A] px-8 py-10 md:px-10 flex flex-col items-center text-center overflow-hidden">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-[#F3DC8A] to-transparent" />
-
-            {/* Logo medallion */}
-            <div className="relative mb-7">
-              <div className="absolute -inset-3 rounded-full bg-[conic-gradient(from_0deg,#8A6A1E,#F3DC8A,#8A6A1E,#F3DC8A,#8A6A1E)] opacity-60 blur-md animate-[spin_14s_linear_infinite]" />
-              <div className="relative w-28 h-28 rounded-full p-[2px] bg-gradient-to-br from-[#F3DC8A] via-[#D4AF37] to-[#8A6A1E] shadow-[0_10px_40px_-10px_rgba(212,175,55,0.7)]">
-                <div className="w-full h-full rounded-full overflow-hidden bg-[#0B0B0B]">
-                  <img
-                    src="/logo.png"
-                    alt="Mr.Black men's wear logo"
-                    className="block w-full h-full object-contain p-3"
-                  />
-                </div>
+          <div className="relative flex items-center gap-4 pl-6">
+            <div className="w-12 h-12 rounded-full p-[1.5px] bg-gradient-to-br from-[#F3DC8A] via-[#D4AF37] to-[#8A6A1E]">
+              <div className="w-full h-full rounded-full bg-[#0A0A0A] overflow-hidden">
+                <img src="/logo.png" alt="Mr.Black men's wear logo" className="block w-full h-full object-contain p-1.5" />
               </div>
             </div>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.4em] text-[#D4AF37]">Est. Coimbatore</span>
+          </div>
 
-            {/* Title */}
-            <h1 className="font-serif text-[1.9rem] leading-tight tracking-wide bg-gradient-to-b from-[#FBEFC0] via-[#D4AF37] to-[#A88426] bg-clip-text text-transparent">
-              {BRAND_EN}
+          <div className="relative pl-6 my-10 lg:my-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.45em] text-white/40 mb-5">Gentlemen&apos;s Outfitters</p>
+            <h1 className="font-serif text-4xl lg:text-6xl leading-[1.05] tracking-tight">
+              <span className="block text-white">{BRAND_EN.split(/\s+/)[0]}</span>
+              <span className="block bg-gradient-to-r from-[#F3DC8A] via-[#D4AF37] to-[#A88426] bg-clip-text text-transparent italic">
+                {BRAND_EN.split(/\s+/).slice(1).join(" ")}
+              </span>
             </h1>
-            <div className="flex items-center gap-3 mt-3 mb-2 w-full max-w-[16rem]">
-              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF37]/70" />
-              <span className="w-1.5 h-1.5 rotate-45 bg-[#D4AF37]" />
-              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF37]/70" />
-            </div>
-            <p className="text-white/45 text-[10px] font-semibold uppercase tracking-[0.35em] mb-9">
-              Point of Sale &bull; Private Access
+            <div className="mt-7 h-px w-24 bg-gradient-to-r from-[#D4AF37] to-transparent" />
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/50 font-light">
+              Tailored to perfection. Billing, orders and measurements, all in one private terminal.
             </p>
+          </div>
 
-            {/* Form */}
-            <form onSubmit={handleVerifyPasscode} className="w-full space-y-6 text-left">
-              <div className="space-y-2.5">
-                <label className="text-[9px] font-bold text-[#D4AF37] uppercase tracking-[0.3em] ml-1">
-                  Security Passcode
-                </label>
+          <p className="relative pl-6 hidden lg:block text-[10px] uppercase tracking-[0.3em] text-white/30">
+            {BRAND_ADDRESS}
+          </p>
+        </aside>
+
+        {/* Sign-in panel */}
+        <main className="relative flex-1 flex items-center justify-center px-6 py-12 lg:py-0">
+          <div className="absolute top-0 right-0 w-72 h-72 bg-[radial-gradient(circle,rgba(212,175,55,0.14),transparent_70%)]" />
+          <div className="relative w-full max-w-sm">
+            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[#A88426] mb-3">Staff Access</p>
+            <h2 className="font-serif text-3xl text-[#0A0A0A] mb-2">Welcome back</h2>
+            <p className="text-sm text-black/50 mb-10">Enter your passcode to open the terminal.</p>
+
+            <form onSubmit={handleVerifyPasscode} className="space-y-7">
+              <div>
+                <label className="block text-[9px] font-bold text-black/60 uppercase tracking-[0.3em] mb-2">Passcode</label>
                 <div className="relative group/input">
-                  <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#D4AF37]/60 group-focus-within/input:text-[#D4AF37] transition-colors">
-                    <Lock className="w-4 h-4" />
-                  </div>
+                  <Lock className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A88426]" />
                   <input
                     type={showPasscode ? "text" : "password"}
                     name="update-pos-passcode"
                     autoComplete="new-password"
                     placeholder="••••••••"
-                    className="w-full bg-white/[0.04] border border-[#D4AF37]/25 hover:border-[#D4AF37]/50 focus:border-[#D4AF37] focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(212,175,55,0.12)] rounded-2xl pl-13 pr-13 py-3.5 text-[#F5E7B0] font-mono tracking-[0.3em] text-lg focus:outline-none transition-all placeholder:text-white/20"
+                    className="w-full bg-transparent border-0 border-b border-black/20 focus:border-[#D4AF37] pl-8 pr-9 py-3 text-[#0A0A0A] font-mono tracking-[0.3em] text-lg focus:outline-none transition-colors placeholder:text-black/20"
                     value={passcode}
                     onChange={(e) => {
                       setPasscode(e.target.value);
@@ -3388,45 +3388,39 @@ export default function POSBilling() {
                     }}
                     autoFocus
                   />
+                  <span className="absolute left-0 right-full bottom-0 h-px bg-[#D4AF37] transition-all duration-500 group-focus-within/input:right-0" />
                   <button
                     type="button"
                     onClick={() => setShowPasscode(!showPasscode)}
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-white/30 hover:text-[#D4AF37] transition-colors cursor-pointer"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-black/30 hover:text-[#A88426] transition-colors cursor-pointer"
                     aria-label={showPasscode ? "Hide passcode" : "Show passcode"}
                   >
                     {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {passcodeError && (
-                  <p className="text-xs text-[#F2A7A7] font-semibold mt-2 ml-1 animate-in fade-in slide-in-from-top-1">
-                    {passcodeError}
-                  </p>
+                  <p className="text-xs text-red-700 font-semibold mt-3 animate-in fade-in slide-in-from-top-1">{passcodeError}</p>
                 )}
               </div>
 
               <button
                 type="submit"
-                className="relative w-full overflow-hidden py-4 bg-gradient-to-b from-[#F3DC8A] via-[#D4AF37] to-[#A88426] hover:brightness-110 active:scale-[0.98] text-[#0B0B0B] rounded-2xl font-black text-xs uppercase tracking-[0.3em] transition-all shadow-[0_12px_30px_-8px_rgba(212,175,55,0.55)] flex items-center justify-center gap-3 mt-2 group cursor-pointer"
+                className="group relative w-full overflow-hidden flex items-center justify-between px-6 py-4 bg-[#0A0A0A] text-[#F3DC8A] rounded-full font-bold text-xs uppercase tracking-[0.3em] transition-all hover:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)] active:scale-[0.98] cursor-pointer ring-1 ring-[#D4AF37]/60"
               >
-                <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-20deg] bg-white/40 blur-md group-hover:animate-[shimmer_1.1s_ease-in-out]" />
-                <span className="relative">Enter</span>
-                <ChevronRight className="relative w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-[#D4AF37]/25 blur-md group-hover:animate-[shimmer_1.1s_ease-in-out]" />
+                <span className="relative">Sign in</span>
+                <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#F3DC8A] to-[#B8922C] text-[#0A0A0A]">
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </span>
               </button>
             </form>
 
-            {/* Status */}
-            <div className="mt-9 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#D4AF37]/25 bg-[#D4AF37]/[0.06]">
+            <div className="mt-12 flex items-center gap-3 text-[9px] uppercase tracking-[0.3em] text-black/35">
               <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
-              <span className="text-[8px] font-bold text-[#D4AF37]/90 tracking-[0.2em] uppercase">
-                Secure Session
-              </span>
+              Secure session &bull; {BRAND_EN}
             </div>
           </div>
-        </div>
-
-        <div className="relative z-10 mt-7 text-white/25 text-[9px] font-semibold tracking-[0.35em] uppercase">
-          {BRAND_EN} &bull; Est. Coimbatore
-        </div>
+        </main>
 
         {/* Floating PWA Install Card */}
         {deferredPrompt && !isPwaInstalled && (
