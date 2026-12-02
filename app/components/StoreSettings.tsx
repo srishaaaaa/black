@@ -303,14 +303,13 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 </div>
               </div>
             </div>
-            </div>
 
             <Field label="Full Name / Proprietor" error={errors.ownerName}>
               <input
                 className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.ownerName}
                 onChange={e => set('ownerName', e.target.value)}
-                placeholder="Malini Suresh"
+                placeholder="Hariharan M"
               />
             </Field>
 
