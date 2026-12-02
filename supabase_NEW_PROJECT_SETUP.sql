@@ -628,3 +628,15 @@ ALTER TABLE public.measurement_options ADD COLUMN IF NOT EXISTS sort_order INT N
 -- The earlier one-row-per-item prototype table is no longer used. If you
 -- ran the first version of this migration you can drop it:
 --   DROP TABLE IF EXISTS public.measurements;
+
+
+-- ----------------------------------------------------------------------------
+-- J. SETTINGS: billing defaults, stock alerts, passcodes
+-- ----------------------------------------------------------------------------
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS gst_default         BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS tax_mode            TEXT    NOT NULL DEFAULT 'inclusive';
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS gst_rate            NUMERIC NOT NULL DEFAULT 5;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS low_stock_alarm     BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS alarm_sound         BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS admin_passcode_hash TEXT;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS staff_passcode_hash TEXT;

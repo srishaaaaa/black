@@ -14,10 +14,13 @@ export interface LowStockAlarmItem {
 interface LowStockAlarmModalProps {
   items: LowStockAlarmItem[]
   onAcknowledge: () => void
+  /** Beep until acknowledged (Store Settings > Inventory stock alert). */
+  sound?: boolean
 }
 
-export default function LowStockAlarmModal({ items, onAcknowledge }: LowStockAlarmModalProps) {
-  const [soundEnabled, setSoundEnabled] = useState(true)
+export default function LowStockAlarmModal({ items, onAcknowledge, sound = true }: LowStockAlarmModalProps) {
+  const [soundEnabled, setSoundEnabled] = useState(sound)
+  useEffect(() => setSoundEnabled(sound), [sound])
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {

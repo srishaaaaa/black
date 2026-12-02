@@ -1,6 +1,8 @@
 "use server";
 
+import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { dbStore } from "@/lib/dbStore";
+import type { ShopPrefs } from "@/lib/shopPrefs";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { validateCoupon } from "@/lib/services/couponService";
 import { measurementStore } from "@/lib/measurementStore";
@@ -13,20 +15,93 @@ function serialize<T>(data: T): T {
   return JSON.parse(JSON.stringify(data));
 }
 
+const MISSING_COLUMNS_HINT =
+  "The database is missing the new settings columns. Run the \"J. SETTINGS\" part of supabase_NEW_PROJECT_SETUP.sql in the Supabase SQL Editor.";
+
+const hashPasscode = (passcode: string) => {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}$${scryptSync(passcode, salt, 32).toString("hex")}`;
+};
+
+const matchesHash = (passcode: string, stored: string) => {
+  const [salt, hash] = (stored || "").split("$");
+  if (!salt || !hash) return false;
+  const a = scryptSync(passcode, salt, 32);
+  const b = Buffer.from(hash, "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
+/** Passcodes changed in Store Settings live (hashed) in the database; otherwise the env values apply. */
+async function readPasscodeHashes(): Promise<{ admin: string; staff: string }> {
+  if (!isSupabaseConfigured) return { admin: "", staff: "" };
+  try {
+    const { data } = await supabase.from("store_settings").select("admin_passcode_hash, staff_passcode_hash").eq("id", 1).maybeSingle();
+    return { admin: (data as any)?.admin_passcode_hash || "", staff: (data as any)?.staff_passcode_hash || "" };
+  } catch {
+    return { admin: "", staff: "" };
+  }
+}
+
+async function roleForPasscode(entered: string): Promise<"staff" | "admin" | null> {
+  const normalized = entered.replace(/\s/g, "");
+  if (!normalized) return null;
+  const hashes = await readPasscodeHashes();
+  const adminEnv = process.env.ADMIN_PASSCODE || "admin123";
+  const staffEnv = process.env.STAFF_PASSCODE || process.env.NEXT_PUBLIC_STAFF_PASSCODE || "staff123";
+  if (hashes.admin ? matchesHash(normalized, hashes.admin) : normalized === adminEnv) return "admin";
+  if (hashes.staff ? matchesHash(normalized, hashes.staff) : normalized === staffEnv) return "staff";
+  return null;
+}
+
 export async function verifyPasscode(enteredPasscode: string): Promise<{ success: boolean; role?: 'staff' | 'admin' }> {
-  const adminPasscode = process.env.ADMIN_PASSCODE || "admin123";
-  const staffPasscode = process.env.STAFF_PASSCODE || process.env.NEXT_PUBLIC_STAFF_PASSCODE || "staff123";
+  const role = await roleForPasscode(enteredPasscode);
+  return role ? { success: true, role } : { success: false };
+}
 
-  const normalizedEntered = enteredPasscode.replace(/\s/g, "");
-
-  if (normalizedEntered === adminPasscode) {
-    return { success: true, role: 'admin' };
+/** Changes the admin or staff passcode. The current ADMIN passcode must be supplied. */
+export async function changePasscode(
+  target: "staff" | "admin",
+  currentAdminPasscode: string,
+  newPasscode: string,
+): Promise<{ success: boolean; error?: string }> {
+  if ((await roleForPasscode(currentAdminPasscode)) !== "admin") {
+    return { success: false, error: "The current admin passcode is incorrect." };
   }
-  if (normalizedEntered === staffPasscode) {
-    return { success: true, role: 'staff' };
+  const next = (newPasscode || "").trim();
+  if (next.length < 4 || /\s/.test(next)) {
+    return { success: false, error: "The new passcode needs at least 4 characters and no spaces." };
   }
+  if (!isSupabaseConfigured) return { success: false, error: "Database not connected" };
+  // Admin and staff must never share one passcode.
+  const other = await roleForPasscode(next);
+  if (other && other !== target) {
+    return { success: false, error: `That passcode is already used for ${other}. Choose a different one.` };
+  }
+  const column = target === "admin" ? "admin_passcode_hash" : "staff_passcode_hash";
+  const { error } = await supabase.from("store_settings").update({ [column]: hashPasscode(next) }).eq("id", 1);
+  if (error) {
+    return { success: false, error: /column|schema cache/i.test(error.message) ? MISSING_COLUMNS_HINT : error.message };
+  }
+  return { success: true };
+}
 
-  return { success: false };
+/** Saves the billing defaults and stock-alert switches (shared by every device). */
+export async function saveShopPrefs(prefs: ShopPrefs): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured) return { success: false, error: "Database not connected" };
+  const { error } = await supabase
+    .from("store_settings")
+    .update({
+      gst_default: prefs.gstDefault,
+      tax_mode: prefs.taxMode,
+      gst_rate: prefs.gstRate,
+      low_stock_alarm: prefs.lowStockAlarm,
+      alarm_sound: prefs.alarmSound,
+    })
+    .eq("id", 1);
+  if (error) {
+    return { success: false, error: /column|schema cache/i.test(error.message) ? MISSING_COLUMNS_HINT : error.message };
+  }
+  return { success: true };
 }
 
 // Categories
@@ -461,6 +536,10 @@ export async function fetchStoreSettings() {
   if (!isSupabaseConfigured) return null;
   try {
     const { data } = await supabase.from('store_settings').select('*').limit(1).single();
+    if (data) {
+      delete (data as any).admin_passcode_hash;
+      delete (data as any).staff_passcode_hash;
+    }
     return serialize(data);
   } catch {
     return null;

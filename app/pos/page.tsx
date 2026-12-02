@@ -99,6 +99,7 @@ import Attendance from "@/app/components/Attendance";
 import WorkAllocation from "@/app/components/WorkAllocation";
 import Measurements from "@/app/components/Measurements";
 import StoreSettings from "@/app/components/StoreSettings";
+import { DEFAULT_PREFS, getPrefs, PREFS_EVENT, type ShopPrefs } from "@/lib/shopPrefs";
 import Coupons from "@/app/components/Coupons";
 import OutstandingCredits from "@/app/components/OutstandingCredits";
 import LowStockAlarmModal from "@/app/components/LowStockAlarmModal";
@@ -563,6 +564,20 @@ export default function POSBilling() {
   const [completedBillData, setCompletedBillData] =
     useState<CompletedOrder | null>(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState<boolean>(false);
+  // Billing defaults and stock-alert switches from Store Settings.
+  const [shopPrefs, setShopPrefs] = useState<ShopPrefs>(DEFAULT_PREFS);
+  useEffect(() => {
+    const apply = () => {
+      const p = getPrefs();
+      setShopPrefs(p);
+      setApplyGST(p.gstDefault);
+      setTaxMode(p.taxMode);
+      setGstPercentage(p.gstRate);
+    };
+    apply();
+    window.addEventListener(PREFS_EVENT, apply);
+    return () => window.removeEventListener(PREFS_EVENT, apply);
+  }, []);
   const [printModalData, setPrintModalData] = useState<{ id: string, type: "invoice" | "advance" } | null>(null);
   const [printPrefs, setPrintPrefs] = useState<{ paper: "thermal" | "a4", size: "58" | "80" | "a4" | "a5" }>({ paper: "thermal", size: "80" });
 
@@ -1548,7 +1563,7 @@ export default function POSBilling() {
   };
 
   const lowStockItems = useMemo(() => {
-    if (alarmDismissed) return [];
+    if (alarmDismissed || !shopPrefs.lowStockAlarm) return [];
     return catalog
       .filter((p) => typeof p.stockQuantity === 'number' && typeof p.lowStockAlert === 'number' && p.lowStockAlert > 0 && p.stockQuantity <= p.lowStockAlert)
       .map((p) => ({
@@ -1558,7 +1573,7 @@ export default function POSBilling() {
         stock: p.stockQuantity ?? 0,
         alertLimit: p.lowStockAlert ?? 5,
       }));
-  }, [catalog, alarmDismissed]);
+  }, [catalog, alarmDismissed, shopPrefs.lowStockAlarm]);
 
   // Suggest a GST % from the products currently in the cart (their per-product
   // default rate). Used to pre-fill the changeable GST field when a GST invoice
@@ -2182,8 +2197,9 @@ export default function POSBilling() {
       setSplitCash(0);
       setSplitGpay(0);
       setPaymentMode("CASH");
-      setApplyGST(false);
-      setGstPercentage(18);
+      setApplyGST(shopPrefs.gstDefault);
+      setTaxMode(shopPrefs.taxMode);
+      setGstPercentage(shopPrefs.gstRate);
 
       return mappedOrder;
     } catch (err: any) {
@@ -9781,6 +9797,7 @@ export default function POSBilling() {
         )}
         <LowStockAlarmModal
           items={lowStockItems}
+          sound={shopPrefs.alarmSound}
           onAcknowledge={() => setAlarmDismissed(true)}
         />
         <OverdueTaskAlarmModal

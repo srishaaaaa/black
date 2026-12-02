@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload } from 'lucide-react';
+import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload, Receipt, Bell, KeyRound, Volume2 } from 'lucide-react';
 import {
   BRAND_ADDRESS,
   BRAND_EMAIL,
@@ -19,7 +19,8 @@ import {
 } from '@/lib/brand';
 import { buildPayPageLink, buildUpiLink, clampQrMinutes, DEFAULT_QR_MINUTES, fillUpiMessage, getQrMinutes, isValidUpiId, newPaymentNote, setQrMinutes, siteBaseUrl } from '@/lib/upi';
 import QRCode from 'qrcode';
-import { fetchStoreSettings, saveStoreSettings } from '@/app/pos/actions';
+import { changePasscode, fetchStoreSettings, saveShopPrefs, saveStoreSettings } from '@/app/pos/actions';
+import { getPrefs, prefsFromRow, savePrefsLocal, type TaxMode } from '@/lib/shopPrefs';
 import { applyShopTheme, CARD_COLOR_OPTIONS, DEFAULT_CARD_COLOR, isValidHex, normalizeHex, shadeHex } from '@/lib/shopTheme';
 
 type FormState = {
@@ -38,6 +39,11 @@ type FormState = {
   gpayNumber: string;
   upiMessage: string;
   qrMinutes: string;
+  gstDefault: boolean;
+  taxMode: TaxMode;
+  gstRate: string;
+  lowStockAlarm: boolean;
+  alarmSound: boolean;
 };
 
 const toForm = (settings: any): FormState => ({
@@ -56,6 +62,10 @@ const toForm = (settings: any): FormState => ({
   gpayNumber: settings?.gpay_number || settings?.phone || DEFAULT_SHOP_PROFILE.gpayNumber,
   upiMessage: settings?.upi_message || DEFAULT_UPI_MESSAGE,
   qrMinutes: String(DEFAULT_QR_MINUTES),
+  ...(() => {
+    const p = prefsFromRow(settings, getPrefs());
+    return { gstDefault: p.gstDefault, taxMode: p.taxMode, gstRate: String(p.gstRate), lowStockAlarm: p.lowStockAlarm, alarmSound: p.alarmSound };
+  })(),
 });
 
 /** Shrinks an uploaded logo to a small PNG data URL so it can be stored in the settings row. */
@@ -262,6 +272,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     const gDigits = digitsOf(form.gpayNumber);
     if (gDigits && (gDigits.length < 10 || gDigits.length > 15)) errs.gpayNumber = 'Enter a valid 10-digit number';
 
+    const rate = Number(form.gstRate);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) errs.gstRate = 'Enter a rate from 0 to 100';
     const q = Number(form.qrMinutes);
     if (!Number.isFinite(q) || q < 1 || q > 60) errs.qrMinutes = 'Enter 1 to 60 minutes';
 
@@ -297,6 +309,20 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
       if (res.success) {
         setQrMinutes(Number(form.qrMinutes));
+        const prefs = {
+          gstDefault: form.gstDefault,
+          taxMode: form.taxMode,
+          gstRate: Number(form.gstRate),
+          lowStockAlarm: form.lowStockAlarm,
+          alarmSound: form.alarmSound,
+        };
+        savePrefsLocal(prefs); // works on this device straight away
+        const prefRes = await saveShopPrefs(prefs);
+        if (!prefRes.success) {
+          setFeedback({ type: 'error', message: `Profile saved. Billing and alert settings were saved on this device only: ${prefRes.error}` });
+          setSaving(false);
+          return;
+        }
         applyShopTheme(normalizeHex(form.cardColor));
         applyShopProfile(profileFromSettings({ ...form }));
         setSettings((prev: any) => ({ ...(prev || {}), card_color: normalizeHex(form.cardColor), logo_url: form.logoUrl }));
@@ -309,6 +335,46 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       setFeedback({ type: 'error', message: err?.message || 'Error saving settings' });
     } finally {
       setSaving(false);
+    }
+  };
+
+  // Passcodes
+  const [pcTarget, setPcTarget] = useState<'staff' | 'admin'>('staff');
+  const [pcCurrent, setPcCurrent] = useState('');
+  const [pcNew, setPcNew] = useState('');
+  const [pcAgain, setPcAgain] = useState('');
+  const [pcBusy, setPcBusy] = useState(false);
+  const [pcMsg, setPcMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const pcReady = pcCurrent.trim() !== '' && pcNew.length >= 4 && !/\s/.test(pcNew) && pcNew === pcAgain;
+
+  const handleChangePasscode = async () => {
+    if (!pcReady || pcBusy) return;
+    setPcBusy(true);
+    setPcMsg(null);
+    try {
+      const res = await changePasscode(pcTarget, pcCurrent, pcNew);
+      if (res.success) {
+        setPcMsg({ type: 'success', text: `${pcTarget === 'admin' ? 'Admin' : 'Staff'} passcode changed. Use the new one next time you sign in.` });
+        setPcCurrent('');
+        setPcNew('');
+        setPcAgain('');
+      } else {
+        setPcMsg({ type: 'error', text: res.error || 'Could not change the passcode' });
+      }
+    } catch (err: any) {
+      setPcMsg({ type: 'error', text: err?.message || 'Could not change the passcode' });
+    } finally {
+      setPcBusy(false);
+    }
+  };
+
+  const testAlarmSound = () => {
+    try {
+      const audio = new Audio('/alarm-buzzer.wav');
+      void audio.play();
+      setTimeout(() => audio.pause(), 2500);
+    } catch {
+      // ignore audio failure
     }
   };
 
@@ -518,6 +584,67 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
+        {/* BILLING DEFAULTS + INVENTORY ALERT */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <SectionTitle icon={<Receipt size={18} />} title="Billing Defaults" hint="Every new bill starts with these. Staff can still change them on a single bill." />
+            <div className="space-y-5">
+              <div>
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-800">Bill Type</span>
+                <div className="flex rounded-2xl border border-gray-200 bg-white p-1">
+                <button type="button" onClick={() => set('gstDefault', false)} className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${!form.gstDefault ? 'bg-shop text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Non-GST Bill</button>
+                <button type="button" onClick={() => set('gstDefault', true)} className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${form.gstDefault ? 'bg-shop text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>GST Invoice</button>
+                </div>
+              </div>
+              <div>
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-800">GST Is</span>
+                <div className="flex rounded-2xl border border-gray-200 bg-white p-1">
+                <button type="button" onClick={() => set('taxMode', 'exclusive')} className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${form.taxMode === 'exclusive' ? 'bg-shop text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Exclusive (+GST)</button>
+                <button type="button" onClick={() => set('taxMode', 'inclusive')} className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${form.taxMode === 'inclusive' ? 'bg-shop text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Inclusive (Tax Incl.)</button>
+                </div>
+              </div>
+              <Field label="GST Rate (%)" error={errors.gstRate}>
+                <input type="number" min={0} max={100} step="0.5" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]" value={form.gstRate} onChange={e => set('gstRate', e.target.value)} />
+                <span className="mt-1.5 block text-[11px] font-medium text-gray-500">Split equally into CGST and SGST on the bill.</span>
+              </Field>
+              {form.gstDefault && (
+                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
+                  GST is applied automatically to every new bill ({form.taxMode === 'exclusive' ? 'added on top' : 'included in the price'} at {form.gstRate || 0}%).
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <SectionTitle icon={<Bell size={18} />} title="Inventory Stock Alert" hint="Each product's limit is its “Low Stock Alert” number in Inventory. Products without one never alert." />
+            <div className="space-y-3">
+              {([
+                ['lowStockAlarm', 'Low-stock alarm', 'A pop-up on every screen when a product is at or below its alert limit. Acknowledging it keeps it quiet until another product runs low.'],
+                ['alarmSound', 'Alarm sound', 'Beeps every few seconds until someone acknowledges the alarm.'],
+              ] as const).map(([key, title, desc]) => (
+                <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-[#FBF8F1] px-4 py-3.5">
+                  <div>
+                    <p className="text-sm font-bold text-gray-900">{title}</p>
+                    <p className="text-xs font-medium text-gray-500">{desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={form[key]}
+                    onClick={() => set(key, !form[key])}
+                    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${form[key] ? 'bg-shop' : 'bg-gray-300'}`}
+                  >
+                    <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${form[key] ? 'left-6' : 'left-1'}`} />
+                  </button>
+                </div>
+              ))}
+              <button type="button" onClick={testAlarmSound} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 hover:bg-gray-50">
+                <Volume2 size={14} /> Test sound
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* UPI PAYMENTS */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<QrCode size={18} />} title="UPI Payments" hint="Used for the billing QR code and the WhatsApp payment link" />
@@ -577,6 +704,49 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   bill: 'INV-0001',
                 })}
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* PASSCODES */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="space-y-4">
+              <div>
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-800">Change the passcode for</span>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setPcTarget('staff')} className={`flex-1 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${pcTarget === 'staff' ? 'border-shop bg-shop/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Staff (billing only)</button>
+                  <button type="button" onClick={() => setPcTarget('admin')} className={`flex-1 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${pcTarget === 'admin' ? 'border-shop bg-shop/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Admin (full access)</button>
+                </div>
+              </div>
+              <Field label="Current admin passcode *">
+                <input type="password" autoComplete="off" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcCurrent} onChange={e => { setPcCurrent(e.target.value); setPcMsg(null); }} />
+              </Field>
+            </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label={`New ${pcTarget} passcode *`}>
+                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcNew} onChange={e => { setPcNew(e.target.value); setPcMsg(null); }} />
+                </Field>
+                <Field label="Type it again *">
+                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcAgain} onChange={e => { setPcAgain(e.target.value); setPcMsg(null); }} />
+                </Field>
+              </div>
+              <p className="text-[11px] font-medium text-gray-500">
+                At least 4 characters, no spaces.{pcAgain && pcNew !== pcAgain ? ' The two entries do not match yet.' : ''}
+              </p>
+              <button
+                type="button"
+                onClick={handleChangePasscode}
+                disabled={!pcReady || pcBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-shop px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-400"
+              >
+                <KeyRound size={14} /> {pcBusy ? 'Changing…' : `Change ${pcTarget} passcode`}
+              </button>
+              {pcMsg && (
+                <p className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${pcMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>{pcMsg.text}</p>
+              )}
             </div>
           </div>
         </div>
