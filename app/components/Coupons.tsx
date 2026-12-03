@@ -45,28 +45,30 @@ const couponLink = (c: CouponItem, name?: string) => {
 
 const buildMessage = (c: CouponItem, name?: string) => {
   const link = couponLink(c, name);
+  const who = name && name.trim() ? name.trim() : '';
   const lines = [
-    `✨ *${BRAND_EN}* ✨`,
+    `👑 *${BRAND_EN.toUpperCase()}* 👑`,
+    "_The Gentleman's Privilege_",
+    '━━━━━━━━━━━━━━━',
     '',
-    name && name.trim() ? `Dear ${name.trim()},` : 'Dear Customer,',
-    c.sent_only
-      ? 'Here is an exclusive coupon reserved just for you 💝'
-      : 'Here is an exclusive coupon for you 💝',
+    who ? `Dear *${who}*,` : 'Dear Valued Customer,',
+    c.sent_only ? 'An exclusive privilege, reserved only for you.' : 'An exclusive privilege, curated for you.',
     '',
-    `🎁 *${c.percentage}% OFF*${c.min_order_value ? ` on purchases above ${inr(c.min_order_value)}` : ''}`,
-    `🏷️ Code: *${c.code}*`,
+    `🎩 *${c.percentage}% OFF*${c.min_order_value ? ` on purchases above ${inr(c.min_order_value)}` : ' on your next purchase'}`,
+    `🔑 Privilege Code: *${c.code}*`,
   ];
-  if (c.expiry_date) lines.push(`⏳ Valid till ${fmtDate(c.expiry_date)}`);
-  if (link) lines.push('', '👉 Open & download your coupon:', link);
-  lines.push('', 'Show this coupon at our billing counter to redeem.');
+  if (c.expiry_date) lines.push(`⏳ Valid till *${fmtDate(c.expiry_date)}*`);
+  if (c.sent_only) lines.push('🔒 Valid only for this mobile number');
+  if (link) lines.push('', '✨ *View & download your coupon:*', link);
+  lines.push('', '━━━━━━━━━━━━━━━', 'Present this code at our billing counter to redeem.');
   if (BRAND_ADDRESS) lines.push('', `📍 ${BRAND_ADDRESS}`);
   if (BRAND_PHONE_DISPLAY) lines.push(`📞 ${BRAND_PHONE_DISPLAY}`);
   return lines.join('\n');
 };
 
 const inputCls =
-  'w-full rounded-xl border border-transparent bg-white px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:bg-white focus:ring-2 focus:ring-shop/20 placeholder:text-gray-400';
-const labelCls = 'block text-gray-800 font-bold uppercase tracking-wider text-xs mb-1.5';
+  'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/15 placeholder:font-medium placeholder:text-gray-400';
+const labelCls = 'block text-[9px] font-black uppercase tracking-wider text-black mb-1.5';
 
 export default function Coupons() {
   const [coupons, setCoupons] = useState<CouponItem[]>([]);
@@ -205,22 +207,19 @@ export default function Coupons() {
   const totalUsed = coupons.reduce((acc, c) => acc + (c.usage_count || 0), 0);
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200">
+    <div className="flex-1 flex flex-col gap-5 max-w-[1400px] mx-auto w-full pb-8 animate-in fade-in duration-200">
       {/* HEADER */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="flex items-center gap-2.5 text-[26px] font-black text-[#111111] tracking-tight leading-tight">
-            <span className="w-1.5 h-7 rounded-full bg-shop flex-shrink-0 inline-block" />
-            <span>Coupon Management</span>
-          </h2>
-          <p className="max-w-2xl text-sm font-medium text-gray-600 leading-snug">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight">Coupon Management</h2>
+          <p className="mt-1 max-w-2xl text-xs font-semibold text-black/70">
             Create discount codes and send them to customers on WhatsApp. Applies to product subtotal only.
           </p>
         </div>
         <button
           onClick={() => void loadCoupons()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs sm:text-sm font-bold text-black shadow-sm transition-colors hover:bg-gray-50 active:scale-95 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] transition-colors hover:bg-[#A88426]/10 active:scale-95 disabled:opacity-50"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           Refresh
@@ -228,24 +227,26 @@ export default function Coupons() {
       </div>
 
       {/* METRIC CARDS */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
-          { label: 'Total Coupons', value: coupons.length, sub: 'Configured promotional codes', Icon: Tag, color: 'text-[#111111]' },
-          { label: 'Active Coupons', value: coupons.filter(c => c.is_active).length, sub: 'Live & ready at POS checkout', Icon: CheckCircle2, color: 'text-emerald-600' },
-          { label: 'Total Redemptions', value: totalUsed, sub: 'Times used on bills', Icon: Repeat, color: 'text-[#111111]' },
+          { label: 'Total Coupons', value: coupons.length, sub: 'Configured promotional codes', Icon: Tag, color: 'text-black', tile: 'bg-[#D4AF37]/15 text-[#8A6A1E]' },
+          { label: 'Active Coupons', value: coupons.filter(c => c.is_active).length, sub: 'Live & ready at POS checkout', Icon: CheckCircle2, color: 'text-emerald-600', tile: 'bg-[#DCFCE7] text-[#16A34A]' },
+          { label: 'Total Redemptions', value: totalUsed, sub: 'Times used on bills', Icon: Repeat, color: 'text-black', tile: 'bg-[#DBEAFE] text-[#2563EB]' },
         ].map(c => (
-          <div key={c.label} className="rounded-2xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
-            <div className="flex items-start justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-800">{c.label}</p>
-              <c.Icon size={18} className="text-shop" />
+          <div key={c.label} className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{c.label}</p>
+              <p className={`mt-1.5 text-xl font-black ${c.color}`}>{c.value}</p>
+              <p className="text-[10px] font-semibold text-black/50">{c.sub}</p>
             </div>
-            <p className={`mt-2 text-2xl font-black ${c.color}`}>{c.value}</p>
-            <p className="text-xs font-medium text-gray-500">{c.sub}</p>
+            <div className={`flex h-10 w-10 items-center justify-center rounded-lg border border-black/5 ${c.tile}`}>
+              <c.Icon size={18} />
+            </div>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 rounded-xl bg-gray-50 px-4 py-2.5 text-xs font-semibold text-gray-800">
+      <div className="flex items-center gap-2 rounded-xl border border-black/10 bg-white px-4 py-2.5 text-[11px] font-semibold text-black/70 shadow-xs">
         <Info size={15} className="shrink-0 text-gray-500" />
         Coupon discount applies to product subtotal only — delivery charges are excluded.
       </div>
@@ -253,10 +254,10 @@ export default function Coupons() {
       {/* FORM & LIST */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* CREATE / EDIT FORM */}
-        <form onSubmit={handleSave} className="h-fit space-y-5 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+        <form onSubmit={handleSave} className="h-fit space-y-4 rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-lg font-extrabold text-black">
-              {editingCouponId !== null ? <Edit2 size={18} /> : <Plus size={20} />}
+            <h3 className="flex items-center gap-2 text-base font-black text-black">
+              {editingCouponId !== null ? <Edit2 size={16} /> : <Plus size={17} />}
               {editingCouponId !== null ? 'Edit Coupon' : 'New Coupon'}
             </h3>
             {editingCouponId !== null && (
@@ -277,7 +278,7 @@ export default function Coupons() {
             <label className={labelCls}>Coupon Code *</label>
             <div className="relative">
               <input
-                className={`${inputCls} pr-28 uppercase tracking-[0.12em] font-bold placeholder:normal-case placeholder:tracking-normal placeholder:font-medium`}
+                className={`${inputCls} pr-24 uppercase tracking-[0.12em] font-bold placeholder:normal-case placeholder:tracking-normal placeholder:font-medium`}
                 placeholder="E.G. SUMMER20"
                 value={form.code}
                 disabled={editingCouponId !== null}
@@ -290,7 +291,7 @@ export default function Coupons() {
                 <button
                   type="button"
                   onClick={generateCouponCode}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-shop px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-95 active:scale-95"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg bg-black px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#D4AF37] hover:bg-[#A88426] hover:text-white active:scale-95"
                 >
                   Generate
                 </button>
@@ -327,27 +328,27 @@ export default function Coupons() {
             role="switch"
             aria-checked={form.sent_only}
             onClick={() => setForm(f => ({ ...f, sent_only: !f.sent_only }))}
-            className="flex w-full items-center justify-between gap-4 rounded-2xl bg-white px-4 py-3.5 text-left"
+            className="flex w-full items-center justify-between gap-4 rounded-xl border border-black/10 bg-white px-4 py-3 text-left cursor-pointer hover:bg-gray-50"
           >
             <span>
-              <span className="block text-sm font-bold text-black">Only for customers it&apos;s sent to</span>
-              <span className="block text-xs font-medium text-gray-600">Works only for the mobile numbers you send it to from this page.</span>
+              <span className="block text-xs font-black text-black">Only for customers it&apos;s sent to</span>
+              <span className="mt-0.5 block text-[11px] font-medium text-black/60">Works only for the mobile numbers you send it to from this page.</span>
             </span>
             <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${form.sent_only ? 'bg-shop' : 'bg-gray-300'}`}>
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${form.sent_only ? 'left-[22px]' : 'left-0.5'}`} />
             </span>
           </button>
 
-          <button type="submit" className="w-full rounded-2xl bg-shop py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-md hover:brightness-95 active:scale-[0.99]">
+          <button type="submit" className="w-full rounded-xl bg-shop py-3 text-xs font-black uppercase tracking-wider text-white shadow-sm hover:brightness-110 active:scale-[0.99] cursor-pointer">
             {editingCouponId !== null ? 'Update Coupon' : 'Create Coupon'}
           </button>
         </form>
 
         {/* COUPON LIST */}
-        <div className="h-fit rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 flex items-center gap-2 text-lg font-extrabold text-black">
+        <div className="h-fit rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 flex items-center gap-2 text-base font-black text-black">
             All Coupons
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-black px-2 text-xs font-bold text-white">{coupons.length}</span>
+            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-black px-2 text-[10px] font-black text-[#D4AF37]">{coupons.length}</span>
           </h3>
 
           <div className="mb-3 flex flex-wrap gap-2">
@@ -359,8 +360,8 @@ export default function Coupons() {
               <button
                 key={key}
                 onClick={() => setFilter(key)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                  filter === key ? 'border-black bg-black text-white' : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50'
+                className={`rounded-xl border px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                  filter === key ? 'border-[#A88426] bg-[#A88426] text-white' : 'border-black/10 bg-white text-black hover:bg-black/5'
                 }`}
               >
                 {label} <span className={filter === key ? 'text-white/70' : 'text-gray-500'}>{counts[key]}</span>
@@ -369,8 +370,8 @@ export default function Coupons() {
           </div>
 
           <div className="relative mb-4">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input className={`${inputCls} pl-10`} placeholder="Search coupons by code..." value={search} onChange={e => setSearch(e.target.value)} />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50" />
+            <input className={`${inputCls} pl-9`} placeholder="Search coupons by code..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
 
           <div className="max-h-[36rem] space-y-3 overflow-y-auto pr-1">
@@ -388,7 +389,7 @@ export default function Coupons() {
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-mono text-base font-bold tracking-[0.12em] text-black">{c.code}</p>
+                    <p className="font-mono text-sm font-black tracking-[0.12em] text-black">{c.code}</p>
                     <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                       c.is_active ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-100 text-gray-600'
                     }`}>
@@ -398,7 +399,7 @@ export default function Coupons() {
                     {!isExpired && isExhausted && <span className="rounded-md bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-700">Limit reached</span>}
                   </div>
 
-                  <p className="mt-1.5 text-sm font-extrabold text-shop">
+                  <p className="mt-1.5 text-sm font-black text-[#A88426]">
                     {c.percentage}% OFF
                     {c.min_order_value ? <span className="font-semibold text-gray-700"> · min {inr(c.min_order_value)}</span> : null}
                   </p>
@@ -456,7 +457,7 @@ export default function Coupons() {
             })}
 
             {visible.length === 0 && !loading && (
-              <div className="py-12 text-center text-sm font-medium text-gray-500">
+              <div className="py-12 text-center text-xs font-bold text-black/50">
                 {coupons.length === 0 ? 'No coupons yet. Create your first coupon using the form.' : 'No coupons match this filter.'}
               </div>
             )}

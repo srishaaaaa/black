@@ -58,12 +58,12 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
 
   if (!coupon) {
     return (
-      <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[#F6EEE3] p-6">
-        <div className="max-w-sm rounded-3xl bg-white p-8 text-center shadow-xl">
+      <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[radial-gradient(circle_at_top,#1C1C1C,#050505_70%)] p-6">
+        <div className="max-w-sm rounded-3xl bg-[#0E0E0E] p-8 text-center shadow-xl ring-1 ring-[#D4AF37]/50">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt={`${shop.name} logo`} className="mx-auto mb-4 h-24 w-24 rounded-2xl bg-black object-contain" />
-          <h1 className="text-lg font-black text-[#000000]">Coupon not found</h1>
-          <p className="mt-2 text-sm text-gray-600">Please check the link, or ask {shop.name} to send it again.</p>
+          <h1 className="text-lg font-black text-[#E9CC8E]">Coupon not found</h1>
+          <p className="mt-2 text-sm text-zinc-400">Please check the link, or ask {shop.name} to send it again.</p>
         </div>
       </main>
     );
@@ -97,11 +97,11 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
 
   return (
     // One screen, no scrolling: landscape ticket on desktop, compact portrait ticket on phones.
-    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[radial-gradient(circle_at_top,#FBE9DA,#F3E3D0_55%,#EBD6BF)] p-3 sm:p-6">
-      <div className="relative flex w-full max-w-[360px] flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_25px_60px_-15px_rgba(94,11,43,0.45)] ring-1 ring-[#C9A063]/60 md:max-w-[820px] md:flex-row">
+    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[radial-gradient(circle_at_top,#1C1C1C,#050505_70%)] p-3 sm:p-6">
+      <div className="relative flex w-full max-w-[360px] flex-col overflow-hidden rounded-[1.75rem] bg-[#0E0E0E] shadow-[0_30px_80px_-20px_rgba(212,175,55,0.35)] ring-1 ring-[#D4AF37]/70 md:max-w-[820px] md:flex-row">
         {/* Ruby panel */}
-        <div className="relative flex shrink-0 flex-col items-center justify-center bg-gradient-to-br from-shop via-[#8E1240] to-[#000000] px-5 pb-8 pt-5 text-center md:w-[36%] md:px-6 md:py-8">
-          <div className="pointer-events-none absolute inset-2.5 rounded-[1.25rem] border border-[#C9A063]/50 md:inset-3" />
+        <div className="relative flex shrink-0 flex-col items-center justify-center bg-gradient-to-br from-[#161616] via-[#0A0A0A] to-black px-5 pb-8 pt-5 text-center md:w-[36%] md:px-6 md:py-8">
+          <div className="pointer-events-none absolute inset-2.5 rounded-[1.25rem] border border-[#D4AF37]/50 md:inset-3" />
           {customerName && (
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#E9CC8E]">For {customerName}</p>
           )}
@@ -109,47 +109,47 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
           <img
             src="/icon.png"
             alt={`${shop.name} logo`}
-            className="h-[clamp(3.5rem,11dvh,5rem)] w-[clamp(3.5rem,11dvh,5rem)] rounded-full bg-black object-cover shadow-lg ring-4 ring-[#C9A063]/70 md:h-28 md:w-28"
+            className="h-[clamp(3.5rem,11dvh,5rem)] w-[clamp(3.5rem,11dvh,5rem)] rounded-full bg-black object-cover shadow-lg ring-2 ring-[#D4AF37] ring-offset-4 ring-offset-black md:h-28 md:w-28"
           />
           <h1 className="mt-2 font-serif text-lg font-bold leading-tight tracking-wide text-[#E9CC8E] md:mt-4 md:text-xl">{shop.name}</h1>
-          <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.35em] text-white/80 md:mt-2">
-            {coupon.personal ? "A personal gift for you" : "Exclusive offer"}
+          <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.35em] text-[#D4AF37] md:mt-2">
+            {coupon.personal ? "A personal privilege" : "Exclusive privilege"}
           </p>
         </div>
 
         {/* Perforation: horizontal on phones, vertical on desktop */}
         <div className="relative -mt-4 h-8 shrink-0 md:mt-0 md:-ml-4 md:h-auto md:w-8">
-          <span className="absolute -left-4 top-0 h-8 w-8 rounded-full bg-[#F3E3D0] md:-top-4 md:left-0" />
-          <span className="absolute -right-4 top-0 h-8 w-8 rounded-full bg-[#F3E3D0] md:-bottom-4 md:left-0 md:right-auto md:top-auto" />
-          <span className="absolute left-6 right-6 top-1/2 border-t-2 border-dashed border-[#C9A063]/60 md:bottom-6 md:left-1/2 md:right-auto md:top-6 md:border-l-2 md:border-t-0" />
+          <span className="absolute -left-4 top-0 h-8 w-8 rounded-full bg-[#050505] ring-1 ring-[#D4AF37]/60 md:-top-4 md:left-0" />
+          <span className="absolute -right-4 top-0 h-8 w-8 rounded-full bg-[#050505] ring-1 ring-[#D4AF37]/60 md:-bottom-4 md:left-0 md:right-auto md:top-auto" />
+          <span className="absolute left-6 right-6 top-1/2 border-t-2 border-dashed border-[#D4AF37]/60 md:bottom-6 md:left-1/2 md:right-auto md:top-6 md:border-l-2 md:border-t-0" />
         </div>
 
         {/* Offer */}
         <div className="flex min-w-0 flex-1 flex-col px-5 pb-5 text-center md:py-7 md:pl-2 md:pr-8 md:text-left">
-          <p className="font-serif text-[clamp(2.75rem,9dvh,3.75rem)] font-black leading-none text-shop md:text-6xl">
-            {coupon.percentage}%<span className="ml-1 text-[0.5em]">OFF</span>
+          <p className="font-serif text-[clamp(2.75rem,9dvh,3.75rem)] font-black leading-none text-transparent bg-clip-text bg-gradient-to-b from-[#F6E3B4] via-[#D4AF37] to-[#A88426] md:text-6xl">
+            {coupon.percentage}%<span className="ml-1 text-[0.5em] text-white">OFF</span>
           </p>
-          <p className="mt-1 text-sm font-medium text-gray-600">
+          <p className="mt-1 text-sm font-medium text-zinc-400">
             {coupon.minOrder > 0 ? `on your purchase of ₹${inr(coupon.minOrder)} and above` : "on your next purchase"}
           </p>
 
           <button
             type="button"
             onClick={copy}
-            className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-shop/60 bg-white px-4 py-2.5 transition-colors hover:bg-[#FBE7D6]"
+            className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-[#D4AF37]/70 bg-[#151515] px-4 py-2.5 transition-colors hover:bg-[#1C1C1C]"
           >
             <span className="min-w-0 text-left">
-              <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-gray-500">Coupon code</span>
-              <span className="block truncate font-mono text-xl font-black tracking-[0.15em] text-[#000000]">{coupon.code}</span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-[#A88426]">Privilege code</span>
+              <span className="block truncate font-mono text-xl font-black tracking-[0.15em] text-white">{coupon.code}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-shop shadow-sm">
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#D4AF37] px-3 py-1.5 text-[11px] font-black text-black shadow-sm">
               {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
             </span>
           </button>
 
-          <p className="mt-2 text-xs font-bold text-shop">
+          <p className="mt-2 text-xs font-bold text-[#D4AF37]">
             {coupon.expiry ? `Valid till ${fmtDate(coupon.expiry)}` : "No expiry date"}
-            <span className="font-medium text-gray-500"> · Show at the billing counter. {terms}</span>
+            <span className="font-medium text-zinc-500"> · Show at the billing counter. {terms}</span>
           </p>
 
           {!valid && (
@@ -158,16 +158,16 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
             </p>
           )}
 
-          <div className="mt-3 space-y-1 border-t border-[#E7D9C4] pt-2.5 text-left text-[11px] leading-snug text-gray-600 md:mb-5">
+          <div className="mt-3 space-y-1 border-t border-[#D4AF37]/25 pt-2.5 text-left text-[11px] leading-snug text-zinc-400 md:mb-5">
             {shop.address && (
-              <p className="flex items-start gap-1.5"><MapPin size={12} className="mt-0.5 shrink-0 text-shop" /> {shop.address}</p>
+              <p className="flex items-start gap-1.5"><MapPin size={12} className="mt-0.5 shrink-0 text-[#D4AF37]" /> {shop.address}</p>
             )}
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {shop.phone && (
-                <span className="flex items-center gap-1.5"><Phone size={12} className="shrink-0 text-shop" /> {shop.phone}</span>
+                <span className="flex items-center gap-1.5"><Phone size={12} className="shrink-0 text-[#D4AF37]" /> {shop.phone}</span>
               )}
               {shop.instagram && (
-                <span className="flex items-center gap-1.5"><AtSign size={12} className="shrink-0 text-shop" /> {shop.instagram}</span>
+                <span className="flex items-center gap-1.5"><AtSign size={12} className="shrink-0 text-[#D4AF37]" /> {shop.instagram}</span>
               )}
             </p>
           </div>
@@ -176,7 +176,7 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
             type="button"
             onClick={download}
             disabled={busy || !valid}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-shop to-[#000000] py-3 text-xs font-bold uppercase tracking-[0.15em] text-[#F6E3B4] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50 md:mt-auto"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] py-3 text-xs font-black uppercase tracking-[0.15em] text-black shadow-lg shadow-[#D4AF37]/20 transition-transform active:scale-[0.98] disabled:opacity-50 md:mt-auto"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             {busy ? "Preparing PDF…" : "Download Coupon (PDF)"}

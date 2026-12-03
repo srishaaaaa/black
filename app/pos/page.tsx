@@ -60,9 +60,6 @@ import {
   Sparkles,
   Power,
   Store,
-  UserCheck,
-  ClipboardList,
-  Ruler,
   MessageSquare,
   CreditCard,
   SlidersHorizontal,
@@ -99,15 +96,11 @@ import {
 } from "@/app/pos/actions";
 import { toast } from "@/lib/toast";
 import { Product, ProductVariant, Expense, Category, AdvanceOrderWithRelations, AdvanceOrderStatus } from "@/lib/types";
-import Attendance from "@/app/components/Attendance";
-import WorkAllocation from "@/app/components/WorkAllocation";
-import Measurements from "@/app/components/Measurements";
 import StoreSettings from "@/app/components/StoreSettings";
 import { DEFAULT_PREFS, getPrefs, PREFS_EVENT, type ShopPrefs } from "@/lib/shopPrefs";
 import Coupons from "@/app/components/Coupons";
 import OutstandingCredits from "@/app/components/OutstandingCredits";
 import LowStockAlarmModal from "@/app/components/LowStockAlarmModal";
-import OverdueTaskAlarmModal from "@/app/components/OverdueTaskAlarmModal";
 import StockAdjustmentModal from "@/app/components/StockAdjustmentModal";
 import StockMovements from "@/app/components/StockMovements";
 import Birthdays from "@/app/components/Birthdays";
@@ -493,7 +486,7 @@ export default function POSBilling() {
 
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
   const [activeTab, setActiveTab] = useState<
-    "billing" | "orders" | "analytics" | "inventory" | "expenses" | "advance" | "attendance" | "work_allocation" | "coupons" | "birthdays" | "outstanding_credits" | "store_settings" | "measurements"
+    "billing" | "orders" | "analytics" | "inventory" | "expenses" | "advance" | "coupons" | "birthdays" | "outstanding_credits" | "store_settings"
   >("billing");
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [adjustProduct, setAdjustProduct] = useState<CatalogItem | null>(null);
@@ -4319,22 +4312,6 @@ export default function POSBilling() {
               <History className="w-5 h-5 shrink-0" />
               Order History
             </button>
-            <button
-              onClick={() => {
-                setActiveTab("measurements");
-                setCompletedBillData(null);
-                if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
-                window.scrollTo({ top: 0, behavior: "instant" });
-              }}
-              className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
-                activeTab === "measurements"
-                  ? "bg-white text-[#27272A] shadow-md"
-                  : "text-white/90 hover:bg-white/20 hover:text-white"
-              }`}
-            >
-              <Ruler className="w-5 h-5 shrink-0" />
-              Measurements
-            </button>
             {role === "admin" && (
               <button
                 onClick={() => {
@@ -4448,38 +4425,6 @@ export default function POSBilling() {
                 Birthdays
               </button>
             )}
-            <button
-              onClick={() => {
-                setActiveTab("attendance");
-                setCompletedBillData(null);
-                if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
-                window.scrollTo({ top: 0, behavior: "instant" });
-              }}
-              className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
-                activeTab === "attendance"
-                  ? "bg-white text-[#27272A] shadow-md"
-                  : "text-white/90 hover:bg-white/20 hover:text-white"
-              }`}
-            >
-              <UserCheck className="w-5 h-5 shrink-0" />
-              Attendance
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab("work_allocation");
-                setCompletedBillData(null);
-                if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
-                window.scrollTo({ top: 0, behavior: "instant" });
-              }}
-              className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
-                activeTab === "work_allocation"
-                  ? "bg-white text-[#27272A] shadow-md"
-                  : "text-white/90 hover:bg-white/20 hover:text-white"
-              }`}
-            >
-              <ClipboardList className="w-5 h-5 shrink-0" />
-              Work Allocation
-            </button>
             {role === "admin" && (
               <button
                 onClick={() => {
@@ -6659,8 +6604,8 @@ export default function POSBilling() {
 
               {orders.length > 0 && (
                 <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                  <div className="flex flex-wrap items-center bg-[#FFFFFF] border border-black/10 rounded-xl p-1 gap-1 max-w-full">
-                    <span className="text-[9px] font-bold text-[#000000] uppercase tracking-wider px-2">
+                  <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs max-w-full">
+                    <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">
                       Period:
                     </span>
                     {(["all", "today", "week", "month", "year"] as const).map(
@@ -6684,10 +6629,10 @@ export default function POSBilling() {
                               setHistoryStartDate("");
                               setHistoryEndDate("");
                             }}
-                            className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                               isActive
-                                ? "bg-shop text-[#FFFFFF] shadow-sm"
-                                : "text-[#000000] hover:bg-[#000000]/50"
+                                ? "bg-[#A88426] text-white shadow-sm"
+                                : "text-[#000000] hover:bg-black/5"
                             }`}
                           >
                             {displayLabel}
@@ -6697,7 +6642,7 @@ export default function POSBilling() {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center border rounded-xl px-3 py-1.5 gap-2 shadow-sm bg-white border-black/10 min-w-0">
+                  <div className="flex flex-wrap items-center border rounded-2xl px-3 py-2 gap-3 shadow-xs bg-white border-black/10 min-w-0">
                     <div className="flex items-center gap-1">
                       <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">
                         From:
@@ -7046,8 +6991,8 @@ export default function POSBilling() {
               <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                 {analyticsSubTab !== "today" && (
                   <>
-                    <div className="flex flex-wrap items-center bg-[#FFFFFF] border border-black/10 rounded-xl p-1 gap-1 max-w-full">
-                      <span className="text-[9px] font-bold text-[#000000] uppercase tracking-wider px-2">
+                    <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs max-w-full">
+                      <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">
                         Period:
                       </span>
                       {(["all", "today", "week", "month", "year"] as const).map(
@@ -7071,10 +7016,10 @@ export default function POSBilling() {
                                 setAnalyticsStartDate("");
                                 setAnalyticsEndDate("");
                               }}
-                              className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                                 isActive
-                                  ? "bg-shop text-[#FFFFFF] shadow-sm"
-                                  : "text-[#000000] hover:bg-[#000000]/50"
+                                  ? "bg-[#A88426] text-white shadow-sm"
+                                  : "text-[#000000] hover:bg-black/5"
                               }`}
                             >
                               {displayLabel}
@@ -7084,7 +7029,7 @@ export default function POSBilling() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center border rounded-xl px-3 py-1.5 gap-2 shadow-sm bg-white border-black/10 min-w-0">
+                    <div className="flex flex-wrap items-center border rounded-2xl px-3 py-2 gap-3 shadow-xs bg-white border-black/10 min-w-0">
                       <div className="flex items-center gap-1">
                         <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">
                           From:
@@ -7120,7 +7065,7 @@ export default function POSBilling() {
             </div>
 
             {/* GST / Non-GST Dashboard Switch */}
-            <div className="flex items-center gap-1 bg-[#FFFFFF] border border-black/10 rounded-xl p-1 mb-6 w-full sm:w-auto sm:self-start">
+            <div className="flex items-center gap-0.5 bg-white border border-black/10 rounded-2xl p-1.5 mb-6 w-full sm:w-auto sm:self-start shadow-xs">
               {(
                 [
                   ["all", "All Bills"],
@@ -7133,7 +7078,7 @@ export default function POSBilling() {
                   <button
                     key={key}
                     onClick={() => setAnalyticsGstFilter(key)}
-                    className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                       isActive
                         ? key === "gst"
                           ? "bg-shop text-white shadow-sm"
@@ -7166,15 +7111,15 @@ export default function POSBilling() {
                     <button
                       key={tab}
                       onClick={() => setAnalyticsSubTab(tab)}
-                      className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all relative cursor-pointer shrink-0 ${
+                      className={`pb-3 text-[11px] font-black uppercase tracking-wider transition-all relative cursor-pointer shrink-0 ${
                         isActive
-                          ? "text-shop"
-                          : "text-[#000000] hover:text-[#000000]"
+                          ? "text-[#A88426]"
+                          : "text-black/60 hover:text-black"
                       }`}
                     >
                       {displayLabel}
                       {isActive && (
-                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-shop rounded-full" />
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#A88426] rounded-full" />
                       )}
                     </button>
                   );
@@ -7251,7 +7196,7 @@ export default function POSBilling() {
                         </h3>
 
                         {/* Contact Search Input */}
-                        <div className="flex items-center border border-black/10 bg-[#FFFFFF] rounded-lg px-3 py-1.5 gap-2 shadow-xs w-full sm:w-auto animate-in fade-in duration-200">
+                        <div className="flex items-center border border-black/10 bg-white rounded-xl px-3 py-2 gap-2 shadow-xs w-full sm:w-auto focus-within:border-shop animate-in fade-in duration-200">
                           <Search className="w-3.5 h-3.5 text-[#000000]" />
                           <input
                             type="text"
@@ -7275,19 +7220,19 @@ export default function POSBilling() {
                           <table className="w-full text-left border-collapse">
                             <thead>
                               <tr className="bg-[#FFFFFF] border-b border-black/10">
-                                <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                                <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                                   Invoice ID
                                 </th>
-                                <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                                <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                                   Customer No
                                 </th>
-                                <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                                <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                                   Source
                                 </th>
-                                <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider text-right">
+                                <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider text-right">
                                   Items
                                 </th>
-                                <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider text-right">
+                                <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider text-right">
                                   Grand Total
                                 </th>
                               </tr>
@@ -8082,22 +8027,22 @@ export default function POSBilling() {
             )}
 
             {analyticsSubTab === "products" && (
-              <div className="bg-white border border-black/10 rounded-xl p-6 shadow-sm">
+              <div className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <h3 className="font-bold text-[#000000] text-sm">
+                    <h3 className="font-black text-black text-base">
                       Product Sales Leaderboard
                     </h3>
                     <button
                       onClick={exportProductsExcel}
-                      className="text-[10px] font-black uppercase tracking-wider border-2 border-shop text-shop bg-white hover:bg-shop/5 px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer"
+                      className="text-[10px] font-black uppercase tracking-wider border-2 border-[#A88426] text-[#A88426] bg-white hover:bg-[#A88426]/10 px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" /> Export Excel
                     </button>
                   </div>
 
                   {/* Product Search Input */}
-                  <div className="flex items-center border border-black/10 bg-[#FFFFFF] rounded-lg px-3 py-1.5 gap-2 shadow-xs w-full sm:w-auto animate-in fade-in duration-200">
+                  <div className="flex items-center border border-black/10 bg-white rounded-xl px-3 py-2 gap-2 shadow-xs w-full sm:w-auto focus-within:border-shop animate-in fade-in duration-200">
                     <Search className="w-3.5 h-3.5 text-[#000000]" />
                     <input
                       type="text"
@@ -8118,19 +8063,19 @@ export default function POSBilling() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-[#FFFFFF] border-b border-black/10">
-                          <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                          <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                             Rank
                           </th>
-                          <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                          <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                             Product Name
                           </th>
-                          <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider text-right">
+                          <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider text-right">
                             Qty Sold
                           </th>
-                          <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider text-right">
+                          <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider text-right">
                             Revenue
                           </th>
-                          <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                          <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                             Market Share
                           </th>
                         </tr>
@@ -8183,7 +8128,7 @@ export default function POSBilling() {
                                     <div className="flex items-center gap-3">
                                       <div className="flex-1 h-2 bg-[#F3F4F6] rounded-full overflow-hidden">
                                         <div
-                                          className="h-full bg-shop rounded-full"
+                                          className="h-full bg-gradient-to-r from-[#A88426] to-[#D4AF37] rounded-full"
                                           style={{ width: `${share}%` }}
                                         />
                                       </div>
@@ -8272,7 +8217,7 @@ export default function POSBilling() {
                     </h3>
 
                     {/* Coupons Search Input */}
-                    <div className="flex items-center border border-black/10 bg-[#FFFFFF] rounded-lg px-3 py-1.5 gap-2 shadow-xs w-full sm:w-auto animate-in fade-in duration-200">
+                    <div className="flex items-center border border-black/10 bg-white rounded-xl px-3 py-2 gap-2 shadow-xs w-full sm:w-auto focus-within:border-shop animate-in fade-in duration-200">
                       <Search className="w-3.5 h-3.5 text-[#000000]" />
                       <input
                         type="text"
@@ -8294,16 +8239,16 @@ export default function POSBilling() {
                       <table className="w-full text-left border-collapse">
                         <thead>
                           <tr className="bg-[#FFFFFF] border-b border-black/10">
-                            <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                            <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                               Transaction ID
                             </th>
-                            <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider">
+                            <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider">
                               Customer Mobile
                             </th>
-                            <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider text-right">
+                            <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider text-right">
                               Order Total
                             </th>
-                            <th className="p-3 text-[10px] font-bold text-[#000000] uppercase tracking-wider text-right">
+                            <th className="p-3 text-[10px] font-black text-black uppercase tracking-wider text-right">
                               Discount Applied
                             </th>
                           </tr>
@@ -8379,56 +8324,57 @@ export default function POSBilling() {
         {role === "admin" && activeTab === "expenses" && (
           <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 pr-2 animate-in fade-in duration-300">
             {/* Header */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+            <div className="mb-6 space-y-4">
               <div>
-                <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
+                <h2 className="text-[28px] font-black text-black tracking-tight leading-tight flex items-center gap-3">
                   <Wallet className="w-7 h-7 text-shop" />
                   Expense Tracker
                 </h2>
-                <p className="text-xs text-[#000000] font-semibold mt-1">
+                <p className="text-xs text-black/70 font-semibold mt-1">
                   Record what the shop spends. Expenses are offset against sales
                   to show your real Net Profit on the dashboard.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={exportExpensesExcel}
-                disabled={expenseStats.count === 0}
-                className="text-[10px] font-black uppercase tracking-wider border-2 border-shop text-shop bg-white hover:bg-shop/5 disabled:opacity-40 px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer"
-              >
-                <Download className="w-4 h-4" /> Export Excel
-              </button>
-              <button
-                onClick={() => setShowCategoryManager(true)}
-                className="text-[10px] font-black uppercase tracking-wider border-2 border-black/15 text-black bg-white hover:border-shop hover:text-shop px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
-              >
-                <Tag className="w-4 h-4" /> Manage Categories
-              </button>
-              {/* Period filter */}
-              <div className="flex flex-wrap items-center gap-1.5 bg-[#FAFAFA] border border-black/10 rounded-xl p-1">
-                {(
-                  [
-                    ["today", "Today"],
-                    ["week", "Week"],
-                    ["month", "Month"],
-                    ["year", "Year"],
-                    ["all", "All"],
-                    ["custom", "Custom"],
-                  ] as [PeriodKey, string][]
-                ).map(([key, label]) => (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                    key={key}
-                    onClick={() => setExpensePeriod(key)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                      expensePeriod === key
-                        ? "bg-shop text-white shadow-sm"
-                        : "text-[#000000] hover:bg-black/5"
-                    }`}
+                    onClick={exportExpensesExcel}
+                    disabled={expenseStats.count === 0}
+                    className="text-[11px] font-black uppercase tracking-wider border-2 border-[#A88426] text-[#A88426] bg-white hover:bg-[#A88426]/10 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
                   >
-                    {label}
+                    <Download className="w-4 h-4" /> Export Excel
                   </button>
-                ))}
-              </div>
+                  <button
+                    onClick={() => setShowCategoryManager(true)}
+                    className="text-[11px] font-black uppercase tracking-wider border-2 border-black text-white bg-black hover:bg-[#A88426] hover:border-[#A88426] px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <Tag className="w-4 h-4" /> Manage Categories
+                  </button>
+                </div>
+                {/* Period filter */}
+                <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs">
+                  <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">Period:</span>
+                  {(
+                    [
+                      ["today", "Today"],
+                      ["week", "Week"],
+                      ["month", "Month"],
+                      ["year", "Year"],
+                      ["all", "All"],
+                      ["custom", "Custom"],
+                    ] as [PeriodKey, string][]
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      onClick={() => setExpensePeriod(key)}
+                      className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                        expensePeriod === key ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -9035,7 +8981,8 @@ export default function POSBilling() {
 
         {role === "admin" && activeTab === "inventory" && (
           <div className="max-w-[1400px] mx-auto w-full pr-2 mb-5">
-            <div className="inline-flex items-center gap-1 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm">
+            <div className="inline-flex items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs">
+              <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">View:</span>
               {([
                 ["products", "Products & Stock", Boxes],
                 ["movements", "Stock Movements", History],
@@ -9043,11 +8990,11 @@ export default function POSBilling() {
                 <button
                   key={key}
                   onClick={() => setInventoryView(key)}
-                  className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
-                    inventoryView === key ? "bg-shop text-white shadow-sm" : "text-black hover:bg-gray-50"
+                  className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                    inventoryView === key ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
                   }`}
                 >
-                  <Icon className="w-4 h-4" /> {label}
+                  <Icon className="w-3.5 h-3.5" /> {label}
                 </button>
               ))}
             </div>
@@ -9228,36 +9175,11 @@ export default function POSBilling() {
                           <React.Fragment key={p.id}>
                             <tr
                               className="hover:bg-[#FAFAFA] cursor-pointer transition-colors"
-                              onClick={() =>
-                                setExpandedProductId(isExpanded ? null : p.id)
-                              }
+                              onClick={() => openEditCatalog(p)}
+                              title="Click to view or edit"
                             >
                               <td className="p-3">
                                 <div className="flex items-start gap-2.5">
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setExpandedProductId(isExpanded ? null : p.id);
-                                    }}
-                                    className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center transition-all shrink-0 cursor-pointer ${
-                                      isExpanded
-                                        ? "bg-shop text-white shadow-xs"
-                                        : "bg-black/5 hover:bg-black/15 text-black/70 hover:text-black"
-                                    }`}
-                                    title={
-                                      isExpanded
-                                        ? "Click to collapse details"
-                                        : "Click dropdown to open product details"
-                                    }
-                                    aria-label="Toggle details dropdown"
-                                  >
-                                    <ChevronDown
-                                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                        isExpanded ? "rotate-180 text-white" : ""
-                                      }`}
-                                    />
-                                  </button>
                                   <div className="flex-1 min-w-0">
                                     <div className="text-sm font-bold text-[#000000] flex items-center gap-2 flex-wrap">
                                       <span>{p.name}</span>
@@ -9266,15 +9188,6 @@ export default function POSBilling() {
                                           Hidden in billing
                                         </span>
                                       )}
-                                      <span
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setExpandedProductId(isExpanded ? null : p.id);
-                                        }}
-                                        className="text-[9px] text-shop hover:underline font-bold cursor-pointer inline-flex items-center gap-0.5"
-                                      >
-                                        {isExpanded ? "▲ Hide Details" : "▼ Open in detail"}
-                                      </span>
                                     </div>
                                     {p.nameTa && (
                                       <div className="text-[11px] font-semibold text-[#000000]/70 mt-0.5">
@@ -9335,36 +9248,16 @@ export default function POSBilling() {
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
-                                    onClick={() => setExpandedProductId(isExpanded ? null : p.id)}
-                                    className={`text-[10px] font-bold px-2.5 py-1.5 rounded uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1 ${
-                                      isExpanded
-                                        ? "bg-shop text-white shadow-xs"
-                                        : "text-shop hover:bg-shop/10 border border-shop/30"
-                                    }`}
-                                    title={
-                                      isExpanded
-                                        ? "Collapse product details"
-                                        : "Open product details"
-                                    }
+                                    onClick={() => setAdjustProduct(p)}
+                                    className="text-[10px] font-black text-[#D4AF37] bg-black hover:bg-[#A88426] hover:text-white border border-black hover:border-[#A88426] px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
                                   >
-                                    <ChevronDown
-                                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                        isExpanded ? "rotate-180" : ""
-                                      }`}
-                                    />
-                                    {isExpanded ? "Close" : "Details"}
+                                    <SlidersHorizontal className="w-3 h-3" /> Stock
                                   </button>
                                   <button
                                     onClick={() => openEditCatalog(p)}
-                                    className="text-[10px] font-bold text-shop hover:text-white hover:bg-shop border border-shop/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    className="text-[10px] font-black text-black bg-white hover:bg-black/5 border border-black/10 px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
                                   >
                                     <Pencil className="w-3 h-3" /> Edit
-                                  </button>
-                                  <button
-                                    onClick={() => setAdjustProduct(p)}
-                                    className="text-[10px] font-bold text-[#000000]/80 hover:text-black hover:bg-black/5 border border-black/15 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
-                                  >
-                                    <SlidersHorizontal className="w-3 h-3" /> Stock
                                   </button>
                                   <button
                                     onClick={() => {
@@ -9376,7 +9269,7 @@ export default function POSBilling() {
                                         deleteFromCatalog(p.id);
                                       }
                                     }}
-                                    className="text-[10px] font-bold text-[#DC2626] hover:text-white hover:bg-[#DC2626] border border-[#DC2626]/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    className="text-[10px] font-black text-[#DC2626] bg-[#DC2626]/10 hover:text-white hover:bg-[#DC2626] border border-[#DC2626]/20 px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
                                   >
                                     <Trash2 className="w-3 h-3" /> Delete
                                   </button>
@@ -9720,20 +9613,6 @@ export default function POSBilling() {
         />
 
         {/* Print Settings Modal */}
-                {/* ATTENDANCE TAB */}
-        {activeTab === "attendance" && (
-          <div className="max-w-7xl mx-auto w-full pb-8">
-            <Attendance role={role || "staff"} />
-          </div>
-        )}
-
-        {/* WORK ALLOCATION TAB */}
-        {activeTab === "work_allocation" && (
-          <div className="max-w-7xl mx-auto w-full pb-8">
-            <WorkAllocation role={role || "admin"} />
-          </div>
-        )}
-
         {/* STORE SETTINGS TAB */}
         {role === "admin" && activeTab === "store_settings" && (
           <div className="max-w-7xl mx-auto w-full pb-8">
@@ -9744,13 +9623,6 @@ export default function POSBilling() {
                 return { name: n, count: catalog.filter((p: any) => p.category === n).length };
               })}
             />
-          </div>
-        )}
-
-        {/* MEASUREMENTS TAB */}
-        {activeTab === "measurements" && (
-          <div className="max-w-7xl mx-auto w-full pb-8">
-            <Measurements canDelete={role === "admin"} />
           </div>
         )}
 
@@ -9844,10 +9716,6 @@ export default function POSBilling() {
           items={lowStockItems}
           sound={shopPrefs.alarmSound}
           onAcknowledge={() => setAlarmDismissed(true)}
-        />
-        <OverdueTaskAlarmModal
-          items={[]}
-          onAcknowledge={() => {}}
         />
 
         <AppFooter className="pt-10" />
