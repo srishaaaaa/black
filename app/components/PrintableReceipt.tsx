@@ -7,6 +7,18 @@ import { getOrderTotals, numberToWords } from "@/lib/orderTotals";
 import { buildPaymentRows, paymentModeLabel, upiViaOf } from "@/lib/paymentRows";
 import InvoiceTotalsBlock from "./InvoiceTotalsBlock";
 
+/** Black-on-white print logo (public/logo-print.png). If the file is missing, the shop name is printed instead. */
+const PRINT_LOGO = "/logo-print.png";
+
+function PrintLogo({ className, fallback }: { className: string; fallback: React.ReactNode }) {
+  const [ok, setOk] = React.useState(true);
+  if (!ok) return <>{fallback}</>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={PRINT_LOGO} alt={BRAND_EN} className={className} onError={() => setOk(false)} />
+  );
+}
+
 export interface PrintableReceiptItem {
   id?: string;
   snapshot_name?: string;
@@ -169,7 +181,10 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
         `}</style>
         {/* Thermal Receipt Layout */}
         <div className="text-center pb-3 border-b border-dashed border-black/40 mb-3">
-          <h1 className="text-xl font-bold tracking-tight uppercase">{BRAND_EN}</h1>
+          <PrintLogo
+            className="mx-auto block h-auto w-[75%] max-w-[60mm] object-contain"
+            fallback={<h1 className="text-xl font-bold tracking-tight uppercase">{BRAND_EN}</h1>}
+          />
           {BRAND_ADDRESS && <p className="text-[11px] mt-1">{BRAND_ADDRESS}</p>}
           {BRAND_PHONE_DISPLAY && <p className="text-[11px]">Ph: +91 {BRAND_PHONE_DISPLAY}</p>}
           {BRAND_EMAIL && <p className="text-[10px]">Email: {BRAND_EMAIL}</p>}
@@ -373,9 +388,14 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-zinc-200 pb-5">
         <div>
-          <h1 className="text-xl font-black tracking-tight text-zinc-900 uppercase">
-            {BRAND_EN}
-          </h1>
+          <PrintLogo
+            className="block h-auto w-56 max-w-full object-contain object-left"
+            fallback={
+              <h1 className="text-xl font-black tracking-tight text-zinc-900 uppercase">
+                {BRAND_EN}
+              </h1>
+            }
+          />
           <p className="text-xs text-zinc-600 max-w-sm mt-1 leading-relaxed">
             {BRAND_ADDRESS}
           </p>
