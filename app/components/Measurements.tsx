@@ -18,7 +18,7 @@ import {
 import { toast } from "@/lib/toast";
 import PrintOptionsDialog from "./PrintOptionsDialog";
 import { getStoredPrintPrefs, type PrintPrefs } from "./PrintSettingsModal";
-import { BRAND_EN, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_EMAIL } from "@/lib/brand";
+import { BRAND_EN, BRAND_LOGO, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_EMAIL } from "@/lib/brand";
 import { buildXlsx, type XlsxCell } from "@/lib/xlsx";
 
 const PERIODS: { id: MeasurementPeriod; label: string }[] = [
@@ -275,6 +275,7 @@ export default function Measurements({
           <header>
             <div class="brand">
               <div>
+                <img class="logo" src="${esc(window.location.origin)}/logo-print.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${esc(window.location.origin + BRAND_LOGO)}'}else{this.remove()}" />
                 <div class="shop">${esc(BRAND_EN)}</div>
                 <div class="addr">${esc(BRAND_ADDRESS)}</div>
                 <div class="addr strong">Phone: +91 ${esc(BRAND_PHONE_DISPLAY)}</div>
@@ -350,6 +351,7 @@ export default function Measurements({
       }
       header{border-bottom:3px solid #D4AF37;padding-bottom:3mm;margin-bottom:4mm}
       .brand{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;padding-bottom:3mm;border-bottom:1px solid #ddd}
+      .logo{display:block;height:18mm;width:auto;max-width:60mm;object-fit:contain;margin-bottom:2mm}
       .shop{font-size:20px;font-weight:900;letter-spacing:.01em;text-transform:uppercase;line-height:1.15}
       .addr{font-size:11.5px;color:#444;margin-top:1mm;max-width:118mm;line-height:1.35}.addr.strong{color:#111;font-weight:700}
       .tagwrap{text-align:right;flex-shrink:0}

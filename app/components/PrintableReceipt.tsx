@@ -1,21 +1,23 @@
 "use client";
 
 import React from "react";
-import { BRAND_EN, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_EMAIL, DEFAULT_INVOICE_TERMS } from "@/lib/brand";
+import { BRAND_EN, BRAND_LOGO, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_EMAIL, DEFAULT_INVOICE_TERMS } from "@/lib/brand";
 import { formatINR } from "@/lib/money";
 import { getOrderTotals, numberToWords } from "@/lib/orderTotals";
 import { buildPaymentRows, paymentModeLabel, upiViaOf } from "@/lib/paymentRows";
 import InvoiceTotalsBlock from "./InvoiceTotalsBlock";
 
-/** Black-on-white print logo (public/logo-print.png). If the file is missing, the shop name is printed instead. */
+/** Invoice logo: the black-on-white print logo (public/logo-print.png), else the shop logo, else the shop name.
+ *  Thermal receipts never print a logo. */
 const PRINT_LOGO = "/logo-print.png";
 
 function PrintLogo({ className, fallback }: { className: string; fallback: React.ReactNode }) {
-  const [ok, setOk] = React.useState(true);
-  if (!ok) return <>{fallback}</>;
+  const sources = [PRINT_LOGO, BRAND_LOGO].filter((s, i, a) => s && a.indexOf(s) === i);
+  const [idx, setIdx] = React.useState(0);
+  if (idx >= sources.length) return <>{fallback}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={PRINT_LOGO} alt={BRAND_EN} className={className} onError={() => setOk(false)} />
+    <img key={sources[idx]} src={sources[idx]} alt={BRAND_EN} className={className} onError={() => setIdx((i) => i + 1)} />
   );
 }
 
@@ -181,10 +183,7 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
         `}</style>
         {/* Thermal Receipt Layout */}
         <div className="text-center pb-3 border-b border-dashed border-black/40 mb-3">
-          <PrintLogo
-            className="mx-auto block h-auto w-[75%] max-w-[60mm] object-contain"
-            fallback={<h1 className="text-xl font-bold tracking-tight uppercase">{BRAND_EN}</h1>}
-          />
+          <h1 className="text-xl font-bold tracking-tight uppercase">{BRAND_EN}</h1>
           {BRAND_ADDRESS && <p className="text-[11px] mt-1">{BRAND_ADDRESS}</p>}
           {BRAND_PHONE_DISPLAY && <p className="text-[11px]">Ph: +91 {BRAND_PHONE_DISPLAY}</p>}
           {BRAND_EMAIL && <p className="text-[10px]">Email: {BRAND_EMAIL}</p>}
@@ -389,7 +388,7 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-zinc-200 pb-5">
         <div>
           <PrintLogo
-            className="block h-auto w-56 max-w-full object-contain object-left"
+            className="block h-20 w-auto max-w-56 object-contain object-left"
             fallback={
               <h1 className="text-xl font-black tracking-tight text-zinc-900 uppercase">
                 {BRAND_EN}
