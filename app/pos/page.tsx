@@ -65,6 +65,7 @@ import {
   SlidersHorizontal,
   Settings,
   Bell,
+  BarChart3,
   CheckCircle2,
 } from "lucide-react";
 import {
@@ -6969,24 +6970,56 @@ export default function POSBilling() {
         {role === "admin" && activeTab === "analytics" && (
           <div className="flex-1 flex flex-col max-w-[1400px] min-w-0 mx-auto w-full pb-8 pr-2">
             {/* Header Panel */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
-              <div>
-                <h2 className="text-[28px] font-black text-[#000000] tracking-tight">
-                  {analyticsGstFilter === "gst"
-                    ? "GST Revenue"
-                    : analyticsGstFilter === "nongst"
-                      ? "Non-GST Revenue"
-                      : "Revenue Analytics"}
-                </h2>
-                <p className="text-xs text-[#000000] font-semibold mt-1">
-                  {analyticsGstFilter === "gst"
-                    ? "GST invoices only — taxable sales dashboard"
-                    : analyticsGstFilter === "nongst"
-                      ? "Non-GST bills only — retail sales dashboard"
-                      : "All bills — full store & channel insights"}
-                </p>
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] p-6 shadow-lg ring-1 ring-[#D4AF37]/40 mb-4">
+              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/10 blur-3xl" />
+              <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#D4AF37]/20" />
+              <div className="relative flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20">
+                    <BarChart3 className="w-7 h-7" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Business Insights</p>
+                    <h2 className="text-[28px] font-black leading-tight tracking-tight text-white">
+                      {analyticsGstFilter === "gst"
+                        ? "GST Revenue"
+                        : analyticsGstFilter === "nongst"
+                          ? "Non-GST Revenue"
+                          : "Revenue Analytics"}
+                    </h2>
+                    <p className="text-xs font-semibold text-white/60">
+                      {analyticsGstFilter === "gst"
+                        ? "GST invoices only — taxable sales dashboard"
+                        : analyticsGstFilter === "nongst"
+                          ? "Non-GST bills only — retail sales dashboard"
+                          : "All bills — full store & channel insights"}
+                    </p>
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-0.5 rounded-2xl border border-[#D4AF37]/30 bg-white/5 p-1.5">
+                  {(
+                    [
+                      ["all", "All Bills"],
+                      ["gst", "GST Invoices"],
+                      ["nongst", "Non-GST Bills"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      onClick={() => setAnalyticsGstFilter(key)}
+                      className={`px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                        analyticsGstFilter === key
+                          ? "bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] text-black shadow-sm"
+                          : "text-white/80 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-
+            </div>
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-5">
               {/* Period Filters & Refresh Button */}
               <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                 {analyticsSubTab !== "today" && (
@@ -7064,38 +7097,8 @@ export default function POSBilling() {
               </div>
             </div>
 
-            {/* GST / Non-GST Dashboard Switch */}
-            <div className="flex items-center gap-0.5 bg-white border border-black/10 rounded-2xl p-1.5 mb-6 w-full sm:w-auto sm:self-start shadow-xs">
-              {(
-                [
-                  ["all", "All Bills"],
-                  ["gst", "GST Invoices"],
-                  ["nongst", "Non-GST Bills"],
-                ] as const
-              ).map(([key, label]) => {
-                const isActive = analyticsGstFilter === key;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setAnalyticsGstFilter(key)}
-                    className={`flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
-                      isActive
-                        ? key === "gst"
-                          ? "bg-shop text-white shadow-sm"
-                          : key === "nongst"
-                            ? "bg-[#111827] text-white shadow-sm"
-                            : "bg-shop text-white shadow-sm"
-                        : "text-[#000000] hover:bg-black/5"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Sub Navigation Tabs */}
-            <div className="flex border-b border-black/10 mb-6 gap-6 overflow-x-auto scrollbar-none pb-0.5 w-full shrink-0">
+            <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs mb-6 overflow-x-auto scrollbar-none max-w-full shrink-0">
               {(["revenue", "today", "products", "coupons"] as const).map(
                 (tab) => {
                   const isActive = analyticsSubTab === tab;
@@ -7111,16 +7114,13 @@ export default function POSBilling() {
                     <button
                       key={tab}
                       onClick={() => setAnalyticsSubTab(tab)}
-                      className={`pb-3 text-[11px] font-black uppercase tracking-wider transition-all relative cursor-pointer shrink-0 ${
+                      className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                         isActive
-                          ? "text-[#A88426]"
-                          : "text-black/60 hover:text-black"
+                          ? "bg-black text-[#D4AF37] shadow-sm"
+                          : "text-black hover:bg-black/5"
                       }`}
                     >
                       {displayLabel}
-                      {isActive && (
-                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#A88426] rounded-full" />
-                      )}
                     </button>
                   );
                 },
@@ -8979,27 +8979,65 @@ export default function POSBilling() {
           </div>
         )}
 
-        {role === "admin" && activeTab === "inventory" && (
-          <div className="max-w-[1400px] mx-auto w-full pr-2 mb-5">
-            <div className="inline-flex items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs">
-              <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">View:</span>
-              {([
-                ["products", "Products & Stock", Boxes],
-                ["movements", "Stock Movements", History],
-              ] as const).map(([key, label, Icon]) => (
-                <button
-                  key={key}
-                  onClick={() => setInventoryView(key)}
-                  className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
-                    inventoryView === key ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" /> {label}
-                </button>
-              ))}
+        {role === "admin" && activeTab === "inventory" && (() => {
+          const stockable = inventoryProducts.filter((p) => p.itemType !== "service");
+          const units = stockable.reduce((n, p) => n + Math.max(0, Number(p.stockQuantity ?? 0)), 0);
+          const value = stockable.reduce((n, p) => n + Math.max(0, Number(p.stockQuantity ?? 0)) * Number(p.price ?? 0), 0);
+          const cards = [
+            { label: "Products", value: String(inventoryProducts.length), sub: `${categories.length} categories`, Icon: Boxes, tile: "bg-[#D4AF37]/15 text-[#8A6A1E]" },
+            { label: "Units In Stock", value: units.toLocaleString("en-IN"), sub: "Across all products", Icon: Package, tile: "bg-[#DBEAFE] text-[#2563EB]" },
+            { label: "Stock Value", value: `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, sub: "At selling price", Icon: IndianRupee, tile: "bg-[#DCFCE7] text-[#16A34A]" },
+            { label: "Need Restock", value: String(lowStockProducts.length), sub: outOfStockCount > 0 ? `${outOfStockCount} out of stock` : "Low or out of stock", Icon: AlertTriangle, tile: "bg-[#FEE2E2] text-[#DC2626]" },
+          ];
+          return (
+            <div className="max-w-[1400px] mx-auto w-full pr-2 mb-5 space-y-4 animate-in fade-in duration-300">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] p-6 shadow-lg ring-1 ring-[#D4AF37]/40">
+                <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/10 blur-3xl" />
+                <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#D4AF37]/20" />
+                <div className="relative flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20">
+                      <Boxes className="w-7 h-7" />
+                    </span>
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Stock Room</p>
+                      <h2 className="text-[28px] font-black leading-tight tracking-tight text-white">Inventory</h2>
+                      <p className="text-xs font-semibold text-white/60">Products, stock levels and categories in one place.</p>
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-0.5 rounded-2xl border border-[#D4AF37]/30 bg-white/5 p-1.5">
+                    {([
+                      ["products", "Products & Stock", Boxes],
+                      ["movements", "Stock Movements", History],
+                    ] as const).map(([key, label, Icon]) => (
+                      <button
+                        key={key}
+                        onClick={() => setInventoryView(key)}
+                        className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                          inventoryView === key ? "bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] text-black shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" /> {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {cards.map((c) => (
+                  <div key={c.label} className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{c.label}</p>
+                      <p className="mt-1.5 truncate text-xl font-black text-black">{c.value}</p>
+                      <p className="text-[10px] font-semibold text-black/50">{c.sub}</p>
+                    </div>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/5 ${c.tile}`}><c.Icon className="w-[18px] h-[18px]" /></div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {role === "admin" && activeTab === "inventory" && inventoryView === "movements" && (
           <div className="flex-1 max-w-[1400px] mx-auto w-full pb-8 pr-2">
@@ -9017,26 +9055,17 @@ export default function POSBilling() {
 
         {role === "admin" && activeTab === "inventory" && inventoryView === "products" && (
           <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 pr-2 animate-in fade-in duration-300">
-            <div className="flex flex-col gap-4 mb-6">
-              <div>
-                <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-                  <Boxes className="w-7 h-7 text-shop" />
-                  Inventory
-                </h2>
-                <p className="text-xs text-[#000000] font-semibold mt-1">
-                  Manage products and categories — add, edit and delete.
-                </p>
-              </div>
+            <div className="flex flex-col gap-4 mb-5">
               {!shopPrefs.lowStockAlarm ? (
-                <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-xs font-semibold text-gray-600">
+                <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-xs font-semibold text-black/60">
                   <Bell className="w-4 h-4 text-gray-400" />
                   Stock alerts are switched off. Turn them on in Settings &rarr; Inventory Stock Alert.
                 </div>
               ) : lowStockProducts.length > 0 ? (
-                <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
+                <div className="rounded-2xl border border-[#F59E0B]/40 bg-gradient-to-r from-[#FEF3C7] to-white px-4 py-3 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] text-white"><AlertTriangle className="w-4 h-4" /></span>
                       <div>
                         <p className="text-sm font-black text-amber-900">
                           {lowStockProducts.length} product{lowStockProducts.length === 1 ? "" : "s"} need restocking
@@ -9051,14 +9080,14 @@ export default function POSBilling() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setShowLowStockOnly((v) => !v)}
-                        className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition-colors cursor-pointer"
+                        className="text-[10px] font-black uppercase tracking-wider px-3 py-2 rounded-xl bg-black text-[#D4AF37] hover:bg-[#A88426] hover:text-white transition-colors cursor-pointer"
                       >
                         {showLowStockOnly ? "Show all products" : "Show low stock only"}
                       </button>
                       {alarmDismissed && (
                         <button
                           onClick={() => setAlarmDismissed(false)}
-                          className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 transition-colors cursor-pointer"
+                          className="text-[10px] font-black uppercase tracking-wider px-3 py-2 rounded-xl bg-white border border-black/10 text-black hover:bg-black/5 transition-colors cursor-pointer"
                         >
                           Re-arm alarm
                         </button>
@@ -9067,31 +9096,33 @@ export default function POSBilling() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
+                <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
                   <Bell className="w-4 h-4" />
                   Stock alerts are on. Every product is above its alert limit.
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-2 w-full">
-                <div className="relative flex-1 min-w-[200px]">
-                  <Search className="w-3.5 h-3.5 text-[#000000]/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                <div className="relative flex-1 min-w-[220px]">
+                  <span className="absolute left-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg bg-black text-[#D4AF37]">
+                    <Search className="w-3.5 h-3.5" />
+                  </span>
                   <input
                     type="text"
-                    placeholder="Search products…"
-                    className="pl-9 pr-3 py-2 bg-white border border-black/10 rounded-lg text-xs font-semibold focus:outline-none focus:border-shop w-full"
+                    placeholder="Search products by name, code or category…"
+                    className="pl-11 pr-3 py-2.5 bg-white border border-black/10 rounded-xl text-xs font-semibold focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/15 w-full shadow-xs"
                     value={inventorySearch}
                     onChange={(e) => setInventorySearch(e.target.value)}
                   />
                 </div>
                 <button
                   onClick={exportInventoryCSV}
-                  className="text-[10px] font-bold text-[#000000] bg-white border border-black/10 hover:bg-[#FAFAFA] px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-black text-[#A88426] bg-white border-2 border-[#A88426] hover:bg-[#A88426]/10 px-3 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-shop" /> Inventory CSV
+                  <Download className="w-3.5 h-3.5" /> Inventory CSV
                 </button>
                 <button
                   onClick={() => setShowBarcodeModal(true)}
-                  className="text-[10px] font-bold text-[#000000] bg-white border border-black/10 hover:bg-[#FAFAFA] px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-black text-black bg-white border-2 border-black/10 hover:border-black px-3 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" /> Add Barcode
                 </button>
@@ -9102,7 +9133,7 @@ export default function POSBilling() {
                     setEditCategoryName("");
                     setShowCategoryModal(true);
                   }}
-                  className="text-[10px] font-bold text-shop bg-white border border-shop/40 hover:bg-shop/10 px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-black text-black bg-white border-2 border-black/10 hover:border-black px-3 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Tag className="w-3.5 h-3.5" /> Manage Categories
                 </button>
@@ -9113,7 +9144,7 @@ export default function POSBilling() {
                     setCatalogTargetRowId(null);
                     setShowCatalogModal(true);
                   }}
-                  className="text-[10px] font-bold text-white bg-shop hover:bg-[#27272A] px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-black text-black bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] hover:brightness-110 px-4 py-2.5 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow-sm shadow-[#D4AF37]/30 transition-all cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Product
                 </button>
@@ -9121,9 +9152,9 @@ export default function POSBilling() {
             </div>
 
             {inventoryProducts.length === 0 ? (
-              <div className="bg-white border border-black/10 rounded-xl p-12 text-center">
-                <div className="w-14 h-14 rounded-full bg-shop/10 flex items-center justify-center mx-auto mb-4">
-                  <Boxes className="w-7 h-7 text-shop" />
+              <div className="bg-white border border-black/10 rounded-2xl p-12 text-center shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] flex items-center justify-center mx-auto mb-4 text-black">
+                  <Boxes className="w-7 h-7" />
                 </div>
                 <p className="text-base font-bold text-[#000000]">
                   No products yet.
@@ -9142,28 +9173,34 @@ export default function POSBilling() {
                     setCatalogTargetRowId(null);
                     setShowCatalogModal(true);
                   }}
-                  className="text-[10px] font-bold text-white bg-shop hover:bg-shop px-4 py-2 rounded-lg uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[10px] font-black text-[#D4AF37] bg-black hover:bg-[#A88426] hover:text-white px-4 py-2.5 rounded-xl uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add First Product
                 </button>
                 </div>
               </div>
             ) : (
-              <div className="bg-white border border-black/10 rounded-xl overflow-hidden">
+              <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/10">
+                  <h3 className="text-base font-black text-black">
+                    Products <span className="ml-1 rounded-full bg-black px-2 py-0.5 text-[10px] font-black text-[#D4AF37]">{filteredInventory.length}</span>
+                  </h3>
+                  <p className="text-[10px] font-semibold text-black/50">Click a product to view or edit it</p>
+                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[700px]">
-                    <thead className="bg-[#FAFAFA] border-b border-black/10 select-none">
+                    <thead className="bg-black select-none">
                       <tr>
-                        <th className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider">
+                        <th className="px-5 py-3 text-[10px] font-black text-[#D4AF37] uppercase tracking-wider">
                           Product
                         </th>
-                        <th className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider text-right">
+                        <th className="px-5 py-3 text-[10px] font-black text-[#D4AF37] uppercase tracking-wider text-right">
                           Stock
                         </th>
-                        <th className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider text-right">
+                        <th className="px-5 py-3 text-[10px] font-black text-[#D4AF37] uppercase tracking-wider text-right">
                           Price
                         </th>
-                        <th className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider text-right">
+                        <th className="px-5 py-3 text-[10px] font-black text-[#D4AF37] uppercase tracking-wider text-right">
                           Actions
                         </th>
                       </tr>
@@ -9178,10 +9215,13 @@ export default function POSBilling() {
                               onClick={() => openEditCatalog(p)}
                               title="Click to view or edit"
                             >
-                              <td className="p-3">
-                                <div className="flex items-start gap-2.5">
+                              <td className="px-5 py-3.5">
+                                <div className="flex items-center gap-3">
+                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black text-xs font-black text-[#D4AF37]">
+                                    {(p.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("")}
+                                  </span>
                                   <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-bold text-[#000000] flex items-center gap-2 flex-wrap">
+                                    <div className="text-sm font-black text-black flex items-center gap-2 flex-wrap">
                                       <span>{p.name}</span>
                                       {p.showInBilling === false && (
                                         <span className="text-[8px] font-black uppercase tracking-wider bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
@@ -9199,15 +9239,20 @@ export default function POSBilling() {
                                         {p.desc}
                                       </div>
                                     )}
+                                    {p.category && (
+                                      <span className="mt-1 mr-1.5 inline-block rounded-md border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">
+                                        {p.category}
+                                      </span>
+                                    )}
                                     {p.variants && p.variants.length > 0 && (
-                                      <div className="text-[9px] font-bold text-shop mt-0.5 uppercase tracking-wider">
+                                      <div className="inline-block text-[9px] font-black text-black/60 mt-1 uppercase tracking-wider">
                                         {p.variants.length} variant{p.variants.length === 1 ? "" : "s"}
                                       </div>
                                     )}
                                   </div>
                                 </div>
                               </td>
-                              <td className="p-3 text-right">
+                              <td className="px-5 py-3.5 text-right">
                                 {(() => {
                                   const stock = p.stockQuantity ?? 0;
                                   const low = stockLimitOf(p) > 0 && stock <= stockLimitOf(p);
@@ -9236,7 +9281,7 @@ export default function POSBilling() {
                                   );
                                 })()}
                               </td>
-                              <td className="p-3 text-right text-sm font-black text-[#000000]">
+                              <td className="px-5 py-3.5 text-right text-sm font-black text-black">
                                 ₹
                                 {(p.price ?? 0).toLocaleString(undefined, {
                                   minimumFractionDigits: 2,

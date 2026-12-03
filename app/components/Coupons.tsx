@@ -467,43 +467,58 @@ export default function Coupons() {
 
       {/* SEND TO NUMBER DIALOG */}
       {sendTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSendTarget(null)}>
-          <div className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-lg font-extrabold text-black">Send {sendTarget.code}</h3>
-                <p className="text-xs font-medium text-gray-600">Opens WhatsApp with the coupon message ready to send.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setSendTarget(null)}>
+          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] px-5 py-4">
+              <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#D4AF37]/15 blur-3xl" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20"><Tag size={18} /></span>
+                  <div>
+                    <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Send Privilege</p>
+                    <h3 className="font-mono text-lg font-black tracking-[0.12em] text-white">{sendTarget.code}</h3>
+                  </div>
+                </div>
+                <button onClick={() => setSendTarget(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white cursor-pointer"><X size={16} /></button>
               </div>
-              <button onClick={() => setSendTarget(null)} className="rounded-full p-1 text-gray-500 hover:bg-gray-100"><X size={18} /></button>
+              <div className="relative mt-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider">
+                <span className="rounded-lg bg-[#D4AF37] px-2 py-1 text-black">{sendTarget.percentage}% OFF</span>
+                {sendTarget.min_order_value ? <span className="rounded-lg border border-white/15 px-2 py-1 text-white/70">Min {inr(sendTarget.min_order_value)}</span> : null}
+                <span className="rounded-lg border border-white/15 px-2 py-1 text-white/70">{sendTarget.expiry_date ? `Till ${fmtDate(sendTarget.expiry_date)}` : 'No expiry'}</span>
+              </div>
             </div>
-            <div>
-              <label className={labelCls}>Customer name (optional)</label>
-              <input
-                className={inputCls}
-                placeholder="e.g. Priya"
-                value={sendName}
-                onChange={e => setSendName(e.target.value)}
-              />
+            <div className="space-y-4 p-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls}>Customer name (optional)</label>
+                  <input className={inputCls} placeholder="e.g. Arjun" value={sendName} onChange={e => setSendName(e.target.value)} />
+                </div>
+                <div>
+                  <label className={labelCls}>Mobile number *</label>
+                  <input
+                    autoFocus
+                    type="tel"
+                    inputMode="numeric"
+                    className={inputCls}
+                    placeholder="10-digit number"
+                    value={sendPhone}
+                    onChange={e => { setSendPhone(e.target.value); setSendError(''); }}
+                    onKeyDown={e => { if (e.key === 'Enter') void confirmSend(); }}
+                  />
+                </div>
+              </div>
+              {sendError && <p className="-mt-2 text-xs font-bold text-red-600">{sendError}</p>}
+              <div className="rounded-xl bg-[#ECE5DD] p-3">
+                <p className="mb-2 text-[9px] font-black uppercase tracking-wider text-black/60">WhatsApp Preview</p>
+                <div className="ml-auto max-h-48 max-w-[94%] overflow-y-auto rounded-xl rounded-tr-sm bg-[#DCF8C6] px-3 py-2 shadow-sm">
+                  <pre className="whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-black">{buildMessage(sendTarget, sendName)}</pre>
+                </div>
+              </div>
+              <button onClick={() => void confirmSend()}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] py-3 text-[11px] font-black uppercase tracking-wider text-white shadow-md shadow-[#10B981]/30 transition-colors hover:bg-[#059669] cursor-pointer">
+                <MessageCircle size={16} /> Send on WhatsApp
+              </button>
             </div>
-            <div>
-              <label className={labelCls}>Customer mobile number</label>
-              <input
-                autoFocus
-                type="tel"
-                inputMode="numeric"
-                className={inputCls}
-                placeholder="10-digit mobile number"
-                value={sendPhone}
-                onChange={e => { setSendPhone(e.target.value); setSendError(''); }}
-                onKeyDown={e => { if (e.key === 'Enter') void confirmSend(); }}
-              />
-              {sendError && <p className="mt-1.5 text-xs font-bold text-red-600">{sendError}</p>}
-            </div>
-            <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-xl bg-gray-50 p-3 font-sans text-xs text-gray-700">{buildMessage(sendTarget, sendName)}</pre>
-            <button onClick={() => void confirmSend()}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-green-500 py-3 text-sm font-bold uppercase tracking-wider text-white hover:bg-green-600">
-              <MessageCircle size={16} /> Send on WhatsApp
-            </button>
           </div>
         </div>
       )}

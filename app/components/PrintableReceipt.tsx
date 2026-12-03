@@ -188,170 +188,78 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
           }
         `}</style>
         {/* Thermal Receipt Layout */}
-        <div className="text-center pb-3 border-b border-dashed border-black/40 mb-3">
-          <h1 className="text-xl font-bold tracking-tight uppercase">{BRAND_EN}</h1>
-          {BRAND_ADDRESS && <p className="text-[11px] mt-1">{BRAND_ADDRESS}</p>}
-          {BRAND_PHONE_DISPLAY && <p className="text-[11px]">Ph: +91 {BRAND_PHONE_DISPLAY}</p>}
-          {BRAND_EMAIL && <p className="text-[10px]">Email: {BRAND_EMAIL}</p>}
-          {isGst && <p className="text-[11px] font-bold mt-1">GSTIN: —</p>}
-        </div>
-        <div className="text-[11px] pb-3 border-b border-dashed border-black/40 mb-3 space-y-1">
-          <div className="flex justify-between">
-            <span className="font-bold">{title}</span>
-            <span>#{displayInvoiceId}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Date:</span>
-            <span>{formattedDate} {formattedTime}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Customer:</span>
-            <span className="font-semibold text-right">{order.customer_name || "Counter Sale"}</span>
-          </div>
-        </div>
-
-        {/* Item Rows with name, qty, rate, line total */}
-        <div className="text-[11px] w-full mb-2">
-          {size === "58" ? (
-            <div className="divide-y divide-dashed divide-black/30 border-t border-b border-dashed border-black/60">
-              {receiptItems.map((item, i) => {
-                const unitPrice = Number(item.snapshot_price ?? (item as any).price ?? (item as any).rate ?? 0);
-                const qty = Number(item.quantity ?? (item as any).qty ?? 1);
-                const lineTotal = unitPrice * qty;
-                const name = item.snapshot_name || (item as any).name || (item as any).product_name || "Item";
-                return (
-                  <div key={i} className="py-1 space-y-0.5 text-[10px]">
-                    <div className="font-semibold break-words leading-tight">{name}</div>
-                    <div className="flex justify-between items-center tabular-nums">
-                      <span>{qty} × ₹{unitPrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-                      <span className="font-bold">₹{lineTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-                    </div>
-                  </div>
-                );
-              })}
+        {(() => {
+          const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+          const dash = "border-t border-dashed border-black/70";
+          const itemCount = receiptItems.reduce((n, it) => n + Number(it.quantity ?? (it as any).qty ?? 1), 0);
+          const when = new Date(order.created_at || new Date());
+          const dateLine = `${when.getDate()}/${when.getMonth() + 1}/${when.getFullYear()}, ${when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase()}`;
+          const row = (label: React.ReactNode, value: React.ReactNode, cls = "") => (
+            <div className={`flex justify-between gap-2 ${cls}`}>
+              <span className="min-w-0 break-words">{label}</span>
+              <span className="shrink-0 whitespace-nowrap tabular-nums">{value}</span>
             </div>
-          ) : (
-            <table className="w-full text-left border-collapse table-fixed">
-              <thead>
-                <tr className="border-b border-dashed border-black/60 text-[10px]">
-                  <th className="py-1 font-bold text-left w-[44%]">Item</th>
-                  <th className="py-1 font-bold text-center w-[14%]">Qty</th>
-                  <th className="py-1 font-bold text-right w-[20%]">Rate</th>
-                  <th className="py-1 font-bold text-right w-[22%]">Amt</th>
-                </tr>
-              </thead>
-              <tbody className="align-top divide-y divide-dashed divide-black/20">
+          );
+          return (
+            <div className="text-[11px] leading-snug">
+              <div className="text-center pb-2">
+                <PrintLogo
+                  className="mx-auto mb-1.5 block h-auto max-h-[22mm] w-[78%] object-contain"
+                  fallback={<h1 className="text-lg font-bold uppercase tracking-tight">{BRAND_EN}</h1>}
+                />
+                {BRAND_ADDRESS && <p className="text-[10.5px] font-bold leading-tight">{BRAND_ADDRESS}</p>}
+                <p className="text-[10.5px] font-bold leading-tight">
+                  {[BRAND_PHONE_DISPLAY && `Ph: ${BRAND_PHONE_DISPLAY}`, BRAND_EMAIL].filter(Boolean).join(" · ")}
+                </p>
+                {isGst && <p className="text-[10px] font-bold">GSTIN: —</p>}
+              </div>
+
+              <div className={`${dash} py-1.5 space-y-0.5`}>
+                {row(<span className="font-bold">{displayInvoiceId}</span>, title === "INVOICE" ? "Counter" : title)}
+                <p>{dateLine}</p>
+                <p>{order.customer_name || "Walk-in customer"}{order.customer_phone ? ` · ${order.customer_phone}` : ""}</p>
+              </div>
+
+              <div className={`${dash} py-1.5 space-y-1`}>
                 {receiptItems.map((item, i) => {
                   const unitPrice = Number(item.snapshot_price ?? (item as any).price ?? (item as any).rate ?? 0);
                   const qty = Number(item.quantity ?? (item as any).qty ?? 1);
-                  const lineTotal = unitPrice * qty;
                   const name = item.snapshot_name || (item as any).name || (item as any).product_name || "Item";
                   return (
-                    <tr key={i} className="border-b border-dashed border-black/20 text-[10px]">
-                      <td className="py-1 pr-1 break-words font-semibold leading-tight">{name}</td>
-                      <td className="py-1 text-center tabular-nums">{qty}</td>
-                      <td className="py-1 text-right tabular-nums whitespace-nowrap">{unitPrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-                      <td className="py-1 text-right font-semibold tabular-nums whitespace-nowrap">{lineTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-                    </tr>
+                    <div key={i}>
+                      <p className="break-words">{name}</p>
+                      {row(`${qty} × ${money(unitPrice)}`, money(unitPrice * qty))}
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-
-        {/* Financial Split-Up */}
-        <div className="text-[11px] py-2 border-b border-dashed border-black/60 mb-2 space-y-1">
-          <div className="flex justify-between">
-            <span>Subtotal:</span>
-            <span className="tabular-nums">₹{totals.subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-          </div>
-          {totals.manualDiscount > 0 && (
-            <div className="flex justify-between">
-              <span>Manual Discount{totals.discountType === "PERCENT" && totals.discountValue > 0 ? ` (${totals.discountValue}%)` : ""}:</span>
-              <span className="tabular-nums">-₹{totals.manualDiscount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-            </div>
-          )}
-          {totals.couponDiscount > 0 && (
-            <div className="flex justify-between">
-              <span>Coupon{(order as any).coupon_code ? ` (${(order as any).coupon_code})` : ""}:</span>
-              <span className="tabular-nums">-₹{totals.couponDiscount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-            </div>
-          )}
-          {totals.discount > 0 && totals.manualDiscount === 0 && totals.couponDiscount === 0 && (
-            <div className="flex justify-between">
-              <span>Discount:</span>
-              <span className="tabular-nums">-₹{totals.discount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-            </div>
-          )}
-          {totals.gstAmount > 0 && totals.taxableAmount > 0 && (
-            <div className="flex justify-between">
-              <span>Taxable Amount:</span>
-              <span className="tabular-nums">₹{totals.taxableAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-            </div>
-          )}
-          {totals.gstAmount > 0 ? (
-            <div className="flex justify-between">
-              <span>GST @ {totals.gstPercent}% ({totals.taxMode === "exclusive" ? "added" : "incl."}):</span>
-              <span className="tabular-nums">₹{totals.gstAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-            </div>
-          ) : (
-            <div className="flex justify-between">
-              <span>GST:</span>
-              <span>Non-GST bill</span>
-            </div>
-          )}
-          {totals.gstAmount > 0 && (
-            <>
-              <div className="flex justify-between">
-                <span>CGST @ {(totals.gstPercent / 2)}%:</span>
-                <span className="tabular-nums">+₹{totals.cgst.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="flex justify-between">
-                <span>SGST @ {(totals.gstPercent / 2)}%:</span>
-                <span className="tabular-nums">+₹{totals.sgst.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+
+              <div className={`${dash} py-1.5 space-y-0.5`}>
+                {row(`Subtotal (${itemCount})`, money(totals.subtotal))}
+                {totals.manualDiscount > 0 && row(`Discount${totals.discountType === "PERCENT" && totals.discountValue > 0 ? ` (${totals.discountValue}%)` : ""}`, `-${money(totals.manualDiscount)}`)}
+                {totals.couponDiscount > 0 && row(`Coupon${(order as any).coupon_code ? ` ${(order as any).coupon_code}` : ""}`, `-${money(totals.couponDiscount)}`)}
+                {totals.discount > 0 && totals.manualDiscount === 0 && totals.couponDiscount === 0 && row("Discount", `-${money(totals.discount)}`)}
+                {totals.gstAmount > 0 && (
+                  <>
+                    {row(`CGST @ ${totals.gstPercent / 2}%`, money(totals.cgst))}
+                    {row(`SGST @ ${totals.gstPercent / 2}%`, money(totals.sgst))}
+                  </>
+                )}
+                {totals.deliveryFee > 0 && row("Delivery", money(totals.deliveryFee))}
               </div>
-            </>
-          )}
-          {totals.deliveryFee > 0 && (
-            <div className="flex justify-between">
-              <span>Delivery Fee:</span>
-              <span className="tabular-nums">+₹{totals.deliveryFee.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+
+              <div className={`${dash} py-1.5 space-y-0.5`}>
+                {row(totals.gstAmount > 0 ? (totals.taxMode === "exclusive" ? "TOTAL (GST added)" : "TOTAL (incl. GST)") : "TOTAL", money(totals.grandTotal), "text-[14px] font-bold")}
+                {payRows.map((r, i) => (
+                  <div key={i}>{row(r.label, r.value, r.strong ? "font-bold" : "")}</div>
+                ))}
+                {upiViaOf(order) && <p className="text-[10px]">via {upiViaOf(order)}</p>}
+              </div>
+
+              <p className={`${dash} pt-2 text-center`}>thank you — come again</p>
             </div>
-          )}
-          <div className="flex justify-between text-[13px] font-black mt-1.5 pt-1 border-t border-dashed border-black/60">
-            <span>{totals.gstAmount > 0 ? (totals.taxMode === "exclusive" ? "TOTAL (GST added):" : "TOTAL (incl. GST):") : "TOTAL:"}</span>
-            <span className="tabular-nums">₹{totals.grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-          </div>
-        </div>
-
-        {/* Payment & Balance breakdown (credit / advance / normal) */}
-        <div className="text-[11px] py-1.5 border-b border-dashed border-black/60 mb-2 space-y-1">
-          {payRows.map((r, i) => (
-            <div key={i} className="flex justify-between gap-2">
-              <span className="min-w-0 break-words whitespace-pre-wrap">{r.label}</span>
-              <span className={`tabular-nums shrink-0 whitespace-nowrap ${r.strong ? "font-bold" : ""}`}>{r.value}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="text-[10px] space-y-1 mb-2">
-          <p className="font-semibold text-center border-b border-dashed border-black/30 pb-1 mb-1">{paymentLabel}{upiViaOf(order) ? ` · via ${upiViaOf(order)}` : ""}</p>
-          <p className="text-[9px] uppercase tracking-wider text-center text-black leading-snug">{numberToWords(totals.grandTotal)}</p>
-        </div>
-
-        {/* Terms & Notes for Thermal */}
-        <div className="text-[9px] text-black space-y-0.5 mb-2 text-left border-t border-dashed border-black/30 pt-1.5">
-          <p className="font-bold">Terms &amp; Notes:</p>
-          {DEFAULT_INVOICE_TERMS.map((term, idx) => (
-            <p key={idx}>• {term}</p>
-          ))}
-        </div>
-
-        <div className="text-[10px] text-center pt-1 font-semibold italic">
-          Thank you for your business!
-        </div>
+          );
+        })()}
       </div>
     );
   }
