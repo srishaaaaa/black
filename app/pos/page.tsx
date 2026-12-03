@@ -3956,34 +3956,11 @@ export default function POSBilling() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={pfLabel}>Tamil Name (Optional)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., பட்டுப் புடவை"
-                    className={pfInput}
-                    value={newCatNameTa}
-                    onChange={(e) => setNewCatNameTa(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className={pfLabel}>Barcode (Optional)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., 8901234567"
-                    className={pfInput}
-                    value={newCatBarcode}
-                    onChange={(e) => setNewCatBarcode(e.target.value)}
-                  />
-                </div>
-              </div>
-
               <div>
                 <label className={pfLabel}>Description / Notes (Optional)</label>
                 <input
                   type="text"
-                  placeholder="e.g., Pure Kanjeevaram Silk, Pink & Gold Zari, Size 38"
+                  placeholder="e.g., Pure Linen, Navy Blue, Size 40"
                   className={pfInput}
                   value={newCatDesc}
                   onChange={(e) => setNewCatDesc(e.target.value)}
@@ -4121,7 +4098,7 @@ export default function POSBilling() {
                   <div className="mt-4 space-y-3">
                     <div className="bg-gray-50 rounded-xl p-3 space-y-2">
                       <div className="hidden sm:grid grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_1.1fr_auto] gap-2 px-1">
-                        {["Variant", "Price (₹)", "Cost (₹)", "Stock", "Barcode"].map((h) => (
+                        {["Variant", "Price (₹)", "Cost (₹)", "Stock", "Low Stock"].map((h) => (
                           <span key={h} className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">
                             {h}
                           </span>
@@ -4175,14 +4152,23 @@ export default function POSBilling() {
                               })
                             }
                           />
-                          <input
-                            type="text"
-                            aria-label="Variant barcode"
-                            placeholder="Barcode"
-                            className={pfInput}
-                            value={v.barcode}
-                            onChange={(e) => updateVariantDraft(v.id, { barcode: e.target.value })}
-                          />
+                          {(() => {
+                            // Same rule as Inventory: the product's own limit, else the default from Settings.
+                            const limit = Number(newCatLowStock) > 0 ? Number(newCatLowStock) : shopPrefs.defaultStockLimit;
+                            const qty = v.stock === "" ? 0 : Number(v.stock);
+                            const state =
+                              qty <= 0 ? { t: "Out of stock", c: "bg-[#FEE2E2] text-[#B91C1C] border-[#DC2626]/30" } :
+                              limit > 0 && qty <= limit ? { t: `Low (≤ ${limit})`, c: "bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/40" } :
+                              { t: "In stock", c: "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/30" };
+                            return (
+                              <span
+                                title={limit > 0 ? `Alerts at ${limit} or fewer` : "No low-stock limit set"}
+                                className={`inline-flex h-10 items-center justify-center rounded-xl border px-2 text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${state.c}`}
+                              >
+                                {state.t}
+                              </span>
+                            );
+                          })()}
                           <button
                             type="button"
                             onClick={() => removeVariantDraft(v.id)}
