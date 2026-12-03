@@ -72,6 +72,7 @@ import {
 import {
   verifyPasscode,
   setAdvanceDeliveryDate,
+  advanceOrderIdExists,
   fetchProducts,
   fetchOrders,
   fetchOrderById,
@@ -1091,12 +1092,8 @@ export default function POSBilling() {
   const [advPeriod, setAdvPeriod] = useState<
     "all" | "today" | "week" | "month" | "year" | "custom"
   >("all");
-  const [advStartDate, setAdvStartDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
-  const [advEndDate, setAdvEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
+  const [advStartDate, setAdvStartDate] = useState<string>("");
+  const [advEndDate, setAdvEndDate] = useState<string>("");
 
   const [selectedCoupon, setSelectedCoupon] = useState<string>("none");
   const coupons = [
@@ -1617,12 +1614,11 @@ export default function POSBilling() {
   // ADVANCE ORDERS — deposit-only holds
   // ─────────────────────────────────────────
 
-  // Format: DEP-YYYYMMDD-NNNN. Sequential-looking, unique enough for one shop.
+  // Format: DEP-YYYY-NNNNN (e.g. DEP-2026-87472). Uniqueness is checked before saving.
   const generateAdvanceOrderId = () => {
-    const d = new Date();
-    const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-    const rand = Math.floor(1000 + Math.random() * 9000);
-    return `DEP-${ymd}-${rand}`;
+    const year = new Date().getFullYear();
+    const rand = Math.floor(10000 + Math.random() * 90000);
+    return `DEP-${year}-${rand}`;
   };
 
   const openAdvanceSaveModal = () => {
@@ -1667,9 +1663,15 @@ export default function POSBilling() {
       }
     }
 
-    const advId = generateAdvanceOrderId();
     setIsSavingAdvance(true);
+    let advId = generateAdvanceOrderId();
     try {
+      // Re-roll on the rare clash with an existing deposit number.
+      for (let i = 0; i < 5; i++) {
+        const taken = await advanceOrderIdExists(advId).catch(() => false);
+        if (!taken) break;
+        advId = generateAdvanceOrderId();
+      }
       if (customerPhone.length === 10 && customerBirthday) {
         void saveCustomerBirthday({ phone: customerPhone, name: customerName, birthDate: customerBirthday });
       }
@@ -4531,7 +4533,7 @@ export default function POSBilling() {
       {/* Main Content Area */}
       <main
         ref={mainScrollRef}
-        className="flex-1 h-screen overflow-y-auto overflow-x-hidden min-w-0 px-3 sm:px-8 lg:px-12 pt-3 pb-8 relative flex flex-col animate-in fade-in duration-300"
+        className="flex-1 h-screen overflow-y-auto overflow-x-hidden min-w-0 px-3 sm:px-8 lg:px-12 pt-3 pb-8 relative flex flex-col animate-in fade-in duration-300 bg-[#F4F0E8]"
       >
         {/* Global Top Navbar */}
         <header className="flex-shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center py-4 border-b border-black/10 w-full mb-6 gap-4">
@@ -6367,12 +6369,12 @@ export default function POSBilling() {
             {/* Header */}
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
               <div>
-                <h2 className="text-[30px] font-black text-black tracking-tight leading-tight">Advance Orders</h2>
+                <h2 className="text-[30px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Advance Orders</h2>
                 <p className="text-xs text-black/70 font-semibold mt-1">Manage deposits and collect balances</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
-                <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-1 shadow-xs max-w-full">
+              <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
+                <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs max-w-full">
                   <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">Period:</span>
                   {(["all", "today", "week", "month", "year"] as const).map((p) => {
                     const label = p === "all" ? "All Time" : p === "today" ? "Today" : p === "week" ? "This Week" : p === "month" ? "This Month" : "This Year";
@@ -6385,7 +6387,7 @@ export default function POSBilling() {
                           setAdvStartDate("");
                           setAdvEndDate("");
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                        className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                           active ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
                         }`}
                       >
@@ -6405,7 +6407,7 @@ export default function POSBilling() {
                         setAdvPeriod("custom");
                         setAdvStartDate(e.target.value);
                       }}
-                      className="text-xs font-bold bg-transparent border-none outline-none cursor-pointer text-black w-[120px]"
+                      className="text-xs font-bold bg-transparent border-none outline-none cursor-pointer text-black w-[112px]"
                     />
                   </label>
                   <label className="flex items-center gap-1.5">
@@ -6417,14 +6419,14 @@ export default function POSBilling() {
                         setAdvPeriod("custom");
                         setAdvEndDate(e.target.value);
                       }}
-                      className="text-xs font-bold bg-transparent border-none outline-none cursor-pointer text-black w-[120px]"
+                      className="text-xs font-bold bg-transparent border-none outline-none cursor-pointer text-black w-[112px]"
                     />
                   </label>
                 </div>
 
                 <button
                   onClick={exportAdvanceCSV}
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-2xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4" /> Export CSV
                 </button>
