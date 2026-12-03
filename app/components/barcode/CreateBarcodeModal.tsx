@@ -163,11 +163,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     const previewScale = Math.min(230 / currentSizeConfig.widthMm, 150 / currentSizeConfig.heightMm)
     const previewWidth = Math.round(currentSizeConfig.widthMm * previewScale)
     const previewHeight = Math.round(currentSizeConfig.heightMm * previewScale)
-    const previewBarcodeHeight = Math.max(26, Math.round(previewHeight * 0.46))
+    const previewBarcodeHeight = Math.max(24, Math.round(previewHeight * 0.4))
     const codeLength = codeToRender.length
     const previewBarcodeWidth = Math.max(
       0.82,
-      Math.min(1.85, Math.round(((previewWidth * 0.84) / ((codeLength + 2) * 11 + 2)) * 100) / 100)
+      Math.min(1.85, Math.round(((previewWidth * 0.76) / ((codeLength + 2) * 11 + 2)) * 100) / 100)
     )
 
     if (previewSvgRef.current) {
@@ -672,11 +672,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       const previewScale = Math.min(230 / currentSizeConfig.widthMm, 150 / currentSizeConfig.heightMm)
                       const previewWidthPx = Math.max(140, Math.round(currentSizeConfig.widthMm * previewScale))
                       const previewHeightPx = Math.max(90, Math.round(currentSizeConfig.heightMm * previewScale))
-                      const previewBarcodeHeightPx = Math.max(26, Math.round(previewHeightPx * 0.46))
+                      const previewBarcodeHeightPx = Math.max(24, Math.round(previewHeightPx * 0.4))
 
                       return (
                         <div
-                          className="bg-white border border-black/10 rounded-lg p-2.5 shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col justify-between items-center text-center relative transition-all"
+                          className="bg-white border border-black/10 rounded-lg px-3 py-2.5 shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col justify-center gap-[3px] items-center text-center relative transition-all"
                           style={{
                             width: `${previewWidthPx}px`,
                             height: `${previewHeightPx}px`,
@@ -686,8 +686,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           {/* Company / Brand */}
                           {settings.showCompanyName && (
                             <span
-                              className="font-semibold uppercase tracking-[0.08em] text-gray-900 leading-none truncate max-w-[78%]"
-                              style={{ fontSize: `${Math.max(8, Math.round(previewHeightPx * 0.085))}px` }}
+                              className="w-full font-bold uppercase tracking-[0.04em] text-gray-900 leading-none truncate"
+                              style={{ fontSize: `${Math.max(8, Math.round(previewHeightPx * 0.075))}px` }}
                             >
                               {header || BRAND_EN}
                             </span>
@@ -695,7 +695,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
                           {/* Barcode Graphic Box (takes ~46% height) */}
                           <div
-                            className="w-full flex items-center justify-center overflow-hidden my-0.5"
+                            className="w-full flex items-center justify-center overflow-hidden my-1"
                             style={{ height: `${previewBarcodeHeightPx}px` }}
                           >
                             <svg ref={previewSvgRef} className="max-w-[98%] max-h-full h-auto" />
@@ -733,7 +733,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           {settings.showSalePrice && (
                             <span
                               className="font-semibold text-black truncate max-w-full leading-none"
-                              style={{ fontSize: `${Math.max(8.5, Math.round(previewHeightPx * 0.095))}px` }}
+                              style={{ fontSize: `${Math.max(8.5, Math.round(previewHeightPx * 0.082))}px` }}
                             >
                               {line3 || (settings.showDiscount ? 'Discount: 0%' : 'Price: ₹0')}
                             </span>

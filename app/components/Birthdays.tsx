@@ -284,26 +284,28 @@ export default function Birthdays() {
     const age = turningAge(c.birth_date!, x);
     const isToday = dLeft === 0;
     return (
-      <div className={`grid grid-cols-1 items-center gap-3 px-5 py-3.5 sm:grid-cols-[minmax(0,1.6fr)_1fr_auto] ${isToday ? 'bg-gradient-to-r from-[#D4AF37]/10 to-transparent' : 'hover:bg-[#FAFAF7]'}`}>
-        <div className="flex min-w-0 items-center gap-3">
-          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black ${isToday ? 'bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black' : 'bg-[#A88426] text-white'}`}>
-            {initials(c.name)}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-black text-black">{c.name || 'Unnamed customer'}</p>
-            <p className="font-mono text-[11px] font-bold text-black/60">{c.phone}</p>
+      <div className={`flex items-center gap-3 px-5 py-3.5 ${isToday ? 'bg-gradient-to-r from-[#D4AF37]/10 to-transparent' : 'hover:bg-[#FAFAF7]'}`}>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black ${isToday ? 'bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black' : 'bg-[#A88426] text-white'}`}>
+          {initials(c.name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="min-w-0 truncate text-sm font-black text-black">{c.name || 'Unnamed customer'}</p>
+            <span className={`shrink-0 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+              isToday ? 'border-[#A88426] bg-[#A88426] text-white' : dLeft <= 7 ? 'border-[#F59E0B]/40 bg-[#FEF3C7] text-[#92400E]' : 'border-black/10 bg-white text-black/60'
+            }`}>
+              {isToday ? 'Today' : dLeft === 1 ? 'Tomorrow' : `In ${dLeft} days`}
+            </span>
           </div>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-black/55">
+            <span className="font-mono font-bold text-black/65">{c.phone}</span>
+            <span className="text-black/20">•</span>
+            <span className="whitespace-nowrap font-black text-black">🎂 {fmtBirthday(c.birth_date!)}</span>
+            <span className="text-black/20">•</span>
+            <span className="whitespace-nowrap">{age ? `Turns ${age}` : 'Age not known'} · {c.orders} bill{c.orders === 1 ? '' : 's'}</span>
+          </p>
         </div>
-        <div>
-          <p className="text-xs font-black text-black">🎂 {fmtBirthday(c.birth_date!)}</p>
-          <p className="text-[10px] font-semibold text-black/50">{age ? `Turns ${age}` : 'Age not known'} · {c.orders} bill{c.orders === 1 ? '' : 's'}</p>
-        </div>
-        <div className="flex items-center gap-2 sm:justify-end">
-          <span className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
-            isToday ? 'border-[#A88426] bg-[#A88426] text-white' : dLeft <= 7 ? 'border-[#F59E0B]/40 bg-[#FEF3C7] text-[#92400E]' : 'border-black/10 bg-white text-black/70'
-          }`}>
-            {isToday ? 'Today' : dLeft === 1 ? 'Tomorrow' : `In ${dLeft} days`}
-          </span>
+        <div className="flex shrink-0 items-center gap-2">
           <button onClick={() => openModal(c)} title="Edit birthday" className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white text-black transition-colors hover:bg-[#A88426] hover:text-white cursor-pointer">
             <Pencil size={13} />
           </button>
