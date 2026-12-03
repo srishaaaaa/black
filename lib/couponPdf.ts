@@ -37,7 +37,7 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
   doc.roundedRect(9, 9, panelW - 6, H - 18, 3.5, 3.5, "S");
 
   if (logo) {
-    doc.setFillColor(CREAM);
+    doc.setFillColor("#000000"); // the lion icon sits on black
     // Circle radius covers the square logo's corners (half-diagonal of 28 mm ≈ 19.8 mm).
     doc.circle(6 + panelW / 2, 36, 20.5, "F");
     doc.setDrawColor(GOLD);

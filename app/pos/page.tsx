@@ -3366,8 +3366,8 @@ export default function POSBilling() {
         <div className="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 py-12 grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           {/* Left: brand */}
           <section>
-            <div className="w-24 h-24 rounded-3xl bg-black border border-white/10 overflow-hidden shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
-              <img src="/logo.png" alt="Mr.Black men's wear logo" className="block w-full h-full object-contain p-2" />
+            <div className="w-28 h-28 rounded-3xl bg-black border border-[#D4AF37]/30 overflow-hidden shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
+              <img src="/logo.png" alt="Mr.Black men's wear logo" className="block w-full h-full object-cover" />
             </div>
 
             <div className="mt-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10">
@@ -3444,9 +3444,9 @@ export default function POSBilling() {
         {deferredPrompt && !isPwaInstalled && (
           <div className="fixed bottom-6 right-6 z-50 max-w-[calc(100vw-3rem)] bg-[#FFF7EE] border border-[#C9A063]/60 rounded-2xl p-3 pl-3 pr-3.5 flex items-center gap-3.5 shadow-[0_18px_45px_-12px_rgba(94,11,43,0.45)] animate-in fade-in slide-in-from-bottom-4 duration-300">
             <img
-              src="/logo.png"
+              src="/icon.png"
               alt=""
-              className="w-11 h-11 rounded-xl bg-white object-contain p-1 shrink-0 ring-1 ring-[#C9A063]/60"
+              className="w-11 h-11 rounded-xl bg-black object-cover shrink-0 ring-1 ring-[#C9A063]/60"
             />
             <div className="text-left min-w-0">
               <div className="text-[11px] font-black uppercase tracking-wider text-[#000000] truncate">
@@ -4188,9 +4188,9 @@ export default function POSBilling() {
           <div className="flex-shrink-0 p-5 border-b border-white/20 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
-                src="/logo.png"
+                src="/icon.png"
                 alt="Mr.Black men's wear"
-                className="w-11 h-11 rounded-xl bg-[#FFF7EE] object-contain p-1 flex-shrink-0 ring-2 ring-white/70"
+                className="w-11 h-11 rounded-xl bg-black object-cover flex-shrink-0 ring-1 ring-[#D4AF37]/60"
               />
               <div>
                 <span className="font-black text-sm tracking-tight text-[#FFFFFF] block leading-tight">

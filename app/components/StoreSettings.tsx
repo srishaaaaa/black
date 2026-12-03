@@ -437,8 +437,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
           <div className="space-y-4">
             <div className="flex items-center gap-4 p-3.5 bg-gray-50/80 rounded-2xl border border-gray-100">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-black ring-1 ring-[#B8893E]/40 shadow-sm">
-                <img src={form.logoUrl || BRAND_LOGO} alt="Shop logo" className="block h-full w-full object-contain p-1.5" />
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-black ring-1 ring-[#D4AF37]/50 shadow-sm">
+                <img src={form.logoUrl || BRAND_LOGO} alt="Shop logo" className="block h-full w-full object-contain" />
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-bold text-gray-900">Company Logo</p>

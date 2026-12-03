@@ -177,8 +177,8 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
         <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-shop via-[#C9A063] to-shop" />
 
         <div className="text-center mb-6">
-          <div className="w-20 h-20 rounded-2xl bg-[#FDF1E6] ring-1 ring-[#B8893E]/40 mx-auto mb-3 overflow-hidden shadow-sm">
-            <img src={BRAND_LOGO} alt="Mr.Black men's wear logo" className="block w-full h-full object-contain p-2" />
+          <div className="w-24 h-24 rounded-2xl bg-black ring-1 ring-[#D4AF37]/50 mx-auto mb-3 overflow-hidden shadow-sm">
+            <img src={BRAND_LOGO} alt="Mr.Black men's wear logo" className="block w-full h-full object-contain" />
           </div>
           <h1 className="text-xl font-black text-[#111111] uppercase tracking-tight">{BRAND_EN}</h1>
           <p className="text-xs font-bold text-shop uppercase tracking-widest mt-0.5">Staff Self-Punch Portal</p>

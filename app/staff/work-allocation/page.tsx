@@ -14,9 +14,9 @@ export default function StaffWorkAllocationPage() {
       <header className="bg-shop text-white px-6 py-4 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           <img
-            src="/logo.png"
+            src="/icon.png"
             alt="Mr.Black men's wear"
-            className="w-11 h-11 rounded-xl bg-[#FFF7EE] object-contain p-1 flex-shrink-0 ring-2 ring-white/70"
+            className="w-11 h-11 rounded-xl bg-black object-cover flex-shrink-0 ring-1 ring-[#D4AF37]/60"
           />
           <div>
             <h1 className="text-base font-black tracking-tight leading-tight">MR.BLACK MEN'S WEAR</h1>
