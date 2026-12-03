@@ -363,7 +363,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#FFF7EE] p-1 rounded-xl border border-shop/20">
+        <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-shop/20">
           <button
             onClick={() => setTab('today')}
             className={`px-4 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
@@ -536,7 +536,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-[#FFF7EE] border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-shop"
+                className="bg-white border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-shop"
               />
             </div>
             <p className="text-xs text-gray-500 font-semibold">
@@ -548,7 +548,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FFF7EE] text-[#111111] border-b border-shop/20 uppercase tracking-wider font-black text-[11px]">
+                  <tr className="bg-white text-[#111111] border-b border-shop/20 uppercase tracking-wider font-black text-[11px]">
                     <th className="py-3.5 px-4">Staff Member</th>
                     <th className="py-3.5 px-4">Role</th>
                     <th className="py-3.5 px-4 text-center">Status</th>
@@ -718,7 +718,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                       })
                       setShowModal(true)
                     }}
-                    className="p-1.5 text-gray-500 hover:text-shop hover:bg-[#FFF7EE] rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-gray-500 hover:text-shop hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
                     title="Edit Staff"
                   >
                     <Edit2 size={14} />
@@ -748,7 +748,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   type="date"
                   value={filterFrom}
                   onChange={(e) => setFilterFrom(e.target.value)}
-                  className="bg-[#FFF7EE] border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
+                  className="bg-white border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -757,7 +757,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   type="date"
                   value={filterTo}
                   onChange={(e) => setFilterTo(e.target.value)}
-                  className="bg-[#FFF7EE] border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
+                  className="bg-white border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
                 />
               </div>
               <button
@@ -780,7 +780,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FFF7EE] text-[#111111] border-b border-shop/20 uppercase tracking-wider font-black text-[11px]">
+                  <tr className="bg-white text-[#111111] border-b border-shop/20 uppercase tracking-wider font-black text-[11px]">
                     <th className="py-3.5 px-4">Staff Member</th>
                     <th className="py-3.5 px-4">Role</th>
                     <th className="py-3.5 px-4 text-center text-emerald-700">Present Days</th>
@@ -842,7 +842,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Priya S"
-                  className="w-full bg-[#FFF7EE] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
+                  className="w-full bg-white border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -856,7 +856,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.role}
                   onChange={(e) => setForm({ ...form, role: e.target.value })}
                   placeholder="e.g. Store Manager / Sales Executive"
-                  className="w-full bg-[#FFF7EE] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
+                  className="w-full bg-white border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -869,7 +869,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="e.g. 9876543210"
-                  className="w-full bg-[#FFF7EE] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
+                  className="w-full bg-white border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -882,7 +882,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.base_salary}
                   onChange={(e) => setForm({ ...form, base_salary: e.target.value })}
                   placeholder="e.g. 18000"
-                  className="w-full bg-[#FFF7EE] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
+                  className="w-full bg-white border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 

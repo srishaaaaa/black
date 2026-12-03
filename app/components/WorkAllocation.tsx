@@ -1691,7 +1691,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
               <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-100 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Completed Quantity</span>
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF7EE] text-shop border border-shop/20">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-white text-shop border border-shop/20">
                     Remaining: {modalRemaining} {asgnForm.unit}
                   </span>
                 </div>
@@ -1990,7 +1990,7 @@ export default function WorkAllocation({ role = 'admin' }: WorkAllocationProps) 
                         <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 block">Completed</span>
                         <span className="text-base sm:text-lg font-black text-emerald-700">{a.completedQuantity} {a.unit}</span>
                       </div>
-                      <div className="p-2 bg-[#FFF7EE] rounded-xl shadow-2xs border border-shop/20">
+                      <div className="p-2 bg-white rounded-xl shadow-2xs border border-shop/20">
                         <span className="text-xs font-bold uppercase tracking-wider text-shop block">Remaining</span>
                         <span className="text-base sm:text-lg font-black text-shop">{remaining} {a.unit}</span>
                       </div>

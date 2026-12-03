@@ -158,7 +158,7 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
   }
 
   return (
-    <div className={`min-h-screen bg-[#FFF7EE] flex flex-col justify-between items-center p-4 sm:p-6 ${embedded ? 'min-h-0' : ''}`}>
+    <div className={`min-h-screen bg-white flex flex-col justify-between items-center p-4 sm:p-6 ${embedded ? 'min-h-0' : ''}`}>
       {/* Top Header */}
       <div className="w-full max-w-md flex items-center justify-between py-3">
         <Link
@@ -201,7 +201,7 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
                   <button
                     key={s.id}
                     onClick={() => selectStaff(s)}
-                    className="w-full text-left p-3.5 rounded-2xl border border-gray-100 bg-[#FFF7EE]/50 hover:bg-[#FFF7EE] hover:border-shop/30 transition-all flex items-center justify-between group cursor-pointer"
+                    className="w-full text-left p-3.5 rounded-2xl border border-gray-100 bg-white hover:bg-gray-50 hover:border-shop/30 transition-all flex items-center justify-between group cursor-pointer"
                   >
                     <div>
                       <h4 className="font-bold text-gray-900 text-sm group-hover:text-shop transition-colors">{s.name}</h4>
@@ -220,7 +220,7 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
         {/* STEP 2: PUNCH IN / OUT */}
         {step === 'punch' && selectedStaff && (
           <div className="space-y-5 text-center">
-            <div className="p-4 rounded-2xl bg-[#FFF7EE] border border-shop/20">
+            <div className="p-4 rounded-2xl bg-white border border-shop/20">
               <h3 className="font-black text-gray-900 text-lg">{selectedStaff.name}</h3>
               <p className="text-xs font-bold text-shop">{selectedStaff.role}</p>
             </div>

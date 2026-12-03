@@ -348,7 +348,7 @@ export default function AdminOutstandingCreditsPage() {
   }, [creditOrders]);
 
   return (
-    <div className="min-h-screen bg-[#FFF7EE] text-[#111111] font-sans p-4 sm:p-8 print:hidden">
+    <div className="min-h-screen bg-white text-[#111111] font-sans p-4 sm:p-8 print:hidden">
       <CreditDueNotifier />
       <SettlePaymentModal
         open={Boolean(pendingSettle)}

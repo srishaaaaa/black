@@ -560,7 +560,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             {(() => {
               const c = normalizeHex(form.cardColor) || DEFAULT_CARD_COLOR;
               return (
-                <div className="overflow-hidden rounded-2xl border border-gray-200 bg-[#FBF8F1] shadow-sm">
+                <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                   <div className="px-5 py-4 font-serif text-lg text-white" style={{ background: `linear-gradient(90deg, ${c}, ${shadeHex(c, -0.45)})` }}>
                     {form.name || DEFAULT_SHOP_PROFILE.name}
                   </div>
@@ -592,16 +592,16 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 </div>
               </div>
               <Field label="Current admin passcode *">
-                <input type="password" autoComplete="off" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcCurrent} onChange={e => { setPcCurrent(e.target.value); setPcMsg(null); }} />
+                <input type="password" autoComplete="off" className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcCurrent} onChange={e => { setPcCurrent(e.target.value); setPcMsg(null); }} />
               </Field>
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label={`New ${pcTarget} passcode *`}>
-                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcNew} onChange={e => { setPcNew(e.target.value); setPcMsg(null); }} />
+                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcNew} onChange={e => { setPcNew(e.target.value); setPcMsg(null); }} />
                 </Field>
                 <Field label="Type it again *">
-                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcAgain} onChange={e => { setPcAgain(e.target.value); setPcMsg(null); }} />
+                  <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcAgain} onChange={e => { setPcAgain(e.target.value); setPcMsg(null); }} />
                 </Field>
               </div>
               <p className="text-[11px] font-medium text-gray-500">
@@ -650,7 +650,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 </div>
               </div>
               <Field label="GST Rate (%)" error={errors.gstRate}>
-                <input type="number" min={0} max={100} step="0.5" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]" value={form.gstRate} onChange={e => set('gstRate', e.target.value)} />
+                <input type="number" min={0} max={100} step="0.5" className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]" value={form.gstRate} onChange={e => set('gstRate', e.target.value)} />
                 <span className="mt-1.5 block text-[11px] font-medium text-gray-500">Split equally into CGST and SGST on the bill.</span>
               </Field>
               {form.gstDefault && (
@@ -668,7 +668,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 ['lowStockAlarm', 'Low-stock alarm', 'A pop-up on every screen when a product is at or below its alert limit. Acknowledging it keeps it quiet until another product runs low.'],
                 ['alarmSound', 'Alarm sound', 'Beeps every few seconds until someone acknowledges the alarm.'],
               ] as const).map(([key, title, desc]) => (
-                <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-[#FBF8F1] px-4 py-3.5">
+                <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white px-4 py-3.5">
                   <div>
                     <p className="text-sm font-bold text-gray-900">{title}</p>
                     <p className="text-xs font-medium text-gray-500">{desc}</p>
@@ -689,7 +689,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   type="number"
                   min={0}
                   step={1}
-                  className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]"
                   value={form.defaultStockLimit}
                   onChange={e => set('defaultStockLimit', e.target.value)}
                 />
@@ -708,18 +708,18 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           <SectionTitle icon={<QrCode size={18} />} title="UPI Payments" hint="Used for the billing QR code and the WhatsApp payment link" />
           <div className="space-y-5">
             <Field label="UPI ID" error={errors.upiId}>
-              <input className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiId} onChange={e => set('upiId', e.target.value.trim())} placeholder="e.g. 6381267329@okaxis" autoCapitalize="none" spellCheck={false} />
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiId} onChange={e => set('upiId', e.target.value.trim())} placeholder="e.g. 6381267329@okaxis" autoCapitalize="none" spellCheck={false} />
               <span className="mt-1.5 block text-[11px] font-medium text-gray-500">Where customers&apos; payments arrive. Leave empty to switch UPI QR and payment links off.</span>
             </Field>
             <Field label="Payee Name">
-              <input className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiPayeeName} onChange={e => set('upiPayeeName', e.target.value)} placeholder={form.name || "Mr.Black men's wear"} />
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiPayeeName} onChange={e => set('upiPayeeName', e.target.value)} placeholder={form.name || "Mr.Black men's wear"} />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="GPay Number (optional)" error={errors.gpayNumber}>
-                <input type="tel" className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.gpayNumber} onChange={e => set('gpayNumber', e.target.value)} placeholder="63812 67329" />
+                <input type="tel" className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.gpayNumber} onChange={e => set('gpayNumber', e.target.value)} placeholder="63812 67329" />
               </Field>
               <Field label="QR Renews Every (minutes)" error={errors.qrMinutes}>
-                <input type="number" min={1} max={60} className="w-full rounded-xl border border-gray-200 bg-[#F6F2E9] px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.qrMinutes} onChange={e => set('qrMinutes', e.target.value)} />
+                <input type="number" min={1} max={60} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.qrMinutes} onChange={e => set('qrMinutes', e.target.value)} />
               </Field>
             </div>
 

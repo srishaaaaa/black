@@ -65,7 +65,7 @@ const buildMessage = (c: CouponItem, name?: string) => {
 };
 
 const inputCls =
-  'w-full rounded-xl border border-transparent bg-[#FFF7EE] px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:bg-white focus:ring-2 focus:ring-shop/20 placeholder:text-gray-400';
+  'w-full rounded-xl border border-transparent bg-white px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:bg-white focus:ring-2 focus:ring-shop/20 placeholder:text-gray-400';
 const labelCls = 'block text-gray-800 font-bold uppercase tracking-wider text-xs mb-1.5';
 
 export default function Coupons() {
@@ -327,7 +327,7 @@ export default function Coupons() {
             role="switch"
             aria-checked={form.sent_only}
             onClick={() => setForm(f => ({ ...f, sent_only: !f.sent_only }))}
-            className="flex w-full items-center justify-between gap-4 rounded-2xl bg-[#FFF7EE] px-4 py-3.5 text-left"
+            className="flex w-full items-center justify-between gap-4 rounded-2xl bg-white px-4 py-3.5 text-left"
           >
             <span>
               <span className="block text-sm font-bold text-black">Only for customers it&apos;s sent to</span>
@@ -384,7 +384,7 @@ export default function Coupons() {
                 <div
                   key={c.id}
                   className={`rounded-2xl border p-4 shadow-sm transition-all ${
-                    isEditing ? 'border-shop bg-[#FFF7EE] ring-1 ring-shop/20' : 'border-gray-200 bg-white'
+                    isEditing ? 'border-shop bg-white ring-1 ring-shop/20' : 'border-gray-200 bg-white'
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2">

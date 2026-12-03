@@ -136,7 +136,7 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
           <button
             type="button"
             onClick={copy}
-            className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-shop/60 bg-[#FDF1E6] px-4 py-2.5 transition-colors hover:bg-[#FBE7D6]"
+            className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-shop/60 bg-white px-4 py-2.5 transition-colors hover:bg-[#FBE7D6]"
           >
             <span className="min-w-0 text-left">
               <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-gray-500">Coupon code</span>

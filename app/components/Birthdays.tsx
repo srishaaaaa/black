@@ -292,7 +292,7 @@ export default function Birthdays() {
       {/* HEADER */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF7EE] text-shop"><Cake size={22} /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-shop"><Cake size={22} /></span>
           <div>
             <h2 className="text-[26px] font-black leading-tight tracking-tight text-black">Date of Birth</h2>
             <p className="text-xs font-medium text-gray-600">Customer birthdays &amp; one-tap offer sender</p>
@@ -474,7 +474,7 @@ export default function Birthdays() {
                       {c.last_purchase ? ` · last ${new Date(c.last_purchase).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''}
                     </p>
                   </div>
-                  <button onClick={() => openModal(c)} className="inline-flex items-center gap-1.5 rounded-lg border border-shop/40 px-3 py-2 text-xs font-bold text-shop hover:bg-[#FFF7EE]">
+                  <button onClick={() => openModal(c)} className="inline-flex items-center gap-1.5 rounded-lg border border-shop/40 px-3 py-2 text-xs font-bold text-shop hover:bg-gray-50">
                     <Cake size={14} /> Add Birthday
                   </button>
                 </div>

@@ -19,7 +19,7 @@ type Range = 'all' | 'today' | 'week' | 'month' | 'custom';
 const TYPE_META: Record<MoveType, { label: string; cls: string }> = {
   OPENING: { label: 'Opening', cls: 'border-violet-200 bg-violet-50 text-violet-700' },
   RESTOCK: { label: 'Restock', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
-  SALE: { label: 'Sale', cls: 'border-shop/25 bg-[#FFF7EE] text-shop' },
+  SALE: { label: 'Sale', cls: 'border-shop/25 bg-white text-shop' },
   RETURN: { label: 'Return', cls: 'border-blue-200 bg-blue-50 text-blue-700' },
   DAMAGE: { label: 'Lost / Damaged', cls: 'border-orange-200 bg-orange-50 text-orange-700' },
   CORRECTION: { label: 'Reconcile', cls: 'border-amber-200 bg-amber-50 text-amber-700' },
@@ -157,7 +157,7 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
 
   const cards = [
     { label: 'Incoming Stock', value: signed(stats.incoming), Icon: PackagePlus, box: 'bg-emerald-50 text-emerald-600 border-emerald-200', text: 'text-emerald-700' },
-    { label: 'Units Sold (POS)', value: String(stats.sold), Icon: ShoppingCart, box: 'bg-[#FFF7EE] text-shop border-shop/25', text: 'text-shop' },
+    { label: 'Units Sold (POS)', value: String(stats.sold), Icon: ShoppingCart, box: 'bg-white text-shop border-shop/25', text: 'text-shop' },
     { label: 'Lost / Damaged', value: String(stats.lost), Icon: AlertCircle, box: 'bg-orange-50 text-orange-600 border-orange-200', text: 'text-orange-600' },
     { label: 'Net Stock Change', value: signed(stats.net), Icon: stats.net < 0 ? TrendingDown : TrendingUp, box: 'bg-shop text-white border-shop', text: 'text-[#111111]' },
   ];
