@@ -489,7 +489,6 @@ export default function POSBilling() {
   const [passcode, setPasscode] = useState<string>("");
   const [passcodeError, setPasscodeError] = useState<string>("");
   const [showPasscode, setShowPasscode] = useState<boolean>(false);
-  const [showShopSettings, setShowShopSettings] = useState<boolean>(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(true);
 
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
@@ -4937,16 +4936,6 @@ export default function POSBilling() {
                     Quick Invoice generator &amp; database synced checkout
                   </p>
                 </div>
-                {role === "admin" && (
-                  <button
-                    type="button"
-                    onClick={() => setShowShopSettings(true)}
-                    className="inline-flex items-center gap-2 rounded-full bg-shop px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-all hover:brightness-110 active:scale-95 cursor-pointer"
-                  >
-                    <Settings className="w-4 h-4" />
-                    Shop Settings
-                  </button>
-                )}
               </div>
 
               {/* Grid Layout */}
@@ -9742,30 +9731,6 @@ export default function POSBilling() {
         {activeTab === "work_allocation" && (
           <div className="max-w-7xl mx-auto w-full pb-8">
             <WorkAllocation role={role || "admin"} />
-          </div>
-        )}
-
-        {/* SHOP SETTINGS DRAWER (opened from the billing panel) */}
-        {role === "admin" && showShopSettings && (
-          <div className="fixed inset-0 z-[70] flex justify-end" role="dialog" aria-modal="true" aria-label="Shop settings">
-            <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={() => setShowShopSettings(false)} />
-            <div className="relative h-full w-full max-w-3xl overflow-y-auto bg-white p-4 sm:p-6 shadow-2xl animate-in slide-in-from-right duration-200">
-              <button
-                type="button"
-                onClick={() => setShowShopSettings(false)}
-                aria-label="Close settings"
-                className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-600 shadow hover:text-black cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <StoreSettings
-                productsCount={catalog.length}
-                categoriesList={categories.map((c: any) => {
-                  const n = c.name_en || c.name;
-                  return { name: n, count: catalog.filter((p: any) => p.category === n).length };
-                })}
-              />
-            </div>
           </div>
         )}
 
