@@ -321,43 +321,42 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
             e.preventDefault()
             if (manualCode.trim()) void processBarcode(manualCode.trim())
           }}
-          className="relative flex-1 flex items-center"
+          className="group flex flex-1 items-center gap-2 rounded-xl border border-black/15 bg-white p-1.5 shadow-xs transition-all focus-within:border-[#A88426] focus-within:ring-2 focus-within:ring-[#D4AF37]/20"
         >
-          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-shop flex items-center pointer-events-none">
-            <ScanLine size={18} />
-          </div>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-black text-[#D4AF37]">
+            <ScanLine size={17} />
+          </span>
 
           <input
             id="barcode-scanner-search-input"
             name="barcodeSearch"
             ref={inputRef}
             type="text"
-            placeholder="Scan barcode with machine, camera, or type code..."
+            placeholder="Scan or type a barcode / product code"
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
             disabled={disabled || loading}
-            className="w-full pl-10 pr-24 py-3 rounded-2xl border-2 border-[#C9A063]/50 bg-white font-medium text-sm text-[#1F1F1F] placeholder:text-gray-400 outline-none focus:border-shop focus:ring-2 focus:ring-shop/10 shadow-xs transition-all"
+            className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm font-semibold text-black placeholder:font-medium placeholder:text-gray-400 outline-none"
           />
 
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-            {manualCode && (
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-3 py-1.5 rounded-xl bg-shop text-white hover:bg-[#1F1F1F] text-xs font-semibold cursor-pointer shadow-xs"
-              >
-                {loading ? '...' : 'Add'}
-              </button>
-            )}
+          {manualCode && (
             <button
-              type="button"
-              onClick={() => setIsCameraOpen(true)}
-              title="Scan with Camera"
-              className="p-2 rounded-xl bg-white border border-gray-400/60 text-shop hover:text-black hover:border-shop transition-all cursor-pointer shadow-xs"
+              type="submit"
+              disabled={loading}
+              className="h-9 shrink-0 rounded-lg bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-black cursor-pointer"
             >
-              <Camera size={16} />
+              {loading ? '...' : 'Add'}
             </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsCameraOpen(true)}
+            title="Scan with camera"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-[11px] font-black uppercase tracking-wider text-black transition-colors hover:border-black hover:bg-black hover:text-[#D4AF37] cursor-pointer"
+          >
+            <Camera size={15} />
+            <span className="hidden sm:inline">Camera</span>
+          </button>
         </form>
       </div>
 
