@@ -14,10 +14,16 @@ const PRINT_LOGO = "/logo-print.png";
 function PrintLogo({ className, fallback }: { className: string; fallback: React.ReactNode }) {
   const sources = [PRINT_LOGO, BRAND_LOGO].filter((s, i, a) => s && a.indexOf(s) === i);
   const [idx, setIdx] = React.useState(0);
+  const ref = React.useRef<HTMLImageElement>(null);
+  // An image that failed before hydration never fires onError, so check it once mounted.
+  React.useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setIdx((i) => i + 1);
+  }, [idx]);
   if (idx >= sources.length) return <>{fallback}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img key={sources[idx]} src={sources[idx]} alt={BRAND_EN} className={className} onError={() => setIdx((i) => i + 1)} />
+    <img ref={ref} key={sources[idx]} src={sources[idx]} alt={BRAND_EN} className={className} onError={() => setIdx((i) => i + 1)} />
   );
 }
 
@@ -388,7 +394,7 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-zinc-200 pb-5">
         <div>
           <PrintLogo
-            className="block h-20 w-auto max-w-56 object-contain object-left"
+            className="block h-20 w-auto max-w-[240px] object-contain object-left"
             fallback={
               <h1 className="text-xl font-black tracking-tight text-zinc-900 uppercase">
                 {BRAND_EN}

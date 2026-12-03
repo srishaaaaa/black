@@ -6626,7 +6626,7 @@ export default function POSBilling() {
                           </svg>
                         </button>
                           <button
-                            onClick={() => window.open(`/advance/${encodeURIComponent(a.id)}`, "_blank", "noopener")}
+                            onClick={() => setPrintModalData({ id: a.id, type: "advance" })}
                             title="Print receipt"
                             className="flex items-center justify-center w-8 h-8 bg-black/5 hover:bg-black/10 text-black rounded-lg transition-colors cursor-pointer shrink-0"
                           >
