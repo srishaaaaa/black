@@ -131,21 +131,21 @@ export default function StockAdjustmentModal({
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="relative flex items-center justify-between overflow-hidden px-5 py-4 bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] text-white border-b border-[#D4AF37]/30">
+        <div className="relative flex items-center justify-between overflow-hidden px-5 py-4 bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] text-black border-b border-[#D4AF37]/30">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20 flex items-center justify-center">
               <SlidersHorizontal size={17} />
             </span>
             <div>
-              <h3 className="text-lg font-black tracking-tight text-white">Adjust Inventory Stock</h3>
-              <p className="text-[11px] font-semibold text-white/60">
+              <h3 className="text-lg font-black tracking-tight text-black">Adjust Inventory Stock</h3>
+              <p className="text-[11px] font-semibold text-black/60">
                 Restock, return, deduct loss, or reconcile count
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+            className="w-9 h-9 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:text-white transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X size={16} />
@@ -213,7 +213,7 @@ export default function StockAdjustmentModal({
                     }}
                     className={`py-3 px-1 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                       on
-                        ? 'border-black bg-black shadow-md [&_*]:!text-[#D4AF37]'
+                        ? 'border-[#A88426] bg-[#A88426] shadow-md [&_*]:!text-white'
                         : 'border-black/10 bg-white hover:border-black/30'
                     }`}
                   >
@@ -237,7 +237,7 @@ export default function StockAdjustmentModal({
               <button
                 type="button"
                 onClick={() => bump(-1)}
-                className="w-11 h-11 rounded-xl bg-white border border-black/10 hover:bg-black hover:text-[#D4AF37] flex items-center justify-center cursor-pointer transition-colors"
+                className="w-11 h-11 rounded-xl bg-white border border-black/10 hover:bg-[#A88426] hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                 aria-label="Decrease"
               >
                 <Minus size={16} />
@@ -259,7 +259,7 @@ export default function StockAdjustmentModal({
               <button
                 type="button"
                 onClick={() => bump(1)}
-                className="w-11 h-11 rounded-xl bg-white border border-black/10 hover:bg-black hover:text-[#D4AF37] flex items-center justify-center cursor-pointer transition-colors"
+                className="w-11 h-11 rounded-xl bg-white border border-black/10 hover:bg-[#A88426] hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                 aria-label="Increase"
               >
                 <Plus size={16} />

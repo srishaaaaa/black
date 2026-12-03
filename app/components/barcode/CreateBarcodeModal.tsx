@@ -13,6 +13,11 @@ import {
   CheckCircle,
   AlertCircle,
   ChevronDown,
+  ScanBarcode,
+  Package,
+  Type,
+  ListChecks,
+  Minus,
 } from 'lucide-react'
 import {
   type BarcodeQueueItem,
@@ -582,42 +587,42 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
       <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4 overflow-hidden animate-in fade-in duration-150">
         <div className="absolute inset-0" onClick={onClose} />
         <div className="relative z-10 bg-white w-full max-w-6xl h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[94vh] rounded-none sm:rounded-2xl border-0 sm:border border-black/10 shadow-2xl overflow-hidden flex flex-col">
-          {/* TOP BAR matching Screenshot 195106 */}
-          <div className="relative flex items-center justify-between px-4 py-4 sm:px-6 border-b border-[#D4AF37]/30 bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] text-white shrink-0 overflow-hidden">
-            <div className="pointer-events-none absolute -left-10 -top-16 h-40 w-40 rounded-full bg-[#D4AF37]/10 blur-3xl" />
-            <div className="relative flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20">
-                <Printer size={20} />
+          {/* TOP BAR */}
+          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 border-b border-black/10 bg-white shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-md shadow-[#D4AF37]/20">
+                <ScanBarcode size={19} />
               </span>
-              <div>
-                <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Label Studio</p>
-                <h2 className="text-xl font-black tracking-tight text-white leading-tight">Barcode Generator</h2>
+              <div className="min-w-0">
+                <h2 className="text-lg font-black tracking-tight text-black leading-tight">Barcode Generator</h2>
+                <p className="text-[10px] font-semibold text-black/45 truncate">Design, queue and print product labels</p>
               </div>
             </div>
-
-            {/* Right side: Printer / Size info & Settings gear */}
-            <div className="relative flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#D4AF37]/30 bg-white/5 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white/60">
-                <span>
-                  Printer <strong className="text-white">{settings.printerType === 'label' ? 'Label Printer' : 'Regular Printer'}</strong>
-                </span>
-                <span className="text-white/30">|</span>
-                <span>
-                  Size <strong className="text-[#D4AF37]">{currentSizeConfig.name}</strong>
-                </span>
-              </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowSettingsDrawer(true)}
                 title="Barcode Settings"
-                className="w-9 h-9 rounded-xl border border-[#D4AF37]/30 bg-white/5 hover:bg-[#D4AF37] hover:text-black flex items-center justify-center text-[#D4AF37] transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#FBF3DE] pl-1.5 pr-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#F6E7BF] transition-colors cursor-pointer"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#A88426]"><Printer size={12} /></span>
+                {settings.printerType === 'label' ? 'Label Printer' : 'A4 Printer'}
+                <span className="h-3 w-px bg-[#A88426]/30" />
+                {currentSizeConfig.widthMm}×{currentSizeConfig.heightMm} mm
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSettingsDrawer(true)}
+                title="Barcode Settings"
+                className="w-9 h-9 rounded-xl border border-black/10 bg-white hover:bg-[#FBF3DE] hover:border-[#D4AF37] flex items-center justify-center text-[#A88426] transition-colors cursor-pointer"
               >
                 <Settings size={16} />
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="w-9 h-9 rounded-xl border border-white/15 bg-white/5 hover:bg-white hover:text-black flex items-center justify-center text-white transition-colors cursor-pointer"
+                aria-label="Close"
+                className="w-9 h-9 rounded-xl border border-black/10 bg-white hover:bg-[#A88426] hover:text-white flex items-center justify-center text-black transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -646,260 +651,23 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
             </div>
           )}
 
-          {/* MAIN WORKSPACE BODY (Scrollable) */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-6 space-y-4 sm:space-y-5 bg-[#FAFAF7]">
-            {/* TOP CARD: 2-COLUMN INTAKE FORM */}
-            <div className="bg-white border border-black/10 rounded-2xl p-4 sm:p-5 shadow-sm">
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_310px] gap-6 items-start">
-                {/* LEFT SECTION: Form Inputs */}
-                <div className="space-y-4">
+          {/* WORKSPACE */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#FCFBF7]">
+            <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-0 lg:min-h-full">
+              {/* LEFT: PREVIEW STUDIO */}
+              <aside className="border-b lg:border-b-0 lg:border-r border-[#D4AF37]/25 bg-gradient-to-b from-[#FBF3DE] via-[#FDF9EF] to-white p-4 sm:p-5">
+                <div className="lg:sticky lg:top-0 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] text-[#D4AF37]">1</span>
-                      Label details
-                    </span>
-                    {selectedProduct && (
-                      <span className="text-[11px] font-medium text-gray-500">
-                        Selected: <strong className="rounded-md bg-[#D4AF37]/15 px-1.5 py-0.5 text-[#8A6A1E]">{selectedProduct.name}</strong>
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Duplicate Barcode Alert Warning Banner */}
-                  {isBarcodeAlreadyAssigned && (
-                    <div className="p-3 bg-red-50 border-2 border-red-300 rounded-xl flex items-start gap-2.5 text-xs text-red-900 font-medium animate-in fade-in duration-150">
-                      <AlertCircle size={18} className="text-red-600 shrink-0 mt-0.5" />
-                      <div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span>Barcode already exists for this item:</span>
-                          <span className="font-mono bg-white px-2 py-0.5 rounded border border-red-300 text-red-950 font-semibold">
-                            {assignedBarcode}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-red-700 font-semibold mt-1">
-                          Barcode already exists. Please check in Stock Management to view, print, or manage this SKU.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Row 1: Item Name & Item Code */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Item Name Dropdown / Combobox with markers */}
-                    <div className="relative" ref={dropdownRef}>
-                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Item Name <span className="text-red-500">*</span>
-                      </label>
-                      <div
-                        onClick={() => setDropdownOpen(true)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white flex items-center justify-between cursor-pointer focus-within:border-shop focus-within:ring-2 focus-within:ring-shop/15"
-                      >
-                        <input
-                          id="barcode-product-search"
-                          name="productSearch"
-                          type="text"
-                          placeholder="Enter / Select Item Name"
-                          value={productSearch}
-                          onChange={(e) => {
-                            setProductSearch(e.target.value)
-                            setDropdownOpen(true)
-                          }}
-                          className="w-full text-xs font-semibold text-black bg-transparent outline-none placeholder:font-medium placeholder:text-gray-400"
-                        />
-                        <ChevronDown size={14} className="text-gray-400 shrink-0" />
-                      </div>
-
-                      {/* Dropdown Menu with Visual Markers */}
-                      {dropdownOpen && (
-                        <div className="absolute left-0 top-full mt-1 w-full sm:w-[420px] bg-white rounded-2xl border border-gray-300 shadow-2xl z-50 overflow-hidden animate-in fade-in duration-100">
-                          {/* Product Items List */}
-                          <div className="max-h-60 overflow-y-auto divide-y divide-gray-100">
-                            {filteredProducts.length === 0 ? (
-                              <div className="p-4 text-xs text-gray-400 text-center font-medium">
-                                No matching products found.
-                              </div>
-                            ) : (
-                              filteredProducts.map((p) => {
-                                const hasExistingBarcode = Boolean(p.barcode && p.barcode.trim().length > 0)
-                                return (
-                                  <div
-                                    key={p.id}
-                                    onClick={() => selectProductItem(p)}
-                                    className="p-2.5 hover:bg-[#FAFAFA] cursor-pointer flex items-center justify-between text-xs transition-colors"
-                                  >
-                                    <div className="min-w-0 pr-2">
-                                      <div className="flex items-center gap-1.5 flex-wrap">
-                                        <p className="font-medium text-gray-900 truncate">
-                                          {p.name}
-                                        </p>
-                                        {hasExistingBarcode ? (
-                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-                                            Barcode: {p.barcode}
-                                          </span>
-                                        ) : (
-                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                            No Barcode
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="text-[10px] text-gray-400 font-mono mt-0.5">
-                                        {p.category || 'General'}
-                                      </p>
-                                    </div>
-                                    <div className="text-right shrink-0">
-                                      <span className="font-semibold text-gray-900">₹{p.price}</span>
-                                      <span className="block text-[10px] text-gray-500 font-semibold">
-                                        Stock: {p.stock_quantity ?? 0}
-                                      </span>
-                                    </div>
-                                  </div>
-                                )
-                              })
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Item Code (with Assign Code button) */}
-                    <div>
-                      <label htmlFor="barcode-item-code" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Item Code <span className="text-red-500">*</span>
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          id="barcode-item-code"
-                          name="itemCode"
-                          type="text"
-                          required
-                          placeholder="Enter Item Code"
-                          value={itemCode}
-                          onChange={(e) => setItemCode(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-mono font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleAssignCode}
-                          className="shrink-0 px-3.5 h-10 rounded-xl bg-black border border-black text-[10px] font-black uppercase tracking-wider text-[#D4AF37] hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
-                        >
-                          Assign Code
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Row 2: No of Labels, Header, Line 1 */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label htmlFor="barcode-no-of-labels" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        No of Labels <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        id="barcode-no-of-labels"
-                        name="noOfLabels"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        placeholder="1"
-                        value={noOfLabels}
-                        onChange={(e) => {
-                          const clean = e.target.value.replace(/[^0-9]/g, '')
-                          setNoOfLabels(clean)
-                        }}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="barcode-header" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Header
-                      </label>
-                      <input
-                        id="barcode-header"
-                        name="barcodeHeader"
-                        type="text"
-                        placeholder="Enter Header"
-                        value={header}
-                        onChange={(e) => setHeader(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="barcode-line1" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Line 1
-                      </label>
-                      <input
-                        id="barcode-line1"
-                        name="line1"
-                        type="text"
-                        placeholder="Enter Line 1"
-                        value={line1}
-                        onChange={(e) => setLine1(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Row 3: Line 2, Line 3, Line 4 */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label htmlFor="barcode-line2" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Line 2
-                      </label>
-                      <input
-                        id="barcode-line2"
-                        name="line2"
-                        type="text"
-                        placeholder="Enter Line 2"
-                        value={line2}
-                        onChange={(e) => setLine2(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="barcode-line3" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Line 3
-                      </label>
-                      <input
-                        id="barcode-line3"
-                        name="line3"
-                        type="text"
-                        placeholder="Enter Line 3"
-                        value={line3}
-                        onChange={(e) => setLine3(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="barcode-line4" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-                        Line 4
-                      </label>
-                      <input
-                        id="barcode-line4"
-                        name="line4"
-                        type="text"
-                        placeholder="Enter Line 4"
-                        value={line4}
-                        onChange={(e) => setLine4(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* RIGHT SECTION: Live Sticker Preview dynamically adapting to selected size */}
-                <div className="flex flex-col items-center w-full">
-                  <div className="w-full flex items-center justify-between mb-2 px-0.5">
-                    <span className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] text-[#D4AF37]">2</span>
-                      Live Preview
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black bg-black text-[#D4AF37] tracking-wide shrink-0">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8A6A1E]">Live Label</p>
+                    <span className="rounded-full border border-[#D4AF37]/50 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#8A6A1E]">
                       {currentSizeConfig.widthMm} × {currentSizeConfig.heightMm} mm
                     </span>
                   </div>
 
-                  {/* Canvas backing representing paper roll / sheet */}
-                  <div className="w-full rounded-2xl bg-gradient-to-br from-[#1A1A1A] via-black to-[#0A0A0A] ring-1 ring-[#D4AF37]/40 p-3.5 flex flex-col items-center justify-center relative min-h-[220px] overflow-hidden shadow-inner">
+                  <div
+                    className="relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-white p-4"
+                    style={{ backgroundImage: 'radial-gradient(rgba(168,132,38,0.18) 1px, transparent 1px)', backgroundSize: '14px 14px' }}
+                  >
                     {(() => {
                       const previewScale = Math.min(230 / currentSizeConfig.widthMm, 150 / currentSizeConfig.heightMm)
                       const previewWidthPx = Math.max(140, Math.round(currentSizeConfig.widthMm * previewScale))
@@ -908,7 +676,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
                       return (
                         <div
-                          className="bg-white border border-gray-300 rounded-xl p-2.5 shadow-sm flex flex-col justify-between items-center text-center relative transition-all"
+                          className="bg-white border border-black/10 rounded-lg p-2.5 shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col justify-between items-center text-center relative transition-all"
                           style={{
                             width: `${previewWidthPx}px`,
                             height: `${previewHeightPx}px`,
@@ -983,192 +751,316 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                         </div>
                       )
                     })()}
-
-                    <div className="mt-2.5 text-[10px] font-semibold text-white/60 text-center">
+                    <p className="mt-3 text-center text-[10px] font-semibold text-black/45">
                       {settings.printerType === 'label'
-                        ? `Thermal Roll • ${(currentSizeConfig.labelsPerRow || 1) > 1 ? `${currentSizeConfig.labelsPerRow} barcodes per page` : '1 barcode per page'} (${currentSizeConfig.name})`
-                        : 'Regular Printer (A4 Sheet Layout)'}
-                    </div>
+                        ? `Thermal roll · ${(currentSizeConfig.labelsPerRow || 1) > 1 ? `${currentSizeConfig.labelsPerRow} labels per row` : '1 label per row'}`
+                        : 'Regular printer · A4 sheet layout'}
+                    </p>
                   </div>
 
-                  {/* Add for Barcode Button */}
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    {[
+                      ['Labels', String(Math.max(0, parseInt(noOfLabels || '0', 10) || 0))],
+                      ['In Queue', String(queue.length)],
+                      ['To Print', String(totalLabelsNeeded)],
+                    ].map(([k, v]) => (
+                      <div key={k} className="rounded-xl border border-black/10 bg-white py-2">
+                        <p className="text-base font-black text-black leading-none">{v}</p>
+                        <p className="mt-1 text-[8.5px] font-black uppercase tracking-wider text-[#A88426]">{k}</p>
+                      </div>
+                    ))}
+                  </div>
+
                   <button
                     type="button"
                     onClick={handleAddToQueue}
-                    className={`w-full mt-3 py-3 rounded-xl border text-[11px] font-black uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`w-full py-3.5 rounded-xl border text-[11px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       isBarcodeAlreadyAssigned
                         ? 'bg-[#FEF3C7] border-[#F59E0B]/40 text-[#92400E] cursor-not-allowed'
-                        : 'bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] border-[#D4AF37] text-black hover:brightness-110 shadow-[#D4AF37]/30'
+                        : 'bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] border-[#D4AF37] text-black hover:brightness-110 shadow-lg shadow-[#D4AF37]/30'
                     }`}
                   >
-                    <Plus size={14} /> {isBarcodeAlreadyAssigned ? 'Barcode Already Exists' : 'Add for Barcode'}
+                    <Plus size={15} /> {isBarcodeAlreadyAssigned ? 'Barcode Already Exists' : 'Add to Print Queue'}
                   </button>
                 </div>
-              </div>
-            </div>
+              </aside>
 
-            {/* BOTTOM SECTION: QUEUE TABLE (`Item Details`) matching Screenshot 195637 */}
-            <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm flex flex-col">
-              <div className="px-5 py-4 border-b border-black/10 bg-white flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] text-[#D4AF37]">3</span>
-                  Print Queue
-                  <span className="rounded-full bg-black px-2 py-0.5 text-[10px] text-[#D4AF37]">{queue.length}</span>
-                </h3>
-              </div>
-
-              {queue.length === 0 ? (
-                /* Empty queue state matching Screenshot 195106 */
-                <div className="p-12 text-center flex flex-col items-center justify-center text-gray-400">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] flex items-center justify-center mb-3 text-black shadow-sm">
-                    <Sparkles size={24} />
+              {/* RIGHT: FORM + QUEUE */}
+              <div className="p-4 sm:p-5 space-y-4 min-w-0">
+                {/* PRODUCT */}
+                <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
+                      <Package size={14} className="text-[#A88426]" /> Product
+                    </h3>
+                    {selectedProduct && (
+                      <span className="truncate rounded-full bg-[#FBF3DE] px-2.5 py-0.5 text-[10px] font-black text-[#8A6A1E]">
+                        {selectedProduct.name}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-sm font-black text-black">
-                    Added items for Barcode generation will appear here.
-                  </p>
-                  <p className="text-[11px] text-gray-400 mt-1">
-                    Select an item above, set quantity of labels, and click "Add for Barcode".
-                  </p>
-                </div>
-              ) : (
-                /* Queue Table with inline editable cells */
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-black text-[10px] font-black uppercase tracking-wider text-[#D4AF37]">
-                      <tr>
-                        <th className="p-3 w-10 text-center">
-                          <input
-                            type="checkbox"
-                            checked={queue.every((it) => it.selected)}
-                            onChange={(e) => handleToggleSelectAll(e.target.checked)}
-                            className="accent-shop w-4 h-4 rounded cursor-pointer"
-                          />
-                        </th>
-                        <th className="p-3">Item Name</th>
-                        <th className="p-3 w-28">No of Labels</th>
-                        <th className="p-3">Header</th>
-                        <th className="p-3">Line 1</th>
-                        <th className="p-3">Line 2</th>
-                        <th className="p-3">Line 3</th>
-                        <th className="p-3">Line 4</th>
-                        <th className="p-3 w-12 text-center">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
+                  {/* Duplicate Barcode Alert Warning Banner */}
+                  {isBarcodeAlreadyAssigned && (
+                    <div className="p-3 bg-red-50 border-2 border-red-300 rounded-xl flex items-start gap-2.5 text-xs text-red-900 font-medium animate-in fade-in duration-150">
+                      <AlertCircle size={18} className="text-red-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span>Barcode already exists for this item:</span>
+                          <span className="font-mono bg-white px-2 py-0.5 rounded border border-red-300 text-red-950 font-semibold">
+                            {assignedBarcode}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-red-700 font-semibold mt-1">
+                          Barcode already exists. Please check in Stock Management to view, print, or manage this SKU.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 first:mt-0">
+                    <div className="relative" ref={dropdownRef}>
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                        Item Name <span className="text-red-500">*</span>
+                      </label>
+                      <div
+                        onClick={() => setDropdownOpen(true)}
+                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white flex items-center justify-between cursor-pointer focus-within:border-[#D4AF37] focus-within:ring-2 focus-within:ring-[#D4AF37]/20"
+                      >
+                        <input
+                          id="barcode-product-search"
+                          name="productSearch"
+                          type="text"
+                          placeholder="Enter / Select Item Name"
+                          value={productSearch}
+                          onChange={(e) => {
+                            setProductSearch(e.target.value)
+                            setDropdownOpen(true)
+                          }}
+                          className="w-full text-xs font-semibold text-black bg-transparent outline-none placeholder:font-medium placeholder:text-gray-400"
+                        />
+                        <ChevronDown size={14} className="text-gray-400 shrink-0" />
+                      </div>
+
+                      {/* Dropdown Menu with Visual Markers */}
+                      {dropdownOpen && (
+                        <div className="absolute left-0 top-full mt-1 w-full sm:w-[420px] bg-white rounded-2xl border border-gray-300 shadow-2xl z-50 overflow-hidden animate-in fade-in duration-100">
+                          {/* Product Items List */}
+                          <div className="max-h-60 overflow-y-auto divide-y divide-gray-100">
+                            {filteredProducts.length === 0 ? (
+                              <div className="p-4 text-xs text-gray-400 text-center font-medium">
+                                No matching products found.
+                              </div>
+                            ) : (
+                              filteredProducts.map((p) => {
+                                const hasExistingBarcode = Boolean(p.barcode && p.barcode.trim().length > 0)
+                                return (
+                                  <div
+                                    key={p.id}
+                                    onClick={() => selectProductItem(p)}
+                                    className="p-2.5 hover:bg-[#FAFAFA] cursor-pointer flex items-center justify-between text-xs transition-colors"
+                                  >
+                                    <div className="min-w-0 pr-2">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <p className="font-medium text-gray-900 truncate">
+                                          {p.name}
+                                        </p>
+                                        {hasExistingBarcode ? (
+                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+                                            Barcode: {p.barcode}
+                                          </span>
+                                        ) : (
+                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            No Barcode
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                        {p.category || 'General'}
+                                      </p>
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                      <span className="font-semibold text-gray-900">₹{p.price}</span>
+                                      <span className="block text-[10px] text-gray-500 font-semibold">
+                                        Stock: {p.stock_quantity ?? 0}
+                                      </span>
+                                    </div>
+                                  </div>
+                                )
+                              })
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="barcode-item-code" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                        Item Code <span className="text-red-500">*</span>
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="barcode-item-code"
+                          name="itemCode"
+                          type="text"
+                          required
+                          placeholder="Enter Item Code"
+                          value={itemCode}
+                          onChange={(e) => setItemCode(e.target.value)}
+                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-mono font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAssignCode}
+                          className="shrink-0 px-3.5 h-10 rounded-xl border border-[#D4AF37] bg-[#FBF3DE] text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
+                        >
+                          Assign Code
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* LABEL TEXT */}
+                <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+                  <h3 className="mb-3 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
+                    <Type size={14} className="text-[#A88426]" /> Label Text
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)] gap-3">
+                    <div>
+                      <label htmlFor="barcode-no-of-labels" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                        No of Labels <span className="text-red-500">*</span>
+                      </label>
+                      <div className="flex h-10 items-center rounded-xl border border-black/10 bg-white focus-within:border-[#D4AF37] focus-within:ring-2 focus-within:ring-[#D4AF37]/20">
+                        <button type="button" aria-label="Fewer labels" onClick={() => setNoOfLabels(String(Math.max(1, (parseInt(noOfLabels || '0', 10) || 0) - 1)))} className="flex h-full w-9 items-center justify-center text-black/50 hover:text-[#A88426] cursor-pointer"><Minus size={13} /></button>
+                        <input
+                          id="barcode-no-of-labels"
+                          name="noOfLabels"
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          placeholder="1"
+                          value={noOfLabels}
+                          onChange={(e) => setNoOfLabels(e.target.value.replace(/[^0-9]/g, ''))}
+                          className="w-full min-w-0 bg-transparent text-center text-sm font-black text-black outline-none"
+                        />
+                        <button type="button" aria-label="More labels" onClick={() => setNoOfLabels(String((parseInt(noOfLabels || '0', 10) || 0) + 1))} className="flex h-full w-9 items-center justify-center text-black/50 hover:text-[#A88426] cursor-pointer"><Plus size={13} /></button>
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="barcode-header" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Header</label>
+                      <input id="barcode-header" name="barcodeHeader" type="text" placeholder="Enter Header" value={header} onChange={(e) => setHeader(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20" />
+                    </div>
+                  </div>
+                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {([
+                      ['line1', 'Line 1', line1, setLine1],
+                      ['line2', 'Line 2', line2, setLine2],
+                      ['line3', 'Line 3', line3, setLine3],
+                      ['line4', 'Line 4', line4, setLine4],
+                    ] as const).map(([id, label, value, setter]) => (
+                      <div key={id}>
+                        <label htmlFor={`barcode-${id}`} className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">{label}</label>
+                        <input id={`barcode-${id}`} name={id} type="text" placeholder={`Enter ${label}`} value={value} onChange={(e) => setter(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20" />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* PRINT QUEUE */}
+                <section className="rounded-2xl border border-black/10 bg-white shadow-sm overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 border-b border-black/10 px-4 py-3">
+                    <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
+                      <ListChecks size={14} className="text-[#A88426]" /> Print Queue
+                      <span className="rounded-full bg-[#FBF3DE] px-2 py-0.5 text-[10px] text-[#8A6A1E]">{queue.length}</span>
+                    </h3>
+                    {queue.length > 0 && (
+                      <label className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-black/60 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={queue.every((it) => it.selected)}
+                          onChange={(e) => handleToggleSelectAll(e.target.checked)}
+                          className="accent-[#A88426] w-3.5 h-3.5 cursor-pointer"
+                        />
+                        Select all
+                      </label>
+                    )}
+                  </div>
+
+                  {queue.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-[#D4AF37]/70 bg-[#FBF3DE] text-[#A88426]">
+                        <Sparkles size={20} />
+                      </div>
+                      <p className="text-xs font-black text-black">Your print queue is empty</p>
+                      <p className="mt-1 text-[11px] text-black/45">Pick a product, set the label count and tap &ldquo;Add to Print Queue&rdquo;.</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-black/5">
                       {queue.map((item) => (
-                        <tr key={item.id} className="hover:bg-[#FAFAFA] transition-colors">
-                          <td className="p-3 text-center">
+                        <div key={item.id} className={`p-3.5 transition-colors ${item.selected ? 'bg-white' : 'bg-black/[0.02] opacity-70'}`}>
+                          <div className="flex items-center gap-3">
                             <input
                               type="checkbox"
                               checked={item.selected}
-                              onChange={(e) =>
-                                handleUpdateQueueItem(item.id, 'selected', e.target.checked)
-                              }
-                              className="accent-shop w-4 h-4 rounded cursor-pointer"
+                              onChange={(e) => handleUpdateQueueItem(item.id, 'selected', e.target.checked)}
+                              className="accent-[#A88426] w-4 h-4 shrink-0 cursor-pointer"
                             />
-                          </td>
-                          <td className="p-3 font-medium text-gray-900">
-                            <div>{item.productName}</div>
-                            <div className="text-[10px] font-mono text-gray-400">
-                              {item.barcodeValue} {item.variantName ? `(${item.variantName})` : ''}
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FBF3DE] text-[11px] font-black text-[#8A6A1E]">
+                              {item.productName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-black text-black">{item.productName}</p>
+                              <p className="truncate font-mono text-[10px] text-black/45">
+                                {item.barcodeValue} {item.variantName ? `· ${item.variantName}` : ''}
+                              </p>
                             </div>
-                          </td>
-                          <td className="p-3">
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              pattern="[0-9]*"
-                              placeholder="1"
-                              value={item.noOfLabels === 0 || (item.noOfLabels as unknown) === '' ? '' : item.noOfLabels}
-                              onChange={(e) => {
-                                const clean = e.target.value.replace(/[^0-9]/g, '')
-                                handleUpdateQueueItem(
-                                  item.id,
-                                  'noOfLabels',
-                                  clean === '' ? ('' as unknown as number) : (parseInt(clean, 10) || 0)
-                                )
-                              }}
-                              className="w-20 h-8 px-2 rounded-lg border border-black/10 font-bold text-center text-xs outline-none focus:border-shop"
-                            />
-                          </td>
-                          <td className="p-3">
-                            <input
-                              type="text"
-                              value={item.header}
-                              onChange={(e) =>
-                                handleUpdateQueueItem(item.id, 'header', e.target.value)
-                              }
-                              className="w-28 h-8 px-2 rounded-lg border border-black/10 text-xs font-semibold outline-none focus:border-shop"
-                            />
-                          </td>
-                          <td className="p-3">
-                            <input
-                              type="text"
-                              value={item.line1}
-                              onChange={(e) =>
-                                handleUpdateQueueItem(item.id, 'line1', e.target.value)
-                              }
-                              className="w-28 h-8 px-2 rounded-lg border border-black/10 text-xs font-semibold outline-none focus:border-shop"
-                            />
-                          </td>
-                          <td className="p-3">
-                            <input
-                              type="text"
-                              value={item.line2}
-                              onChange={(e) =>
-                                handleUpdateQueueItem(item.id, 'line2', e.target.value)
-                              }
-                              className="w-28 h-8 px-2 rounded-lg border border-black/10 text-xs font-semibold outline-none focus:border-shop"
-                            />
-                          </td>
-                          <td className="p-3">
-                            <input
-                              type="text"
-                              value={item.line3}
-                              onChange={(e) =>
-                                handleUpdateQueueItem(item.id, 'line3', e.target.value)
-                              }
-                              className="w-28 h-8 px-2 rounded-lg border border-black/10 text-xs font-semibold outline-none focus:border-shop"
-                            />
-                          </td>
-                          <td className="p-3">
-                            <input
-                              type="text"
-                              value={item.line4}
-                              onChange={(e) =>
-                                handleUpdateQueueItem(item.id, 'line4', e.target.value)
-                              }
-                              className="w-28 h-8 px-2 rounded-lg border border-black/10 text-xs font-semibold outline-none focus:border-shop"
-                            />
-                          </td>
-                          <td className="p-3 text-center">
+                            <div className="flex items-center gap-1.5">
+                              <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-black/40">Labels</span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                placeholder="1"
+                                value={item.noOfLabels === 0 || (item.noOfLabels as unknown) === '' ? '' : item.noOfLabels}
+                                onChange={(e) => {
+                                  const clean = e.target.value.replace(/[^0-9]/g, '')
+                                  handleUpdateQueueItem(item.id, 'noOfLabels', clean === '' ? ('' as unknown as number) : (parseInt(clean, 10) || 0))
+                                }}
+                                className="w-14 h-8 rounded-lg border border-[#D4AF37]/50 bg-[#FBF3DE] text-center text-xs font-black text-black outline-none focus:border-[#A88426]"
+                              />
+                            </div>
                             <button
                               type="button"
                               onClick={() => handleRemoveQueueItem(item.id)}
-                              className="w-7 h-7 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer mx-auto"
+                              aria-label="Remove"
+                              className="w-8 h-8 shrink-0 rounded-lg text-black/35 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <Trash2 size={14} />
                             </button>
-                          </td>
-                        </tr>
+                          </div>
+                          <div className="mt-2.5 grid grid-cols-2 gap-2 pl-7 sm:grid-cols-5">
+                            {(['header', 'line1', 'line2', 'line3', 'line4'] as const).map((k) => (
+                              <input
+                                key={k}
+                                type="text"
+                                value={item[k]}
+                                placeholder={k === 'header' ? 'Header' : `Line ${k.slice(-1)}`}
+                                onChange={(e) => handleUpdateQueueItem(item.id, k, e.target.value)}
+                                className="h-8 min-w-0 rounded-lg border border-black/10 bg-white px-2 text-[11px] font-semibold text-black outline-none placeholder:text-black/30 focus:border-[#D4AF37]"
+                              />
+                            ))}
+                          </div>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                    </div>
+                  )}
 
-              {/* Status Banner at table bottom matching Screenshot 195637 */}
-              {queue.length > 0 && (
-                <div className="p-3 bg-gray-50/70 border-t border-gray-200 text-xs text-gray-900 font-medium flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Info size={15} className="text-gray-600" />
-                    <span>You will need {totalLabelsNeeded} labels for printing.</span>
-                  </div>
-                  <span className="text-[11px] text-gray-600">
-                    {queue.filter((i) => i.selected).length} items selected
-                  </span>
-                </div>
-              )}
+                  {queue.length > 0 && (
+                    <div className="flex items-center justify-between border-t border-[#D4AF37]/30 bg-[#FBF3DE] px-4 py-2.5 text-[11px] font-bold text-[#8A6A1E]">
+                      <span className="flex items-center gap-1.5"><Info size={14} /> {totalLabelsNeeded} labels needed</span>
+                      <span>{queue.filter((i) => i.selected).length} of {queue.length} selected</span>
+                    </div>
+                  )}
+                </section>
+              </div>
             </div>
           </div>
 

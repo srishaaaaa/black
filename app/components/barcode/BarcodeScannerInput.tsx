@@ -323,7 +323,7 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
           }}
           className="group flex flex-1 items-center gap-2 rounded-xl border border-black/15 bg-white p-1.5 shadow-xs transition-all focus-within:border-[#A88426] focus-within:ring-2 focus-within:ring-[#D4AF37]/20"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-black text-[#D4AF37]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#A88426] text-white">
             <ScanLine size={17} />
           </span>
 
@@ -343,7 +343,7 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="h-9 shrink-0 rounded-lg bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-black cursor-pointer"
+              className="h-9 shrink-0 rounded-lg bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[#8A6A1E] cursor-pointer"
             >
               {loading ? '...' : 'Add'}
             </button>
@@ -352,7 +352,7 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
             type="button"
             onClick={() => setIsCameraOpen(true)}
             title="Scan with camera"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-[11px] font-black uppercase tracking-wider text-black transition-colors hover:border-black hover:bg-black hover:text-[#D4AF37] cursor-pointer"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-[11px] font-black uppercase tracking-wider text-black transition-colors hover:border-[#A88426] hover:bg-[#A88426] hover:text-white cursor-pointer"
           >
             <Camera size={15} />
             <span className="hidden sm:inline">Camera</span>

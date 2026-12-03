@@ -291,7 +291,7 @@ export default function Coupons() {
                 <button
                   type="button"
                   onClick={generateCouponCode}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg bg-black px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#D4AF37] hover:bg-[#A88426] hover:text-white active:scale-95"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg bg-[#A88426] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] hover:text-white active:scale-95"
                 >
                   Generate
                 </button>
@@ -348,7 +348,7 @@ export default function Coupons() {
         <div className="h-fit rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
           <h3 className="mb-4 flex items-center gap-2 text-base font-black text-black">
             All Coupons
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-black px-2 text-[10px] font-black text-[#D4AF37]">{coupons.length}</span>
+            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#A88426] px-2 text-[10px] font-black text-white">{coupons.length}</span>
           </h3>
 
           <div className="mb-3 flex flex-wrap gap-2">
@@ -438,7 +438,7 @@ export default function Coupons() {
                       onClick={() => void handleToggle(c)}
                       title={c.is_active ? 'Click to turn off' : 'Click to turn on'}
                       className={`rounded-xl px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
-                        c.is_active ? 'bg-black text-white hover:bg-gray-800' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        c.is_active ? 'bg-[#A88426] text-white hover:bg-[#8A6A1E]' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
                       {c.is_active ? 'Active' : 'Off'}
@@ -469,22 +469,22 @@ export default function Coupons() {
       {sendTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setSendTarget(null)}>
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="relative overflow-hidden bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] px-5 py-4">
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] px-5 py-4">
               <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#D4AF37]/15 blur-3xl" />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20"><Tag size={18} /></span>
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Send Privilege</p>
-                    <h3 className="font-mono text-lg font-black tracking-[0.12em] text-white">{sendTarget.code}</h3>
+                    <h3 className="font-mono text-lg font-black tracking-[0.12em] text-black">{sendTarget.code}</h3>
                   </div>
                 </div>
-                <button onClick={() => setSendTarget(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white cursor-pointer"><X size={16} /></button>
+                <button onClick={() => setSendTarget(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-black/60 hover:bg-black/5 hover:text-black cursor-pointer"><X size={16} /></button>
               </div>
               <div className="relative mt-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider">
                 <span className="rounded-lg bg-[#D4AF37] px-2 py-1 text-black">{sendTarget.percentage}% OFF</span>
-                {sendTarget.min_order_value ? <span className="rounded-lg border border-white/15 px-2 py-1 text-white/70">Min {inr(sendTarget.min_order_value)}</span> : null}
-                <span className="rounded-lg border border-white/15 px-2 py-1 text-white/70">{sendTarget.expiry_date ? `Till ${fmtDate(sendTarget.expiry_date)}` : 'No expiry'}</span>
+                {sendTarget.min_order_value ? <span className="rounded-lg border border-[#D4AF37]/40 px-2 py-1 text-black/60">Min {inr(sendTarget.min_order_value)}</span> : null}
+                <span className="rounded-lg border border-[#D4AF37]/40 px-2 py-1 text-black/60">{sendTarget.expiry_date ? `Till ${fmtDate(sendTarget.expiry_date)}` : 'No expiry'}</span>
               </div>
             </div>
             <div className="space-y-4 p-5">

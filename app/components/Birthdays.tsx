@@ -84,7 +84,7 @@ const fillTemplate = (tpl: string, name: string, offer: string) =>
 
 const selectCls = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15';
 const chip = (on: boolean) =>
-  `rounded-xl border px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${on ? 'border-[#A88426] bg-[#A88426] text-white' : 'border-black/10 bg-white text-black hover:bg-black/5'}`;
+  `rounded-xl border px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${on ? 'border-[#A88426] bg-[#A88426] text-white' : 'border-black/10 bg-white text-black hover:bg-[#8A6A1E]/5'}`;
 
 /** Range filter: preset pills plus an optional custom From / To (month + day). */
 function RangePicker({ preset, setPreset, from, setFrom, to, setTo }: {
@@ -112,7 +112,7 @@ function RangePicker({ preset, setPreset, from, setFrom, to, setTo }: {
         <span className="px-2 text-[9px] font-black uppercase tracking-wider text-black">Period:</span>
         {([['today', 'Today'], ['week', 'Next 7 Days'], ['month', 'This Month'], ['all', 'All']] as [Preset, string][]).map(([k, l]) => (
           <button key={k} onClick={() => { setPreset(k); setFrom({}); setTo({}); }}
-            className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${preset === k ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
+            className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${preset === k ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-[#8A6A1E]/5'}`}>
             {l}
           </button>
         ))}
@@ -286,7 +286,7 @@ export default function Birthdays() {
     return (
       <div className={`grid grid-cols-1 items-center gap-3 px-5 py-3.5 sm:grid-cols-[minmax(0,1.6fr)_1fr_auto] ${isToday ? 'bg-gradient-to-r from-[#D4AF37]/10 to-transparent' : 'hover:bg-[#FAFAF7]'}`}>
         <div className="flex min-w-0 items-center gap-3">
-          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black ${isToday ? 'bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black' : 'bg-black text-[#D4AF37]'}`}>
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black ${isToday ? 'bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black' : 'bg-[#A88426] text-white'}`}>
             {initials(c.name)}
           </span>
           <div className="min-w-0">
@@ -304,7 +304,7 @@ export default function Birthdays() {
           }`}>
             {isToday ? 'Today' : dLeft === 1 ? 'Tomorrow' : `In ${dLeft} days`}
           </span>
-          <button onClick={() => openModal(c)} title="Edit birthday" className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white text-black transition-colors hover:bg-black hover:text-[#D4AF37] cursor-pointer">
+          <button onClick={() => openModal(c)} title="Edit birthday" className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white text-black transition-colors hover:bg-[#A88426] hover:text-white cursor-pointer">
             <Pencil size={13} />
           </button>
           <button onClick={() => sendOffer(c)} disabled={!currentOffer} title={currentOffer ? 'Send the birthday offer on WhatsApp' : 'Add an offer first'}
@@ -326,7 +326,7 @@ export default function Birthdays() {
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8 animate-in fade-in duration-200">
       {/* HERO */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#161616] via-black to-[#0A0A0A] p-6 shadow-lg ring-1 ring-[#D4AF37]/40">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] p-6 shadow-lg ring-1 ring-[#D4AF37]/40">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/10 blur-3xl" />
         <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#D4AF37]/20" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
@@ -336,8 +336,8 @@ export default function Birthdays() {
             </span>
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Customer Privileges</p>
-              <h2 className="text-[28px] font-black leading-tight tracking-tight text-white">Birthday Celebrations</h2>
-              <p className="text-xs font-semibold text-white/60">Never miss a birthday. Send a personal offer on WhatsApp in one tap.</p>
+              <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Birthday Celebrations</h2>
+              <p className="text-xs font-semibold text-black/60">Never miss a birthday. Send a personal offer on WhatsApp in one tap.</p>
             </div>
           </div>
           <button onClick={() => openModal()} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] px-5 py-3 text-[11px] font-black uppercase tracking-wider text-black shadow-lg shadow-[#D4AF37]/20 transition-transform hover:brightness-110 active:scale-95 cursor-pointer">
@@ -366,7 +366,7 @@ export default function Birthdays() {
           <span className="px-2 text-[9px] font-black uppercase tracking-wider text-black">View:</span>
           {([['upcoming', 'Birthdays'], ['none', `No Birthday (${withoutBirthday.length})`]] as [Tab, string][]).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${tab === k ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
+              className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${tab === k ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-[#8A6A1E]/5'}`}>
               {l}
             </button>
           ))}
@@ -383,13 +383,13 @@ export default function Birthdays() {
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[300px_minmax(0,1fr)_360px]">
           {/* CALENDAR */}
           <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
-            <div className="flex items-center justify-between bg-black px-4 py-3">
-              <button onClick={() => setCalMonth(m => (m === 1 ? 12 : m - 1))} aria-label="Previous month" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#D4AF37] transition-colors hover:bg-white/10 cursor-pointer"><ChevronLeft size={16} /></button>
+            <div className="flex items-center justify-between border-b border-[#D4AF37]/40 bg-gradient-to-r from-[#FBF3DE] via-white to-[#FBF3DE] px-4 py-3">
+              <button onClick={() => setCalMonth(m => (m === 1 ? 12 : m - 1))} aria-label="Previous month" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8A6A1E] transition-colors hover:bg-[#D4AF37]/20 cursor-pointer"><ChevronLeft size={16} /></button>
               <div className="text-center">
-                <p className="text-sm font-black tracking-wide text-white">{MONTHS[calMonth - 1]}</p>
-                <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[#D4AF37]">{birthdaysByDay.size} birthday day{birthdaysByDay.size === 1 ? '' : 's'}</p>
+                <p className="text-sm font-black tracking-wide text-black">{MONTHS[calMonth - 1]}</p>
+                <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[#A88426]">{birthdaysByDay.size} birthday day{birthdaysByDay.size === 1 ? '' : 's'}</p>
               </div>
-              <button onClick={() => setCalMonth(m => (m === 12 ? 1 : m + 1))} aria-label="Next month" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#D4AF37] transition-colors hover:bg-white/10 cursor-pointer"><ChevronRight size={16} /></button>
+              <button onClick={() => setCalMonth(m => (m === 12 ? 1 : m + 1))} aria-label="Next month" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8A6A1E] transition-colors hover:bg-[#D4AF37]/20 cursor-pointer"><ChevronRight size={16} /></button>
             </div>
             <div className="p-4">
               <div className="grid grid-cols-7 gap-1 text-center">
@@ -404,7 +404,7 @@ export default function Birthdays() {
                     <button key={d} onClick={() => setPickedDay(picked ? null : { m: calMonth, d })}
                       className={`relative aspect-square rounded-lg text-xs font-black transition-colors cursor-pointer ${
                         picked ? 'bg-[#A88426] text-white shadow-sm'
-                          : isToday ? 'bg-black text-[#D4AF37]'
+                          : isToday ? 'bg-[#A88426] text-white'
                           : has ? 'bg-[#D4AF37]/15 text-[#8A6A1E] hover:bg-[#D4AF37]/25'
                           : 'text-black hover:bg-black/5'
                       }`}>
@@ -416,7 +416,7 @@ export default function Birthdays() {
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3">
                 <p className="flex items-center gap-1.5 text-[10px] font-semibold text-black/50"><span className="h-2 w-2 rounded-sm bg-[#D4AF37]/40" /> Has birthdays</p>
-                <button onClick={() => { setCalMonth(todayMD.m); setPickedDay(todayMD); }} className="rounded-lg border border-black/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider hover:bg-black hover:text-[#D4AF37] transition-colors cursor-pointer">Today</button>
+                <button onClick={() => { setCalMonth(todayMD.m); setPickedDay(todayMD); }} className="rounded-lg border border-black/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider hover:bg-[#A88426] hover:text-white transition-colors cursor-pointer">Today</button>
               </div>
             </div>
           </div>
@@ -425,7 +425,7 @@ export default function Birthdays() {
           <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 px-5 py-4">
               <div>
-                <h3 className="text-base font-black text-black">Birthdays <span className="ml-1 rounded-full bg-black px-2 py-0.5 text-[10px] font-black text-[#D4AF37]">{matches.length}</span></h3>
+                <h3 className="text-base font-black text-black">Birthdays <span className="ml-1 rounded-full bg-[#A88426] px-2 py-0.5 text-[10px] font-black text-white">{matches.length}</span></h3>
                 <p className="mt-0.5 text-[11px] font-medium text-black/60">
                   {pickedDay ? `Showing ${pickedDay.d} ${MONTHS[pickedDay.m - 1]}` : 'Pick a day on the calendar or a period above'}
                 </p>
@@ -451,14 +451,14 @@ export default function Birthdays() {
           <div className="space-y-4 rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-black text-[#D4AF37]"><Gift size={18} /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A88426] text-white"><Gift size={18} /></span>
                 <div>
                   <h3 className="text-base font-black text-black">Birthday Offer</h3>
                   <p className="mt-0.5 text-[11px] font-medium text-black/60">Sent when you tap &quot;Wish&quot;.</p>
                 </div>
               </div>
               <button onClick={() => void saveMsg()} disabled={message === savedMessage}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-black px-3 py-2 text-[10px] font-black uppercase tracking-wider text-[#D4AF37] transition-colors hover:bg-[#A88426] hover:text-white disabled:bg-gray-100 disabled:text-gray-400 cursor-pointer">
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#A88426] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[#8A6A1E] hover:text-white disabled:bg-gray-100 disabled:text-gray-400 cursor-pointer">
                 <Save size={13} /> Save
               </button>
             </div>
@@ -470,7 +470,7 @@ export default function Birthdays() {
                   <input autoFocus className={selectCls} placeholder="e.g. 15% off on shirts" value={offerEdit.label}
                     onChange={e => setOfferEdit({ ...offerEdit, label: e.target.value })}
                     onKeyDown={e => { if (e.key === 'Enter') void saveOffer(); }} />
-                  <button onClick={() => void saveOffer()} className="rounded-xl bg-black px-3 text-[10px] font-black uppercase tracking-wider text-[#D4AF37] hover:bg-[#A88426] hover:text-white cursor-pointer">Save</button>
+                  <button onClick={() => void saveOffer()} className="rounded-xl bg-[#A88426] px-3 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] hover:text-white cursor-pointer">Save</button>
                   <button onClick={() => setOfferEdit(null)} aria-label="Cancel" className="rounded-xl border border-black/10 px-2.5 text-black/60 hover:bg-black/5 cursor-pointer"><X size={15} /></button>
                 </div>
               ) : (
@@ -556,12 +556,12 @@ export default function Birthdays() {
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setModal(null)}>
           <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between bg-black px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#D4AF37]/40 bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] px-5 py-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Cake size={17} /></span>
-                <h3 className="text-base font-black text-white">{modal.lockPhone ? 'Customer Birthday' : 'Add Customer'}</h3>
+                <h3 className="text-base font-black text-black">{modal.lockPhone ? 'Customer Birthday' : 'Add Customer'}</h3>
               </div>
-              <button onClick={() => setModal(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white cursor-pointer"><X size={16} /></button>
+              <button onClick={() => setModal(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-black/60 hover:bg-black/5 hover:text-black cursor-pointer"><X size={16} /></button>
             </div>
             <div className="space-y-4 p-5">
               <div>
