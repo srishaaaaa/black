@@ -104,6 +104,8 @@ export default function OutstandingCredits({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"outstanding" | "history">("outstanding");
   const [search, setSearch] = useState("");
+  const [searchName, setSearchName] = useState("");
+  const [searchPhone, setSearchPhone] = useState("");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -175,12 +177,14 @@ export default function OutstandingCredits({
 
   const matchesSearch = (o: OrderWithRelations, query: string) => {
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      (o.customer_name || "").toLowerCase().includes(q) ||
-      (o.customer_phone || "").toLowerCase().includes(q) ||
-      (o.id || "").toLowerCase().includes(q)
-    );
+    const n = searchName.trim().toLowerCase();
+    const p = searchPhone.replace(/\D/g, "");
+    const r = o as OrderWithRelations & Record<string, unknown>;
+    const inv = [r.invoice_number, r.invoice_no, r.invoiceNo, r.order_id, r.id].filter(Boolean).join(" ").toLowerCase();
+    if (q && !inv.includes(q)) return false;
+    if (n && !(o.customer_name || "").toLowerCase().includes(n)) return false;
+    if (p && !(o.customer_phone || "").replace(/\D/g, "").includes(p)) return false;
+    return true;
   };
 
   const matchesDate = (o: OrderWithRelations) => {
@@ -199,11 +203,11 @@ export default function OutstandingCredits({
         ...o,
         daysOverdue: toDaysOverdue(o.credit_due_date),
       }));
-  }, [allOutstanding, search, fromDate, toDate]);
+  }, [allOutstanding, search, searchName, searchPhone, fromDate, toDate]);
 
   const filteredHistory = useMemo(() => {
     return allHistory.filter((o) => matchesSearch(o, search)).filter(matchesDate);
-  }, [allHistory, search, fromDate, toDate]);
+  }, [allHistory, search, searchName, searchPhone, fromDate, toDate]);
 
   // Metric KPI Cards Calculation (respects active date/period filters)
   const totalReceived = useMemo(() => {
@@ -501,50 +505,51 @@ export default function OutstandingCredits({
         })}
       </div>
 
-      {/* ── FILTER CARD ── */}
-      <div className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 items-end">
-        <div>
-          <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">View</span>
-          <div className="flex items-center bg-white border border-black/10 rounded-xl p-1 gap-1">
-            {(
-              [
-                ["outstanding", "Outstanding", filteredOutstanding.length],
-                ["history", "History", filteredHistory.length],
-              ] as const
-            ).map(([key, label, count]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveTab(key)}
-                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                  activeTab === key ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
-                }`}
-              >
-                {label}
-                <span className={`rounded-full px-1.5 text-[9px] ${activeTab === key ? "bg-white/25 text-white" : "bg-black/5 text-black/60"}`}>{count}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* ── FILTER CARD (matches Advance Orders) ── */}
+      <div className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <label className="block">
-          <span className="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
-            Search Invoice / Customer / Phone
-            {(search || fromDate || toDate || datePreset !== "all") && (
-              <button type="button" onClick={() => { setSearch(""); applyDatePreset("all"); }} className="text-[9px] font-black uppercase tracking-wider text-[#A88426] hover:underline cursor-pointer">
-                Clear filters
-              </button>
-            )}
-          </span>
+          <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Search Invoice No</span>
           <div className="relative">
             <Search className="w-4 h-4 text-black/50 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="e.g. INV-…, name or phone"
+              placeholder="e.g. INV-..."
               className="w-full bg-white border border-black/10 rounded-xl pl-9 pr-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
+        </label>
+        <label className="block">
+          <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Customer Name</span>
+          <input
+            type="text"
+            value={searchName}
+            onChange={(e) => setSearchName(e.target.value)}
+            placeholder="Search name..."
+            className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#D4AF37]"
+          />
+        </label>
+        <label className="block">
+          <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Customer Phone</span>
+          <input
+            type="text"
+            value={searchPhone}
+            onChange={(e) => setSearchPhone(e.target.value)}
+            placeholder="Search phone..."
+            className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#D4AF37]"
+          />
+        </label>
+        <label className="block">
+          <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Credit Status</span>
+          <select
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as "outstanding" | "history")}
+            className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+          >
+            <option value="outstanding">Outstanding ({filteredOutstanding.length})</option>
+            <option value="history">Settled History ({filteredHistory.length})</option>
+          </select>
         </label>
       </div>
 
@@ -557,7 +562,7 @@ export default function OutstandingCredits({
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <p className="text-sm font-black text-gray-900">
-                {search || fromDate || toDate
+                {search || searchName || searchPhone || fromDate || toDate
                   ? "No outstanding credit bills match your filters."
                   : "All credit invoices have been settled!"}
               </p>
@@ -812,7 +817,7 @@ export default function OutstandingCredits({
           {filteredHistory.length === 0 ? (
             <div className="p-10 text-center">
               <p className="text-xs font-black text-gray-400">
-                {search || fromDate || toDate
+                {search || searchName || searchPhone || fromDate || toDate
                   ? "No settled credit bills match your search criteria."
                   : "No credit bills have been settled yet."}
               </p>
