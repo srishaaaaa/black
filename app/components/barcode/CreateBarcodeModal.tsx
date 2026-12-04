@@ -49,6 +49,8 @@ export interface CreateBarcodeModalProps {
   onClose: () => void
   products: ProductOption[]
   preselectedProductId?: string
+  /** Opened from an inventory row: reuse the product's existing barcode and default the label count to its stock. */
+  reprintStock?: boolean
   onSuccess?: () => void
 }
 
@@ -57,6 +59,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
   onClose,
   products,
   preselectedProductId,
+  reprintStock = false,
   onSuccess,
 }) => {
 
@@ -135,14 +138,16 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
   }, [settings.showDiscount])
 
   // Initialize with preselected product if passed
+  const preselectDoneRef = useRef<string | null>(null)
   useEffect(() => {
-    if (preselectedProductId) {
-      const found = products.find((p) => p.id === preselectedProductId)
-      if (found) {
-        selectProductItem(found)
-      }
+    if (!preselectedProductId || preselectDoneRef.current === preselectedProductId) return
+    const found = products.find((p) => p.id === preselectedProductId)
+    if (found) {
+      preselectDoneRef.current = preselectedProductId
+      selectProductItem(found)
+      if (reprintStock) setNoOfLabels(String(Math.max(1, Number(found.stock_quantity ?? 0))))
     }
-  }, [preselectedProductId, products, selectProductItem])
+  }, [preselectedProductId, products, selectProductItem, reprintStock])
 
   // Handle clicking outside the dropdown
   useEffect(() => {
@@ -195,7 +200,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
   const assignedBarcode =
     selectedProduct?.barcode && selectedProduct.barcode.trim().length > 0 ? selectedProduct.barcode.trim() : null
 
-  const isBarcodeAlreadyAssigned = Boolean(assignedBarcode)
+  // Reprinting labels for stock already on hand is allowed for the existing code.
+  const isBarcodeAlreadyAssigned = Boolean(assignedBarcode) && !(reprintStock && selectedProduct?.id === preselectedProductId)
 
   const handleAssignCode = () => {
     setItemCode(generateItemCode())

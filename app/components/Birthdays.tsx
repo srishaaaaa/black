@@ -328,21 +328,15 @@ export default function Birthdays() {
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8 animate-in fade-in duration-200">
       {/* HERO */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] p-6 shadow-lg ring-1 ring-[#D4AF37]/40">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/10 blur-3xl" />
-        <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#D4AF37]/20" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-lg shadow-[#D4AF37]/20">
-              <Cake size={26} />
-            </span>
+      <div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Customer Privileges</p>
-              <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Birthday Celebrations</h2>
-              <p className="text-xs font-semibold text-black/60">Never miss a birthday. Send a personal offer on WhatsApp in one tap.</p>
+              <h2 className="text-[28px] font-black text-black tracking-tight leading-tight">Birthday Celebrations</h2>
+              <p className="text-xs text-black/70 font-semibold mt-1">Never miss a birthday. Send a personal offer on WhatsApp in one tap.</p>
             </div>
           </div>
-          <button onClick={() => openModal()} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] px-5 py-3 text-[11px] font-black uppercase tracking-wider text-black shadow-lg shadow-[#D4AF37]/20 transition-transform hover:brightness-110 active:scale-95 cursor-pointer">
+          <button onClick={() => openModal()} className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 cursor-pointer">
             <UserPlus size={16} /> Add Customer
           </button>
         </div>

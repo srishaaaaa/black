@@ -217,8 +217,8 @@ export default function StockAdjustmentModal({
                         : 'border-black/10 bg-white hover:border-black/30'
                     }`}
                   >
-                    <span className="w-8 h-8 rounded-full bg-white/90 border border-black/10 flex items-center justify-center">
-                      <t.icon size={14} className={t.iconClass} />
+                    <span className={`w-8 h-8 rounded-full flex items-center justify-center ${on ? 'bg-white/20 border border-white/40' : 'bg-white/90 border border-black/10'}`}>
+                      <t.icon size={14} className={on ? 'text-white' : t.iconClass} />
                     </span>
                     <span className="text-[11px] font-bold text-black">{t.label}</span>
                     <span className={`text-[9px] font-bold ${t.hintClass}`}>{t.hint}</span>
