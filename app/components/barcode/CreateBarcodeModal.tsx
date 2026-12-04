@@ -42,6 +42,11 @@ export interface ProductOption {
   barcode?: string
   stock_quantity?: number
   category?: string
+  /** For one size / colour: the product it belongs to, and which variant. `id` is then "productId::variantId". */
+  productId?: string
+  productName?: string
+  variantId?: string
+  variantName?: string
 }
 
 export interface CreateBarcodeModalProps {
@@ -231,7 +236,9 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     const finalLabels = !isNaN(parsedLabels) && parsedLabels > 0 ? parsedLabels : 1
 
     // Check if already present in the current queue
-    const alreadyInQueue = queue.some((it) => it.productId === selectedProduct.id)
+    const baseId = selectedProduct.productId ?? selectedProduct.id
+    const variantId = selectedProduct.variantId ?? null
+    const alreadyInQueue = queue.some((it) => it.productId === baseId && (it.variantId ?? null) === variantId)
     if (alreadyInQueue) {
       setStatusMessage({
         type: 'error',
@@ -242,10 +249,10 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
     const newItem: BarcodeQueueItem = {
       id: `queue_${Date.now()}_${Math.random()}`,
-      productId: selectedProduct.id,
-      productName: selectedProduct.name,
-      variantId: null,
-      variantName: undefined,
+      productId: baseId,
+      productName: selectedProduct.productName ?? selectedProduct.name,
+      variantId,
+      variantName: selectedProduct.variantName,
       barcodeValue: itemCode.trim().toUpperCase(),
       price: selectedProduct.price,
       costPrice: selectedProduct.cost_price || 0,
@@ -301,6 +308,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
       const res = await assignBarcodes(
         selectedItems.map((item) => ({
           productId: item.productId,
+          variantId: item.variantId ?? null,
           barcode: item.barcodeValue,
           addStock: updateStock ? item.noOfLabels : 0,
           labels: item.noOfLabels,

@@ -1,5 +1,6 @@
 "use client";
 
+import { generateItemCode } from "@/lib/barcode";
 import DateParts from "@/app/components/DateParts";
 import { summarizeCashflow, dedupeAdvance, allocatePayment } from "@/lib/paymentSplit";
 import { buildPaymentRows, paymentModeLabel, advancePaymentSummary, upiViaOf } from "@/lib/paymentRows";
@@ -1184,7 +1185,7 @@ export default function POSBilling() {
   // Scanned item: +1 qty if already on the bill, else fill the first empty row or add a new one.
   const handleScannedItem = (scanned: ScannedItemPayload) => {
     setItems((prev) => {
-      const existing = prev.findIndex((i) => i.product_id === scanned.product_id);
+      const existing = prev.findIndex((i) => i.product_id === scanned.product_id && i.name === scanned.product_name);
       if (existing >= 0) {
         return prev.map((i, idx) => (idx === existing ? { ...i, qty: (Number(i.qty) || 0) + 1 } : i));
       }
@@ -1410,6 +1411,11 @@ export default function POSBilling() {
     const variantNames = variants.map((v) => v.name.toLowerCase());
     if (new Set(variantNames).size !== variantNames.length) {
       alert("Two variants have the same name. Please give each a different name.");
+      return;
+    }
+    const variantCodes = variants.map((v) => (v.barcode || "").trim().toUpperCase()).filter(Boolean);
+    if (new Set(variantCodes).size !== variantCodes.length) {
+      alert("Two variants have the same barcode. Each size / colour needs its own barcode.");
       return;
     }
 
@@ -4084,8 +4090,8 @@ export default function POSBilling() {
                 {newCatHasVariants && (
                   <div className="space-y-3">
                     <div className="rounded-xl border border-black/5 bg-[#FCFBF7] p-3 space-y-2">
-                      <div className="hidden sm:grid grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_0.9fr_auto] gap-2 px-1">
-                        {["Variant", "Price (₹)", "Cost (₹)", "Stock", "Low Stock Alert"].map((h) => (
+                      <div className="hidden sm:grid grid-cols-[1.3fr_1.4fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 px-1">
+                        {["Variant", "Barcode", "Price (₹)", "Cost (₹)", "Stock", "Low Stock Alert"].map((h) => (
                           <span key={h} className="text-[9px] font-black text-black uppercase tracking-wider">
                             {h}
                           </span>
@@ -4100,7 +4106,7 @@ export default function POSBilling() {
                         return (
                           <div
                             key={v.id}
-                            className="grid grid-cols-2 sm:grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_0.9fr_auto] gap-2 items-center"
+                            className="grid grid-cols-2 sm:grid-cols-[1.3fr_1.4fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 items-center"
                           >
                             <input
                               type="text"
@@ -4110,6 +4116,25 @@ export default function POSBilling() {
                               value={v.name}
                               onChange={(e) => updateVariantDraft(v.id, { name: e.target.value })}
                             />
+                            <div className="relative col-span-2 sm:col-span-1">
+                              <input
+                                type="text"
+                                placeholder="Scan / generate"
+                                aria-label="Variant barcode"
+                                className={`${pfInput} font-mono pr-9 uppercase placeholder:normal-case placeholder:font-sans`}
+                                value={v.barcode}
+                                onChange={(e) => updateVariantDraft(v.id, { barcode: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "") })}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => updateVariantDraft(v.id, { barcode: generateItemCode() })}
+                                title="Generate a new barcode"
+                                aria-label="Generate barcode"
+                                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-md bg-[#D4AF37]/15 text-[#8A6A1E] hover:bg-[#D4AF37]/30 transition-colors cursor-pointer"
+                              >
+                                <ScanBarcode className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                             <input
                               type="number"
                               min="0"
@@ -4182,7 +4207,7 @@ export default function POSBilling() {
                       <Plus className="w-3.5 h-3.5" /> Add Variant
                     </button>
                     <p className={pfHint}>
-                      Blank price or cost uses the product&apos;s selling / cost price. Blank alert uses the product&apos;s Low Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
+                      Give each size / colour its own barcode (scan one in, or tap the barcode button to generate). Blank price or cost uses the product&apos;s selling / cost price. Blank alert uses the product&apos;s Low Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
                     </p>
                   </div>
                 )}
@@ -9204,22 +9229,27 @@ export default function POSBilling() {
                               const barCls = stock <= 0 ? "bg-[#DC2626]" : low ? "bg-[#F59E0B]" : "bg-[#16A34A]";
                               const code = p.barcode || p.sku || "";
                               return (
-                            <tr
-                              className="hover:bg-[#FAFAF7] cursor-pointer transition-colors"
-                              onClick={() => openEditCatalog(p)}
-                              title="Click to view or edit"
-                            >
+                            <tr className="hover:bg-[#FAFAF7] transition-colors">
                               <td className="px-4 py-3.5">
-                                <div className="flex items-center gap-3">
-                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] text-[11px] font-black text-[#8A6A1E]">
-                                    {(p.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("")}
-                                  </span>
+                                <div className="flex items-center">
                                   <div className="min-w-0">
                                     <p className="truncate text-sm font-black text-black">{p.name}</p>
                                     <p className="truncate font-mono text-[10px] font-bold text-black/45">
-                                      {code || "No code"}
-                                      {p.variants && p.variants.length > 0 ? ` · ${p.variants.length} variant${p.variants.length === 1 ? "" : "s"}` : ""}
+                                      {p.variants && p.variants.length > 0 ? `${p.variants.length} size${p.variants.length === 1 ? "" : "s"} / colour${p.variants.length === 1 ? "" : "s"}` : code || "No code"}
                                     </p>
+                                    {p.variants && p.variants.length > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setExpandedProductId(isExpanded ? null : p.id);
+                                        }}
+                                        className="mt-1 inline-flex items-center gap-1 rounded-md border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#F6E7BF] transition-colors cursor-pointer"
+                                      >
+                                        {isExpanded ? "Hide variants" : "Show variants"}
+                                        <ChevronDown className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                               </td>
@@ -9257,41 +9287,6 @@ export default function POSBilling() {
                                 </div>
                               </td>
                               <td className="px-4 py-4 text-right">
-                                {(() => {
-                                  const stock = p.stockQuantity ?? 0;
-                                  const low = stockLimitOf(p) > 0 && stock <= stockLimitOf(p);
-                                  return (
-                                    <span
-                                      className={`text-sm font-black ${
-                                        stock === 0
-                                          ? "text-[#DC2626]"
-                                          : low
-                                            ? "text-[#B45309]"
-                                            : "text-[#000000]"
-                                      }`}
-                                      title={low ? "Low stock" : undefined}
-                                    >
-                                      {stock}
-                                      {shopPrefs.lowStockAlarm && (stock === 0 || low) && (
-                                        <span
-                                          className={`ml-1.5 align-middle rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
-                                            stock === 0 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
-                                          }`}
-                                        >
-                                          {stock === 0 ? "Out" : "Low"}
-                                        </span>
-                                      )}
-                                    </span>
-                                  );
-                                })()}
-                              </td>
-                              <td className="px-4 py-4 text-right text-sm font-black text-[#A88426]">
-                                ₹
-                                {(p.price ?? 0).toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                })}
-                              </td>
-                              <td className="px-4 py-4 text-right">
                                 <div
                                   className="flex justify-end gap-1.5"
                                   onClick={(e) => e.stopPropagation()}
@@ -9305,10 +9300,14 @@ export default function POSBilling() {
                                   </button>
                                   <button
                                     onClick={() => {
+                                      if (p.variants && p.variants.length > 0) {
+                                        setExpandedProductId(p.id);
+                                        return;
+                                      }
                                       setBarcodeForProductId(String(p.id));
                                       setShowBarcodeModal(true);
                                     }}
-                                    title={`Print barcode labels for the ${Number(p.stockQuantity ?? 0)} in stock`}
+                                    title={p.variants && p.variants.length > 0 ? "Each size / colour has its own barcode: open the list" : `Print barcode labels for the ${Number(p.stockQuantity ?? 0)} in stock`}
                                     className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-black/5 hover:bg-black/10 text-black"
                                   >
                                     <ScanBarcode className="w-4 h-4" />
@@ -9340,125 +9339,63 @@ export default function POSBilling() {
                             </tr>
                               );
                             })()}
-                            {isExpanded && (
-                              <tr className="bg-[#FAFAFA] border-b border-black/5">
-                                <td colSpan={4} className="p-4">
-                                  <div className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-black/5">
-                                      <div className="flex items-center gap-2">
-                                        <span className="w-2 h-2 rounded-full bg-[#A88426]" />
-                                        <h4 className="text-xs font-black text-black uppercase tracking-wider">
-                                          Product Detail — {p.name}
-                                        </h4>
-                                      </div>
-                                      <div className="flex items-center gap-2">
-                                        <button
-                                          onClick={() => openEditCatalog(p)}
-                                          className="text-[10px] font-bold text-white bg-[#A88426] hover:bg-[#8A6A1E] px-3 py-1.5 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 shadow-xs"
-                                        >
-                                          <Pencil className="w-3 h-3" /> Edit
-                                        </button>
-                                        <button
-                                          onClick={() => setAdjustProduct(p)}
-                                          className="text-[10px] font-bold text-black bg-white border border-black/15 hover:bg-black/5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1"
-                                        >
-                                          <SlidersHorizontal className="w-3 h-3" /> Adjust Stock
-                                        </button>
-                                        <button
-                                          onClick={() => setExpandedProductId(null)}
-                                          className="text-[10px] font-bold text-black/70 hover:text-black bg-black/5 hover:bg-black/10 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
-                                        >
-                                          Close
-                                        </button>
-                                      </div>
-                                    </div>
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                                      <div>
-                                        <div className="text-[9px] font-bold text-black/40 uppercase tracking-wider mb-0.5">
-                                          Selling Price
-                                        </div>
-                                        <div className="font-black text-black">
-                                          ₹
-                                          {(p.price ?? 0).toLocaleString(undefined, {
-                                            minimumFractionDigits: 2,
-                                          })}
-                                        </div>
-                                      </div>
-                                      <div>
-                                        <div className="text-[9px] font-bold text-black/40 uppercase tracking-wider mb-0.5">
-                                          Category
-                                        </div>
-                                        <div className="font-bold text-black">
-                                          {p.category || "General"}
-                                        </div>
-                                      </div>
-                                      {[
-                                        ["Cost Price", p.purchasePrice ? `₹${p.purchasePrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : ""],
-                                        ["Stock", `${p.stockQuantity ?? 0} units`],
-                                        ["Low Stock Alert", p.lowStockAlert ? String(p.lowStockAlert) : ""],
-                                        ["Tamil Name", p.nameTa || ""],
-                                        ["Barcode", p.barcode || ""],
-                                        ["Billing Panel", p.showInBilling === false ? "Hidden" : "Visible"],
-                                      ]
-                                        .filter(([, v]) => v)
-                                        .map(([label, value]) => (
-                                          <div key={label}>
-                                            <div className="text-[9px] font-bold text-black/40 uppercase tracking-wider mb-0.5">
-                                              {label}
-                                            </div>
-                                            <div className="font-bold text-black break-words">{value}</div>
-                                          </div>
-                                        ))}
-                                      {p.variants && p.variants.length > 0 && (
-                                        <div className="col-span-2 sm:col-span-3">
-                                          <div className="text-[9px] font-bold text-black/40 uppercase tracking-wider mb-1.5">
-                                            Variants
-                                          </div>
-                                          <div className="border border-black/10 rounded-lg overflow-hidden">
-                                            <table className="w-full text-xs">
-                                              <thead className="bg-[#FAFAFA]">
-                                                <tr className="text-[9px] font-bold text-black/50 uppercase tracking-wider">
-                                                  <th className="text-left px-3 py-1.5">Variant</th>
-                                                  <th className="text-right px-3 py-1.5">Price</th>
-                                                  <th className="text-right px-3 py-1.5">Cost</th>
-                                                  <th className="text-right px-3 py-1.5">Stock</th>
-                                                  <th className="text-right px-3 py-1.5">Barcode</th>
-                                                </tr>
-                                              </thead>
-                                              <tbody className="divide-y divide-black/5">
-                                                {p.variants.map((v) => (
-                                                  <tr key={v.id}>
-                                                    <td className="px-3 py-1.5 font-bold">{v.name}</td>
-                                                    <td className="px-3 py-1.5 text-right font-semibold">
-                                                      ₹{(v.price ?? p.price ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                    </td>
-                                                    <td className="px-3 py-1.5 text-right font-semibold text-black/60">
-                                                      ₹{(v.cost ?? p.purchasePrice ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                    </td>
-                                                    <td className={`px-3 py-1.5 text-right font-black ${v.stock === 0 ? "text-[#DC2626]" : ""}`}>
-                                                      {v.stock}
-                                                    </td>
-                                                    <td className="px-3 py-1.5 text-right font-semibold text-black/60">
-                                                      {v.barcode || "—"}
-                                                    </td>
-                                                  </tr>
-                                                ))}
-                                              </tbody>
-                                            </table>
-                                          </div>
-                                        </div>
-                                      )}
-                                      {p.desc && (
-                                        <div className="col-span-2 sm:col-span-3">
-                                          <div className="text-[9px] font-bold text-black/40 uppercase tracking-wider mb-0.5">
-                                            Description
-                                          </div>
-                                          <div className="font-semibold text-black/70">
-                                            {p.desc}
-                                          </div>
-                                        </div>
-                                      )}
-                                    </div>
+                            {isExpanded && p.variants && p.variants.length > 0 && (
+                              <tr className="bg-[#FCFBF7]">
+                                <td colSpan={7} className="px-4 pb-4 pt-1">
+                                  <div className="ml-4 border-l-2 border-[#D4AF37]/50 pl-4">
+                                    <table className="w-full text-left">
+                                      <thead>
+                                        <tr>
+                                          {["Size / Colour", "Barcode", "Stock", "Price", "Cost", ""].map((h, i) => (
+                                            <th key={i} className={`px-3 py-2 text-[9px] font-black text-black/60 uppercase tracking-wider ${i >= 2 ? "text-right" : ""}`}>{h}</th>
+                                          ))}
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-black/5">
+                                        {p.variants.map((v) => {
+                                          const vLimit = Number(v.lowStockAlert) > 0 ? Number(v.lowStockAlert) : stockLimitOf(p);
+                                          const vLow = vLimit > 0 && v.stock > 0 && v.stock <= vLimit;
+                                          const dot = v.stock <= 0 ? "bg-[#DC2626]" : vLow ? "bg-[#F59E0B]" : "bg-[#16A34A]";
+                                          return (
+                                            <tr key={v.id} className="bg-white/60">
+                                              <td className="px-3 py-2.5 text-xs font-black text-black">{v.name}</td>
+                                              <td className="px-3 py-2.5">
+                                                {v.barcode ? (
+                                                  <span className="font-mono text-[11px] font-bold text-black/70">{v.barcode}</span>
+                                                ) : (
+                                                  <span className="rounded-md bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#92400E]">No barcode</span>
+                                                )}
+                                              </td>
+                                              <td className="px-3 py-2.5 text-right">
+                                                <span className={`inline-flex items-center gap-1.5 text-sm font-black ${v.stock <= 0 ? "text-[#DC2626]" : vLow ? "text-[#B45309]" : "text-black"}`}>
+                                                  <span className={`h-2 w-2 rounded-full ${dot}`} />
+                                                  {v.stock}
+                                                </span>
+                                              </td>
+                                              <td className="px-3 py-2.5 text-right text-xs font-black text-[#A88426]">
+                                                ₹{Number(v.price ?? p.price ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                                              </td>
+                                              <td className="px-3 py-2.5 text-right text-xs font-bold text-black/50">
+                                                ₹{Number(v.cost ?? p.purchasePrice ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                                              </td>
+                                              <td className="px-3 py-2.5 text-right">
+                                                <button
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setBarcodeForProductId(`${p.id}::${v.id}`);
+                                                    setShowBarcodeModal(true);
+                                                  }}
+                                                  title={v.barcode ? `Print labels for the ${v.stock} in stock` : "Create a barcode and print labels"}
+                                                  className="inline-flex items-center gap-1.5 rounded-lg bg-black/5 hover:bg-black/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-black transition-colors cursor-pointer"
+                                                >
+                                                  <ScanBarcode className="w-3.5 h-3.5" /> {v.barcode ? "Print" : "Create"}
+                                                </button>
+                                              </td>
+                                            </tr>
+                                          );
+                                        })}
+                                      </tbody>
+                                    </table>
                                   </div>
                                 </td>
                               </tr>
@@ -9469,7 +9406,7 @@ export default function POSBilling() {
                       {filteredInventory.length === 0 && (
                         <tr>
                           <td
-                            colSpan={3}
+                            colSpan={7}
                             className="p-8 text-center text-xs font-semibold text-[#000000]/60"
                           >
                             No products match &quot;{inventorySearch}&quot;.
@@ -9708,15 +9645,33 @@ export default function POSBilling() {
             }}
             preselectedProductId={barcodeForProductId ?? undefined}
             reprintStock={Boolean(barcodeForProductId)}
-            products={catalog.map((p) => ({
-              id: String(p.id),
-              name: p.name,
-              price: Number(p.price) || 0,
-              cost_price: p.purchasePrice,
-              barcode: p.barcode,
-              stock_quantity: p.stockQuantity,
-              category: p.category,
-            }))}
+            products={catalog.flatMap((p) =>
+              p.variants && p.variants.length > 0
+                ? p.variants.map((v) => ({
+                    id: `${p.id}::${v.id}`,
+                    name: `${p.name} (${v.name})`,
+                    price: Number(v.price ?? p.price) || 0,
+                    cost_price: v.cost ?? p.purchasePrice,
+                    barcode: v.barcode || undefined,
+                    stock_quantity: v.stock,
+                    category: p.category,
+                    productId: String(p.id),
+                    productName: p.name,
+                    variantId: v.id,
+                    variantName: v.name,
+                  }))
+                : [
+                    {
+                      id: String(p.id),
+                      name: p.name,
+                      price: Number(p.price) || 0,
+                      cost_price: p.purchasePrice,
+                      barcode: p.barcode,
+                      stock_quantity: p.stockQuantity,
+                      category: p.category,
+                    },
+                  ],
+            )}
             onSuccess={() => void fetchData()}
           />
         )}
