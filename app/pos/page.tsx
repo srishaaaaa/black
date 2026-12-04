@@ -7944,7 +7944,7 @@ export default function POSBilling() {
                                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#000000]"></div>
                                 </div>
                                 <div
-                                  className="w-full max-w-[24px] bg-shop rounded-t-sm transition-all duration-1000 group-hover/bar:bg-[#6E9DB8] cursor-pointer min-h-[4px]"
+                                  className="w-full max-w-[24px] bg-[#A88426] rounded-t-sm transition-all duration-1000 group-hover/bar:bg-[#D4AF37] cursor-pointer min-h-[4px]"
                                   style={{
                                     height: `${Math.max(4, (monthRevenue[i] / maxMonthRevenue) * 100)}px`,
                                   }}
@@ -8557,7 +8557,7 @@ export default function POSBilling() {
                 </h3>
                 <form onSubmit={handleAddExpense} className="space-y-3">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                       What for?
                     </label>
                     <input
@@ -8565,12 +8565,12 @@ export default function POSBilling() {
                       value={expTitle}
                       onChange={(e) => setExpTitle(e.target.value)}
                       placeholder="e.g. October shop rent"
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] placeholder:text-black/30"
+                      className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Amount (₹)
                       </label>
                       <input
@@ -8586,29 +8586,29 @@ export default function POSBilling() {
                           )
                         }
                         placeholder="0.00"
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] placeholder:text-black/30"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Date
                       </label>
                       <DateParts
                         value={expDate}
                         onChange={(v: string) => setExpDate(v)}
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37]"
                       />
                     </div>
                   </div>
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000]">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black">
                         Category
                       </label>
                       <button
                         type="button"
                         onClick={() => setShowCategoryManager(true)}
-                        className="text-[10px] font-black uppercase tracking-wider text-shop hover:underline cursor-pointer flex items-center gap-1"
+                        className="text-[9px] font-black uppercase tracking-wider text-[#A88426] hover:text-[#8A6A1E] cursor-pointer flex items-center gap-1"
                       >
                         <Pencil className="w-3 h-3" /> Manage
                       </button>
@@ -8616,7 +8616,7 @@ export default function POSBilling() {
                     <select
                       value={expCategory}
                       onChange={(e) => setExpCategory(e.target.value)}
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                      className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] cursor-pointer"
                     >
                       {allExpenseCategories.map((c) => (
                         <option key={c} value={c}>
@@ -8628,7 +8628,7 @@ export default function POSBilling() {
                   </div>
                   {expCategory === "__custom__" && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Custom category name
                       </label>
                       <input
@@ -8636,18 +8636,18 @@ export default function POSBilling() {
                         value={expCustomCategory}
                         onChange={(e) => setExpCustomCategory(e.target.value)}
                         placeholder="e.g. Festival decorations"
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] placeholder:text-black/30"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal"
                       />
                     </div>
                   )}
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                       Paid via
                     </label>
                     <select
                       value={expPaymentMode}
                       onChange={(e) => setExpPaymentMode(e.target.value)}
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                      className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] cursor-pointer"
                     >
                       {EXPENSE_PAYMENT_MODES.map((m) => (
                         <option key={m} value={m}>
@@ -8657,7 +8657,7 @@ export default function POSBilling() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                       Notes (optional)
                     </label>
                     <input
@@ -8665,13 +8665,13 @@ export default function POSBilling() {
                       value={expNotes}
                       onChange={(e) => setExpNotes(e.target.value)}
                       placeholder="Reference / supplier / bill no."
-                      className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] placeholder:text-black/30"
+                      className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={isSavingExpense}
-                    className="w-full mt-1 bg-[#A88426] hover:bg-[#8A6A1E] disabled:opacity-60 text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-sm cursor-pointer"
+                    className="w-full mt-1 bg-[#A88426] hover:bg-[#8A6A1E] disabled:opacity-60 text-white py-3 rounded-xl font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-sm cursor-pointer"
                   >
                     {isSavingExpense ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -8767,7 +8767,7 @@ export default function POSBilling() {
                       value={expenseSearch}
                       onChange={(e) => setExpenseSearch(e.target.value)}
                       placeholder="Search expenses…"
-                      className="bg-[#FAFAFA] border border-black/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#000000] focus:outline-none focus:border-[#D4AF37] placeholder:text-black/30 w-44"
+                      className="bg-[#FAFAFA] border border-black/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#000000] focus:outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal w-44"
                     />
                   </div>
                 </div>
@@ -8929,7 +8929,7 @@ export default function POSBilling() {
 
                   <form onSubmit={handleSaveEditExpense} className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         What for? <span className="text-shop">*</span>
                       </label>
                       <input
@@ -8938,13 +8938,13 @@ export default function POSBilling() {
                         onChange={(e) => setEditTitle(e.target.value)}
                         placeholder="e.g. October shop rent"
                         required
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                        <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                           Amount (₹) <span className="text-shop">*</span>
                         </label>
                         <input
@@ -8959,30 +8959,30 @@ export default function POSBilling() {
                           }
                           placeholder="0.00"
                           required
-                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
+                          className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                        <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                           Date <span className="text-shop">*</span>
                         </label>
                         <DateParts
                           value={editDate}
                           onChange={(v: string) => setEditDate(v)}
                           required
-                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
+                          className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Category
                       </label>
                       <select
                         value={editCategory}
                         onChange={(e) => setEditCategory(e.target.value)}
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] cursor-pointer"
                       >
                         {allExpenseCategories.map((c) => (
                           <option key={c} value={c}>
@@ -8995,7 +8995,7 @@ export default function POSBilling() {
 
                     {editCategory === "__custom__" && (
                       <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                        <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                           Custom category name
                         </label>
                         <input
@@ -9003,19 +9003,19 @@ export default function POSBilling() {
                           value={editCustomCategory}
                           onChange={(e) => setEditCustomCategory(e.target.value)}
                           placeholder="e.g. Festival decorations"
-                          className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
+                          className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37]"
                         />
                       </div>
                     )}
 
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Paid via
                       </label>
                       <select
                         value={editPaymentMode}
                         onChange={(e) => setEditPaymentMode(e.target.value)}
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] cursor-pointer"
                       >
                         {EXPENSE_PAYMENT_MODES.map((m) => (
                           <option key={m} value={m}>
@@ -9026,7 +9026,7 @@ export default function POSBilling() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Notes (optional)
                       </label>
                       <input
@@ -9034,7 +9034,7 @@ export default function POSBilling() {
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
                         placeholder="Reference / supplier / bill no."
-                        className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
+                        className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37]"
                       />
                     </div>
 
