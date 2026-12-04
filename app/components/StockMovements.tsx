@@ -1,5 +1,6 @@
 "use client";
 
+import DateParts from "@/app/components/DateParts";
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PackagePlus, ShoppingCart, AlertCircle, TrendingUp, TrendingDown, RefreshCw, Download, Search, Calendar } from 'lucide-react';
 import { fetchStockMovements, type StockMovementRow } from '@/app/pos/actions';
@@ -186,9 +187,9 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
           </button>
           {range === 'custom' && (
             <span className="flex items-center gap-1.5 px-1">
-              <input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold" />
+              <DateParts value={from} onChange={(v: string) => setFrom(v)} />
               <span className="text-xs text-gray-500">to</span>
-              <input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold" />
+              <DateParts value={to} onChange={(v: string) => setTo(v)} />
             </span>
           )}
         </div>

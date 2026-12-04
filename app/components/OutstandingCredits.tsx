@@ -1,5 +1,6 @@
 "use client";
 
+import DateParts from "@/app/components/DateParts";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -451,27 +452,17 @@ export default function OutstandingCredits({
           <div className="flex flex-wrap 2xl:flex-nowrap items-center bg-white border border-black/10 rounded-2xl px-3 py-2 gap-3 shadow-xs">
             <label className="flex items-center gap-1.5">
               <span className="text-[9px] font-black uppercase tracking-wider text-black">From:</span>
-              <input
-                type="date"
-                value={fromDate}
-                onChange={(e) => {
-                  setFromDate(e.target.value);
+              <DateParts value={fromDate} onChange={(v: string) => {
+                  setFromDate(v);
                   setDatePreset("custom");
-                }}
-                className="text-xs font-bold bg-transparent border-none outline-none cursor-pointer text-black w-[104px]"
-              />
+                }} />
             </label>
             <label className="flex items-center gap-1.5">
               <span className="text-[9px] font-black uppercase tracking-wider text-black">To:</span>
-              <input
-                type="date"
-                value={toDate}
-                onChange={(e) => {
-                  setToDate(e.target.value);
+              <DateParts value={toDate} onChange={(v: string) => {
+                  setToDate(v);
                   setDatePreset("custom");
-                }}
-                className="text-xs font-bold bg-transparent border-none outline-none cursor-pointer text-black w-[104px]"
-              />
+                }} />
             </label>
           </div>
 
