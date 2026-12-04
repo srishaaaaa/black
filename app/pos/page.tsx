@@ -9173,26 +9173,20 @@ export default function POSBilling() {
               </div>
             ) : (
               <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
-                <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/10">
-                  <h3 className="text-base font-black text-black">
-                    Products <span className="ml-1 rounded-full bg-[#A88426] px-2 py-0.5 text-[10px] font-black text-white">{filteredInventory.length}</span>
-                  </h3>
-                  <p className="text-[10px] font-semibold text-black/50">Click a product to view or edit it</p>
-                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[700px]">
-                    <thead className="bg-[#FBF3DE] border-b border-[#D4AF37]/40 select-none">
+                    <thead className="border-b border-black/10 select-none">
                       <tr>
-                        <th className="px-5 py-3 text-[10px] font-black text-[#8A6A1E] uppercase tracking-wider">
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider">
                           Product
                         </th>
-                        <th className="px-5 py-3 text-[10px] font-black text-[#8A6A1E] uppercase tracking-wider text-right">
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">
                           Stock
                         </th>
-                        <th className="px-5 py-3 text-[10px] font-black text-[#8A6A1E] uppercase tracking-wider text-right">
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">
                           Price
                         </th>
-                        <th className="px-5 py-3 text-[10px] font-black text-[#8A6A1E] uppercase tracking-wider text-right">
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">
                           Actions
                         </th>
                       </tr>
@@ -9203,15 +9197,12 @@ export default function POSBilling() {
                         return (
                           <React.Fragment key={p.id}>
                             <tr
-                              className="hover:bg-[#FAFAFA] cursor-pointer transition-colors"
+                              className="hover:bg-[#FAFAF7] cursor-pointer transition-colors"
                               onClick={() => openEditCatalog(p)}
                               title="Click to view or edit"
                             >
-                              <td className="px-5 py-3.5">
+                              <td className="px-4 py-4">
                                 <div className="flex items-center gap-3">
-                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A88426] text-xs font-black text-white">
-                                    {(p.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("")}
-                                  </span>
                                   <div className="flex-1 min-w-0">
                                     <div className="text-sm font-black text-black flex items-center gap-2 flex-wrap">
                                       <span>{p.name}</span>
@@ -9232,7 +9223,7 @@ export default function POSBilling() {
                                       </div>
                                     )}
                                     {p.category && (
-                                      <span className="mt-1 mr-1.5 inline-block rounded-md border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">
+                                      <span className="mt-0.5 mr-1.5 inline-block text-[10px] font-semibold text-black/50">
                                         {p.category}
                                       </span>
                                     )}
@@ -9244,7 +9235,7 @@ export default function POSBilling() {
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-5 py-3.5 text-right">
+                              <td className="px-4 py-4 text-right">
                                 {(() => {
                                   const stock = p.stockQuantity ?? 0;
                                   const low = stockLimitOf(p) > 0 && stock <= stockLimitOf(p);
@@ -9273,22 +9264,23 @@ export default function POSBilling() {
                                   );
                                 })()}
                               </td>
-                              <td className="px-5 py-3.5 text-right text-sm font-black text-black">
+                              <td className="px-4 py-4 text-right text-sm font-black text-[#A88426]">
                                 ₹
                                 {(p.price ?? 0).toLocaleString(undefined, {
                                   minimumFractionDigits: 2,
                                 })}
                               </td>
-                              <td className="p-3 text-right">
+                              <td className="px-4 py-4 text-right">
                                 <div
                                   className="flex justify-end gap-1.5"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
                                     onClick={() => setAdjustProduct(p)}
-                                    className="text-[10px] font-black text-white bg-[#A88426] hover:bg-[#8A6A1E] hover:text-white border border-[#A88426] hover:border-[#8A6A1E] px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    title="Adjust stock"
+                                    className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-[#D4AF37]/15 hover:bg-[#D4AF37]/30 text-[#8A6A1E]"
                                   >
-                                    <SlidersHorizontal className="w-3 h-3" /> Stock
+                                    <SlidersHorizontal className="w-4 h-4" />
                                   </button>
                                   <button
                                     onClick={() => {
@@ -9296,15 +9288,16 @@ export default function POSBilling() {
                                       setShowBarcodeModal(true);
                                     }}
                                     title={`Print barcode labels for the ${Number(p.stockQuantity ?? 0)} in stock`}
-                                    className="text-[10px] font-black text-[#8A6A1E] bg-[#FBF3DE] hover:bg-[#F6E7BF] border border-[#D4AF37]/60 px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-black/5 hover:bg-black/10 text-black"
                                   >
-                                    <ScanBarcode className="w-3 h-3" /> Barcode
+                                    <ScanBarcode className="w-4 h-4" />
                                   </button>
                                   <button
                                     onClick={() => openEditCatalog(p)}
-                                    className="text-[10px] font-black text-black bg-white hover:bg-black/5 border border-black/10 px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    title="Edit product"
+                                    className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-black/5 hover:bg-black/10 text-black"
                                   >
-                                    <Pencil className="w-3 h-3" /> Edit
+                                    <Pencil className="w-4 h-4" />
                                   </button>
                                   <button
                                     onClick={() => {
@@ -9316,9 +9309,10 @@ export default function POSBilling() {
                                         deleteFromCatalog(p.id);
                                       }
                                     }}
-                                    className="text-[10px] font-black text-[#DC2626] bg-[#DC2626]/10 hover:text-white hover:bg-[#DC2626] border border-[#DC2626]/20 px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    title="Delete product"
+                                    className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-[#FEE2E2] hover:bg-[#FECACA] text-[#DC2626]"
                                   >
-                                    <Trash2 className="w-3 h-3" /> Delete
+                                    <Trash2 className="w-4 h-4" />
                                   </button>
                                 </div>
                               </td>
