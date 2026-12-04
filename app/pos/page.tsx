@@ -224,14 +224,15 @@ type VariantDraft = {
   cost: string;
   stock: number | "";
   barcode: string;
+  alert: string; // per-variant low-stock alert level ("" → product default)
 };
 
 // Shared classes for the product form.
 const pfLabel =
-  "block text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-1.5";
+  "block text-[9px] font-black text-black uppercase tracking-wider mb-1.5";
 const pfInput =
-  "w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-[#D4AF37] rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs";
-const pfHint = "text-[9px] text-gray-400 font-semibold mt-1";
+  "w-full bg-white border border-black/10 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15 rounded-xl px-3 py-2.5 text-xs font-semibold text-black placeholder:text-black/35 focus:outline-none transition-colors";
+const pfHint = "text-[9px] text-black/45 font-semibold mt-1";
 
 const newVariantId = () =>
   `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -951,6 +952,9 @@ export default function POSBilling() {
   const [isSavingCatalog, setIsSavingCatalog] = useState<boolean>(false); // guards Save Product against double-clicks
   const [inventorySearch, setInventorySearch] = useState<string>("");
   const [showLowStockOnly, setShowLowStockOnly] = useState<boolean>(false);
+  const [inventoryCategoryFilter, setInventoryCategoryFilter] = useState<string>("ALL");
+  const [inventoryStockFilter, setInventoryStockFilter] = useState<"ALL" | "IN" | "LOW" | "OUT">("ALL");
+  const [inventoryVisibilityFilter, setInventoryVisibilityFilter] = useState<"ALL" | "SHOWN" | "HIDDEN">("ALL");
   const [isSeedingCatalog, setIsSeedingCatalog] = useState(false);
   const [seedResult, setSeedResult] = useState<string | null>(null);
 
@@ -1246,6 +1250,7 @@ export default function POSBilling() {
         cost: v.cost === null ? "" : String(v.cost),
         stock: v.stock,
         barcode: v.barcode || "",
+        alert: v.lowStockAlert ? String(v.lowStockAlert) : "",
       })),
     );
     setNewCatShowInBilling(catItem.showInBilling !== false);
@@ -1349,6 +1354,7 @@ export default function POSBilling() {
           cost: "",
           stock: Number(newCatStock) || 0,
           barcode: "",
+          alert: "",
         },
       ]);
     }
@@ -1363,7 +1369,7 @@ export default function POSBilling() {
   const addVariantDraft = () =>
     setNewCatVariants((prev) => [
       ...prev,
-      { id: newVariantId(), name: "", price: "", cost: "", stock: 0, barcode: "" },
+      { id: newVariantId(), name: "", price: "", cost: "", stock: 0, barcode: "", alert: "" },
     ]);
 
   const removeVariantDraft = (id: string) =>
@@ -1393,6 +1399,7 @@ export default function POSBilling() {
             cost: v.cost.trim() === "" ? null : Number(v.cost),
             stock: Math.max(0, Math.floor(Number(v.stock) || 0)),
             barcode: v.barcode.trim() || null,
+            lowStockAlert: Number(v.alert) > 0 ? Math.floor(Number(v.alert)) : null,
           }))
       : [];
     if (newCatHasVariants && variants.length === 0) {
@@ -1569,11 +1576,17 @@ export default function POSBilling() {
   // A product's own "Low Stock Alert" number wins; otherwise the default from Settings applies (0 = no alert).
   const stockLimitOf = (p: CatalogItem) =>
     (p.lowStockAlert ?? 0) > 0 ? (p.lowStockAlert as number) : shopPrefs.defaultStockLimit;
+  // A product with variants is low when any variant is at / below its own alert (else the product limit).
+  const variantIsLow = (p: CatalogItem) =>
+    (p.variants || []).some((v) => {
+      const lim = (v.lowStockAlert ?? 0) > 0 ? (v.lowStockAlert as number) : stockLimitOf(p);
+      return lim > 0 && v.stock <= lim;
+    });
 
   const lowStockItems = useMemo(() => {
     if (alarmDismissed || !shopPrefs.lowStockAlarm) return [];
     return catalog
-      .filter((p) => !p.id.startsWith('default-') && typeof p.stockQuantity === 'number' && stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p))
+      .filter((p) => !p.id.startsWith('default-') && typeof p.stockQuantity === 'number' && ((stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p)) || variantIsLow(p)))
       .map((p) => ({
         id: p.id,
         name: p.name,
@@ -3322,12 +3335,25 @@ export default function POSBilling() {
 
   // Products at or below their own "Low Stock Alert" number (0 = no alert set for that product).
   const isLowStock = (p: CatalogItem) =>
-    typeof p.stockQuantity === "number" && stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p);
+    typeof p.stockQuantity === "number" &&
+    ((stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p)) || variantIsLow(p));
   const lowStockProducts = inventoryProducts.filter(isLowStock);
   const outOfStockCount = lowStockProducts.filter((p) => (p.stockQuantity ?? 0) <= 0).length;
 
   const filteredInventory = inventoryProducts
     .filter((p) => !showLowStockOnly || isLowStock(p))
+    .filter((p) => inventoryCategoryFilter === "ALL" || (p.category || "") === inventoryCategoryFilter)
+    .filter((p) => {
+      const q = Number(p.stockQuantity ?? 0);
+      if (inventoryStockFilter === "OUT") return q <= 0;
+      if (inventoryStockFilter === "LOW") return q > 0 && isLowStock(p);
+      if (inventoryStockFilter === "IN") return q > 0 && !isLowStock(p);
+      return true;
+    })
+    .filter((p) =>
+      inventoryVisibilityFilter === "ALL" ||
+      (inventoryVisibilityFilter === "HIDDEN" ? p.showInBilling === false : p.showInBilling !== false),
+    )
     .filter((p) => {
       if (!inventorySearch.trim()) return true;
       const q = inventorySearch.toLowerCase();
@@ -3336,7 +3362,9 @@ export default function POSBilling() {
         (p.desc || "").toLowerCase().includes(q) ||
         (p.hsnCode || "").toLowerCase().includes(q) ||
         (p.nameTa || "").toLowerCase().includes(q) ||
-        (p.barcode || "").toLowerCase().includes(q)
+        (p.barcode || "").toLowerCase().includes(q) ||
+        (p.sku || "").toLowerCase().includes(q) ||
+        (p.category || "").toLowerCase().includes(q)
       );
     })
     .sort((a, b) => {
@@ -3901,323 +3929,301 @@ export default function POSBilling() {
       )}
 
       {/* Catalog Modal */}
-      {showCatalogModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] border border-black/10 w-full max-w-2xl overflow-hidden transform animate-in zoom-in-95 duration-200">
+      {showCatalogModal && (() => {
+        const closeCatalog = () => {
+          resetCatalogForm();
+          setEditingCatalogId(null);
+          setShowCatalogModal(false);
+        };
+        const section = (n: string, title: string, sub?: string) => (
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#D4AF37]/15 text-[10px] font-black text-[#8A6A1E]">{n}</span>
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-wider text-black leading-tight">{title}</p>
+              {sub && <p className="text-[10px] font-semibold text-black/45">{sub}</p>}
+            </div>
+          </div>
+        );
+        const numInput = (value: number | "", set: (v: number | "") => void, opts: { float?: boolean; placeholder?: string } = {}) => (
+          <input
+            type="number"
+            min="0"
+            placeholder={opts.placeholder ?? (opts.float ? "0.00" : "0")}
+            className={`${pfInput} font-bold`}
+            value={value}
+            onWheel={(e) => e.currentTarget.blur()}
+            onChange={(e) => set(e.target.value === "" ? "" : opts.float ? parseFloat(e.target.value) : parseInt(e.target.value, 10))}
+          />
+        );
+        return (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-black/10 w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="px-6 py-5 bg-white border-b border-black/10 flex justify-between items-center">
+            <div className="px-6 py-4 border-b border-[#D4AF37]/30 bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] flex justify-between items-center shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#D4AF37]/10 rounded-xl flex items-center justify-center text-shop">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-md shadow-[#D4AF37]/20">
                   <PackagePlus className="w-5 h-5" />
-                </div>
+                </span>
                 <div>
-                  <h3 className="font-extrabold text-base text-black tracking-tight">
-                    {editingCatalogId
-                      ? "Edit Catalog Item"
-                      : "Add New Product"}
+                  <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#A88426]">Inventory</p>
+                  <h3 className="text-lg font-black text-black tracking-tight leading-tight">
+                    {editingCatalogId ? "Edit Product" : "Add New Product"}
                   </h3>
-                  <p className="text-[11px] text-gray-500 font-medium">
-                    {editingCatalogId
-                      ? "Update pricing, stock and category"
-                      : "Set pricing, stock and category for this item"}
-                  </p>
                 </div>
               </div>
               <button
-                onClick={() => {
-                  resetCatalogForm();
-                  setEditingCatalogId(null);
-                  setShowCatalogModal(false);
-                }}
+                onClick={closeCatalog}
+                aria-label="Close"
                 className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Form Content */}
-            <div className="p-6 space-y-4 max-h-[78vh] overflow-y-auto bg-white">
-              <div>
-                <label className={pfLabel}>
-                  Product Name <span className="text-shop">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., Formal Shirt / Slim Fit Trouser"
-                  className={`${pfInput} font-bold`}
-                  value={newCatName}
-                  onChange={(e) => setNewCatName(e.target.value)}
-                  autoFocus
-                />
-              </div>
-
-              <div>
-                <label className={pfLabel}>Description / Notes (Optional)</label>
-                <input
-                  type="text"
-                  placeholder="e.g., Pure Linen, Navy Blue, Size 40"
-                  className={pfInput}
-                  value={newCatDesc}
-                  onChange={(e) => setNewCatDesc(e.target.value)}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={pfLabel}>Category</label>
-                  <input
-                    type="text"
-                    list="catalog-category-list"
-                    placeholder="e.g., Shirts, Trousers, Fabrics"
-                    className={pfInput}
-                    value={newCatCategory}
-                    onChange={(e) => setNewCatCategory(e.target.value)}
-                  />
-                  <datalist id="catalog-category-list">
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name} />
-                    ))}
-                  </datalist>
-                  <p className={pfHint}>
-                    Pick an existing category or type a new one (it will be added automatically)
-                  </p>
-                </div>
-                <div>
-                  <label className={pfLabel}>Low Stock Alert</label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    className={`${pfInput} font-bold`}
-                    value={newCatLowStock}
-                    onWheel={(e) => e.currentTarget.blur()}
-                    onChange={(e) =>
-                      setNewCatLowStock(
-                        e.target.value === "" ? "" : parseInt(e.target.value, 10),
-                      )
-                    }
-                  />
-                  <p className={pfHint}>
-                    Warns you in Inventory when stock falls to this level.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
+            {/* Body */}
+            <div className="flex-1 min-h-0 overflow-y-auto bg-[#FCFBF7] p-5 space-y-4">
+              {/* 1. Basic details */}
+              <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+                {section("1", "Basic Details", "Name, category and a short note")}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
                     <label className={pfLabel}>
-                      Original Price (₹) <span className="text-shop">*</span>
+                      Product Name <span className="text-[#DC2626]">*</span>
                     </label>
                     <input
-                      type="number"
-                      min="0"
-                      placeholder="0.00"
+                      type="text"
+                      placeholder="e.g., Formal Shirt / Slim Fit Trouser"
                       className={`${pfInput} font-bold`}
-                      value={newCatPrice}
-                      onWheel={(e) => e.currentTarget.blur()}
-                      onChange={(e) =>
-                        setNewCatPrice(
-                          e.target.value === "" ? "" : parseFloat(e.target.value),
-                        )
-                      }
+                      value={newCatName}
+                      onChange={(e) => setNewCatName(e.target.value)}
+                      autoFocus
                     />
                   </div>
                   <div>
-                    <label className={pfLabel}>Cost Price (₹)</label>
+                    <label className={pfLabel}>Category</label>
                     <input
-                      type="number"
-                      min="0"
-                      placeholder="0.00"
-                      className={`${pfInput} font-bold`}
-                      value={newCatCost}
-                      onWheel={(e) => e.currentTarget.blur()}
-                      onChange={(e) =>
-                        setNewCatCost(
-                          e.target.value === "" ? "" : parseFloat(e.target.value),
-                        )
-                      }
+                      type="text"
+                      list="catalog-category-list"
+                      placeholder="e.g., Shirts, Trousers"
+                      className={pfInput}
+                      value={newCatCategory}
+                      onChange={(e) => setNewCatCategory(e.target.value)}
                     />
+                    <datalist id="catalog-category-list">
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.name} />
+                      ))}
+                    </datalist>
+                    <p className={pfHint}>Pick one or type a new category.</p>
+                  </div>
+                  <div>
+                    <label className={pfLabel}>Description / Notes</label>
+                    <input
+                      type="text"
+                      placeholder="e.g., Pure Linen, Navy Blue"
+                      className={pfInput}
+                      value={newCatDesc}
+                      onChange={(e) => setNewCatDesc(e.target.value)}
+                    />
+                    <p className={pfHint}>Optional.</p>
+                  </div>
+                </div>
+              </section>
+
+              {/* 2. Pricing & stock */}
+              <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+                {section("2", "Pricing & Stock", "Cost price is for your records only — never used in billing")}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className={pfLabel}>
+                      Selling Price (₹) <span className="text-[#DC2626]">*</span>
+                    </label>
+                    {numInput(newCatPrice, setNewCatPrice, { float: true })}
+                  </div>
+                  <div>
+                    <label className={pfLabel}>Cost Price (₹)</label>
+                    {numInput(newCatCost, setNewCatCost, { float: true })}
                   </div>
                   <div>
                     <label className={pfLabel}>Current Stock</label>
                     {newCatHasVariants ? (
-                      <div className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm font-black text-black flex items-baseline gap-1.5">
+                      <div className="w-full rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] px-3 py-2.5 text-xs font-black text-black flex items-baseline gap-1.5">
                         {variantStockTotal}
-                        <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">
-                          All variants
-                        </span>
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">All variants</span>
                       </div>
                     ) : (
-                      <input
-                        type="number"
-                        min="0"
-                        placeholder="0"
-                        className={`${pfInput} font-bold`}
-                        value={newCatStock}
-                        onWheel={(e) => e.currentTarget.blur()}
-                        onChange={(e) =>
-                          setNewCatStock(
-                            e.target.value === "" ? "" : parseInt(e.target.value, 10),
-                          )
-                        }
-                      />
+                      numInput(newCatStock, setNewCatStock)
                     )}
+                  </div>
+                  <div>
+                    <label className={pfLabel}>Low Stock Alert</label>
+                    {numInput(newCatLowStock, setNewCatLowStock, { placeholder: String(shopPrefs.defaultStockLimit || 0) })}
                   </div>
                 </div>
                 <p className={pfHint}>
-                  Cost price is for your records only — it is never used in billing.
+                  Low stock alert warns you in Inventory when stock falls to this level{shopPrefs.defaultStockLimit > 0 ? ` (0 uses the default of ${shopPrefs.defaultStockLimit})` : ""}.
                 </p>
-              </div>
+              </section>
 
-              {/* Multi-variant */}
-              <div className="border border-black/10 rounded-xl p-4">
-                <label className="flex items-start justify-between gap-3 cursor-pointer">
-                  <div>
-                    <div className="flex items-center gap-2 text-[11px] font-black text-black uppercase tracking-wider">
-                      <Tag className="w-3.5 h-3.5" /> Multi-Variant Product (Sizes, Colours, SKUs)
-                    </div>
-                    <p className="text-[10px] text-gray-500 font-medium mt-0.5">
-                      Enable if this product comes in multiple sizes (e.g. S, M, L, XL) or colours
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    className="w-5 h-5 mt-0.5 accent-[#A88426] cursor-pointer shrink-0"
-                    checked={newCatHasVariants}
-                    onChange={(e) => toggleVariants(e.target.checked)}
-                  />
-                </label>
+              {/* 3. Variants */}
+              <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  {section("3", "Variants", "Sizes (S, M, L, XL), colours or SKUs")}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={newCatHasVariants}
+                    onClick={() => toggleVariants(!newCatHasVariants)}
+                    className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${newCatHasVariants ? "bg-[#A88426]" : "bg-black/15"}`}
+                  >
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${newCatHasVariants ? "left-[22px]" : "left-0.5"}`} />
+                  </button>
+                </div>
 
                 {newCatHasVariants && (
-                  <div className="mt-4 space-y-3">
-                    <div className="bg-gray-50 rounded-xl p-3 space-y-2">
-                      <div className="hidden sm:grid grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_1.1fr_auto] gap-2 px-1">
-                        {["Variant", "Price (₹)", "Cost (₹)", "Stock", "Low Stock"].map((h) => (
-                          <span key={h} className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">
+                  <div className="space-y-3">
+                    <div className="rounded-xl border border-black/5 bg-[#FCFBF7] p-3 space-y-2">
+                      <div className="hidden sm:grid grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_0.9fr_auto] gap-2 px-1">
+                        {["Variant", "Price (₹)", "Cost (₹)", "Stock", "Low Stock Alert"].map((h) => (
+                          <span key={h} className="text-[9px] font-black text-black uppercase tracking-wider">
                             {h}
                           </span>
                         ))}
                         <span className="w-8" />
                       </div>
-                      {newCatVariants.map((v) => (
-                        <div
-                          key={v.id}
-                          className="grid grid-cols-2 sm:grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_1.1fr_auto] gap-2 items-center"
-                        >
-                          <input
-                            type="text"
-                            placeholder="e.g., M / Red"
-                            aria-label="Variant name"
-                            className={`${pfInput} col-span-2 sm:col-span-1`}
-                            value={v.name}
-                            onChange={(e) => updateVariantDraft(v.id, { name: e.target.value })}
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            aria-label="Variant price"
-                            placeholder={newCatPrice === "" ? "Price" : String(newCatPrice)}
-                            className={pfInput}
-                            value={v.price}
-                            onWheel={(e) => e.currentTarget.blur()}
-                            onChange={(e) => updateVariantDraft(v.id, { price: e.target.value })}
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            aria-label="Variant cost"
-                            placeholder={newCatCost === "" ? "Cost" : String(newCatCost)}
-                            className={pfInput}
-                            value={v.cost}
-                            onWheel={(e) => e.currentTarget.blur()}
-                            onChange={(e) => updateVariantDraft(v.id, { cost: e.target.value })}
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            aria-label="Variant stock"
-                            placeholder="0"
-                            className={`${pfInput} font-bold`}
-                            value={v.stock}
-                            onWheel={(e) => e.currentTarget.blur()}
-                            onChange={(e) =>
-                              updateVariantDraft(v.id, {
-                                stock: e.target.value === "" ? "" : parseInt(e.target.value, 10),
-                              })
-                            }
-                          />
-                          {(() => {
-                            // Same rule as Inventory: the product's own limit, else the default from Settings.
-                            const limit = Number(newCatLowStock) > 0 ? Number(newCatLowStock) : shopPrefs.defaultStockLimit;
-                            const qty = v.stock === "" ? 0 : Number(v.stock);
-                            const state =
-                              qty <= 0 ? { t: "Out of stock", c: "bg-[#FEE2E2] text-[#B91C1C] border-[#DC2626]/30" } :
-                              limit > 0 && qty <= limit ? { t: `Low (≤ ${limit})`, c: "bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/40" } :
-                              { t: "In stock", c: "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/30" };
-                            return (
-                              <span
-                                title={limit > 0 ? `Alerts at ${limit} or fewer` : "No low-stock limit set"}
-                                className={`inline-flex h-10 items-center justify-center rounded-xl border px-2 text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${state.c}`}
-                              >
-                                {state.t}
-                              </span>
-                            );
-                          })()}
-                          <button
-                            type="button"
-                            onClick={() => removeVariantDraft(v.id)}
-                            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer justify-self-end"
-                            title="Remove variant"
-                            aria-label="Remove variant"
+                      {newCatVariants.map((v) => {
+                        const own = Number(v.alert) > 0 ? Number(v.alert) : 0;
+                        const limit = own || (Number(newCatLowStock) > 0 ? Number(newCatLowStock) : shopPrefs.defaultStockLimit);
+                        const qty = v.stock === "" ? 0 : Number(v.stock);
+                        const state = qty <= 0 ? "out" : limit > 0 && qty <= limit ? "low" : "ok";
+                        return (
+                          <div
+                            key={v.id}
+                            className="grid grid-cols-2 sm:grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_0.9fr_auto] gap-2 items-center"
                           >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ))}
+                            <input
+                              type="text"
+                              placeholder="e.g., M / Red"
+                              aria-label="Variant name"
+                              className={`${pfInput} col-span-2 sm:col-span-1`}
+                              value={v.name}
+                              onChange={(e) => updateVariantDraft(v.id, { name: e.target.value })}
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              aria-label="Variant price"
+                              placeholder={newCatPrice === "" ? "Price" : String(newCatPrice)}
+                              className={pfInput}
+                              value={v.price}
+                              onWheel={(e) => e.currentTarget.blur()}
+                              onChange={(e) => updateVariantDraft(v.id, { price: e.target.value })}
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              aria-label="Variant cost"
+                              placeholder={newCatCost === "" ? "Cost" : String(newCatCost)}
+                              className={pfInput}
+                              value={v.cost}
+                              onWheel={(e) => e.currentTarget.blur()}
+                              onChange={(e) => updateVariantDraft(v.id, { cost: e.target.value })}
+                            />
+                            <div className="relative">
+                              <input
+                                type="number"
+                                min="0"
+                                aria-label="Variant stock"
+                                placeholder="0"
+                                className={`${pfInput} font-bold pr-6 ${state === "out" ? "!border-[#DC2626]/50 !bg-[#FEF2F2]" : state === "low" ? "!border-[#F59E0B]/60 !bg-[#FFFBEB]" : ""}`}
+                                value={v.stock}
+                                onWheel={(e) => e.currentTarget.blur()}
+                                onChange={(e) =>
+                                  updateVariantDraft(v.id, {
+                                    stock: e.target.value === "" ? "" : parseInt(e.target.value, 10),
+                                  })
+                                }
+                              />
+                              <span
+                                title={state === "out" ? "Out of stock" : state === "low" ? `Low stock (alert at ${limit})` : "In stock"}
+                                className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full ${state === "out" ? "bg-[#DC2626]" : state === "low" ? "bg-[#F59E0B]" : "bg-[#16A34A]"}`}
+                              />
+                            </div>
+                            <input
+                              type="number"
+                              min="0"
+                              aria-label="Variant low stock alert"
+                              title="Alert when this variant's stock falls to this number. Blank uses the product's alert."
+                              placeholder={String(Number(newCatLowStock) > 0 ? Number(newCatLowStock) : shopPrefs.defaultStockLimit || 0)}
+                              className={pfInput}
+                              value={v.alert}
+                              onWheel={(e) => e.currentTarget.blur()}
+                              onChange={(e) => updateVariantDraft(v.id, { alert: e.target.value })}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeVariantDraft(v.id)}
+                              className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#FEE2E2] text-[#DC2626] hover:bg-[#FECACA] transition-colors cursor-pointer justify-self-end"
+                              title="Remove variant"
+                              aria-label="Remove variant"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                     <button
                       type="button"
                       onClick={addVariantDraft}
-                      className="px-4 py-2.5 border border-dashed border-gray-300 hover:border-[#A88426] hover:text-shop rounded-lg text-[10px] font-bold uppercase tracking-widest text-gray-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-4 py-2.5 border border-dashed border-[#D4AF37]/70 bg-white hover:bg-[#FBF3DE] rounded-xl text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Variant
                     </button>
                     <p className={pfHint}>
-                      Blank price or cost uses the product&apos;s original / cost price. Product stock is the total of all variants.
+                      Blank price or cost uses the product&apos;s selling / cost price. Blank alert uses the product&apos;s Low Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
                     </p>
                   </div>
                 )}
-              </div>
+              </section>
 
-              <label className="flex items-center gap-3 border border-black/10 rounded-xl px-4 py-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 accent-[#A88426] cursor-pointer"
-                  checked={newCatShowInBilling}
-                  onChange={(e) => setNewCatShowInBilling(e.target.checked)}
-                />
-                <span className="text-xs font-bold text-black">
-                  Active (visible in Billing Panel)
-                </span>
-              </label>
+              {/* 4. Visibility */}
+              <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm flex items-center justify-between gap-3">
+                {section("4", "Show In Billing Panel", "Turn off to hide it from billing (it stays in Inventory)")}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={newCatShowInBilling}
+                  onClick={() => setNewCatShowInBilling(!newCatShowInBilling)}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${newCatShowInBilling ? "bg-[#A88426]" : "bg-black/15"}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${newCatShowInBilling ? "left-[22px]" : "left-0.5"}`} />
+                </button>
+              </section>
+            </div>
 
+            {/* Footer */}
+            <div className="flex items-center justify-between gap-3 border-t border-black/10 bg-white px-5 py-3.5 shrink-0">
+              <button
+                type="button"
+                onClick={closeCatalog}
+                className="px-5 py-2.5 rounded-xl border border-black/10 text-[11px] font-black uppercase tracking-wider text-black hover:bg-black/5 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
               <button
                 onClick={addToCatalog}
                 disabled={isSavingCatalog}
-                className="w-full py-3.5 mt-2 bg-[#A88426] hover:bg-[#8A6A1E] text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="px-6 py-2.5 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] text-white text-[11px] font-black uppercase tracking-wider transition-colors shadow-sm cursor-pointer flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isSavingCatalog ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <PackagePlus className="w-4 h-4" />
-                )}
-                {editingCatalogId ? "Save Changes" : "Save Product to Catalog"}
+                {isSavingCatalog ? <Loader2 className="w-4 h-4 animate-spin" /> : <PackagePlus className="w-4 h-4" />}
+                {editingCatalogId ? "Save Changes" : "Save Product"}
               </button>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Mobile/Tablet Sidebar Backdrop */}
       {isSidebarOpen && (
@@ -8994,7 +9000,9 @@ export default function POSBilling() {
                       <p className="text-xs text-black/70 font-semibold mt-1">Products, stock levels and categories in one place.</p>
                     </div>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2.5 xl:justify-end">
                   <div className="inline-flex items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs">
+                    <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">View:</span>
                     {([
                       ["products", "Products & Stock", Boxes],
                       ["movements", "Stock Movements", History],
@@ -9009,6 +9017,28 @@ export default function POSBilling() {
                         <Icon className="w-3.5 h-3.5" /> {label}
                       </button>
                     ))}
+                  </div>
+                  {inventoryView === "products" && (
+                    <>
+                      <button
+                        onClick={exportInventoryCSV}
+                        className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" /> Export CSV
+                      </button>
+                      <button
+                        onClick={() => {
+                          resetCatalogForm();
+                          setEditingCatalogId(null);
+                          setCatalogTargetRowId(null);
+                          setShowCatalogModal(true);
+                        }}
+                        className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] hover:border-[#8A6A1E] transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" /> Add Product
+                      </button>
+                    </>
+                  )}
                   </div>
                 </div>
               </div>
@@ -9090,56 +9120,59 @@ export default function POSBilling() {
                   Stock alerts are on. Every product is above its alert limit.
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-2 w-full">
-                <div className="relative flex-1 min-w-[220px]">
-                  <span className="absolute left-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg bg-[#A88426] text-white">
-                    <Search className="w-3.5 h-3.5" />
+              <div className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <label className="block">
+                  <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Search Product</span>
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-black/50 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Name, code or barcode..."
+                      className="w-full bg-white border border-black/10 rounded-xl pl-9 pr-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#D4AF37]"
+                      value={inventorySearch}
+                      onChange={(e) => setInventorySearch(e.target.value)}
+                    />
+                  </div>
+                </label>
+                <label className="block">
+                  <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Category</span>
+                  <select value={inventoryCategoryFilter} onChange={(e) => setInventoryCategoryFilter(e.target.value)} className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#D4AF37] cursor-pointer">
+                    <option value="ALL">All Categories</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Stock Status</span>
+                  <select
+                    value={showLowStockOnly ? "LOW" : inventoryStockFilter}
+                    onChange={(e) => {
+                      setShowLowStockOnly(false);
+                      setInventoryStockFilter(e.target.value as "ALL" | "IN" | "LOW" | "OUT");
+                    }}
+                    className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                  >
+                    <option value="ALL">All Stock</option>
+                    <option value="IN">In Stock</option>
+                    <option value="LOW">Low Stock</option>
+                    <option value="OUT">Out of Stock</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                    Shown In Billing
+                    <span className="flex items-center gap-2 normal-case tracking-normal">
+                      <button type="button" onClick={() => { setBarcodeForProductId(null); setShowBarcodeModal(true); }} className="text-[9px] font-black uppercase tracking-wider text-[#A88426] hover:underline cursor-pointer">Barcode</button>
+                      <button type="button" onClick={() => { setNewCategoryName(""); setEditingCategoryId(null); setEditCategoryName(""); setShowCategoryModal(true); }} className="text-[9px] font-black uppercase tracking-wider text-[#A88426] hover:underline cursor-pointer">Categories</button>
+                    </span>
                   </span>
-                  <input
-                    type="text"
-                    placeholder="Search products by name, code or category…"
-                    className="pl-11 pr-3 py-2.5 bg-white border border-black/10 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15 w-full shadow-xs"
-                    value={inventorySearch}
-                    onChange={(e) => setInventorySearch(e.target.value)}
-                  />
-                </div>
-                <button
-                  onClick={exportInventoryCSV}
-                  className="text-[10px] font-black text-[#A88426] bg-white border-2 border-[#A88426] hover:bg-[#A88426]/10 px-3 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" /> Inventory CSV
-                </button>
-                <button
-                  onClick={() => {
-                    setBarcodeForProductId(null);
-                    setShowBarcodeModal(true);
-                  }}
-                  className="text-[10px] font-black text-black bg-white border-2 border-black/10 hover:border-black px-3 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Printer className="w-3.5 h-3.5" /> Add Barcode
-                </button>
-                <button
-                  onClick={() => {
-                    setNewCategoryName("");
-                    setEditingCategoryId(null);
-                    setEditCategoryName("");
-                    setShowCategoryModal(true);
-                  }}
-                  className="text-[10px] font-black text-black bg-white border-2 border-black/10 hover:border-black px-3 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Tag className="w-3.5 h-3.5" /> Manage Categories
-                </button>
-                <button
-                  onClick={() => {
-                    resetCatalogForm();
-                    setEditingCatalogId(null);
-                    setCatalogTargetRowId(null);
-                    setShowCatalogModal(true);
-                  }}
-                  className="text-[10px] font-black text-black bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] hover:brightness-110 px-4 py-2.5 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow-sm shadow-[#D4AF37]/30 transition-all cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Product
-                </button>
+                  <select value={inventoryVisibilityFilter} onChange={(e) => setInventoryVisibilityFilter(e.target.value as "ALL" | "SHOWN" | "HIDDEN")} className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#D4AF37] cursor-pointer">
+                    <option value="ALL">All Products</option>
+                    <option value="SHOWN">Shown in Billing</option>
+                    <option value="HIDDEN">Hidden in Billing</option>
+                  </select>
+                </label>
               </div>
             </div>
 
@@ -9174,21 +9207,13 @@ export default function POSBilling() {
             ) : (
               <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[700px]">
+                  <table className="w-full text-left border-collapse min-w-[1000px]">
                     <thead className="border-b border-black/10 select-none">
                       <tr>
-                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider">
-                          Product
-                        </th>
-                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">
-                          Stock
-                        </th>
-                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">
-                          Price
-                        </th>
-                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">
-                          Actions
-                        </th>
+                        {["Product", "Category", "Stock", "Cost / Price", "GST", "Stock Value", "Status"].map((h, i) => (
+                          <th key={h} className={`px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider ${i >= 2 && i <= 5 ? "text-right" : ""}`}>{h}</th>
+                        ))}
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-black/5">
@@ -9196,43 +9221,78 @@ export default function POSBilling() {
                         const isExpanded = expandedProductId === p.id;
                         return (
                           <React.Fragment key={p.id}>
+                            {(() => {
+                              const stock = Number(p.stockQuantity ?? 0);
+                              const limit = stockLimitOf(p);
+                              const low = limit > 0 && stock <= limit;
+                              const isService = p.itemType === "service";
+                              const status = isService
+                                ? { label: "Service", cls: "bg-[#F4F4F5] text-[#52525B] border-black/10" }
+                                : stock <= 0
+                                  ? { label: "Out of Stock", cls: "bg-[#FEE2E2] text-[#B91C1C] border-[#DC2626]/30" }
+                                  : low
+                                    ? { label: "Low Stock", cls: "bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/40" }
+                                    : { label: "In Stock", cls: "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40" };
+                              const barMax = Math.max(limit * 3, stock, 1);
+                              const pct = Math.min(100, Math.round((Math.max(0, stock) / barMax) * 100));
+                              const barCls = stock <= 0 ? "bg-[#DC2626]" : low ? "bg-[#F59E0B]" : "bg-[#16A34A]";
+                              const code = p.barcode || p.sku || "";
+                              return (
                             <tr
                               className="hover:bg-[#FAFAF7] cursor-pointer transition-colors"
                               onClick={() => openEditCatalog(p)}
                               title="Click to view or edit"
                             >
-                              <td className="px-4 py-4">
+                              <td className="px-4 py-3.5">
                                 <div className="flex items-center gap-3">
-                                  <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-black text-black flex items-center gap-2 flex-wrap">
-                                      <span>{p.name}</span>
-                                      {p.showInBilling === false && (
-                                        <span className="text-[8px] font-black uppercase tracking-wider bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
-                                          Hidden in billing
-                                        </span>
-                                      )}
-                                    </div>
-                                    {p.nameTa && (
-                                      <div className="text-[11px] font-semibold text-[#000000]/70 mt-0.5">
-                                        {p.nameTa}
-                                      </div>
-                                    )}
-                                    {p.desc && (
-                                      <div className="text-[10px] font-semibold text-[#000000]/60 mt-0.5">
-                                        {p.desc}
-                                      </div>
-                                    )}
-                                    {p.category && (
-                                      <span className="mt-0.5 mr-1.5 inline-block text-[10px] font-semibold text-black/50">
-                                        {p.category}
-                                      </span>
-                                    )}
-                                    {p.variants && p.variants.length > 0 && (
-                                      <div className="inline-block text-[9px] font-black text-black/60 mt-1 uppercase tracking-wider">
-                                        {p.variants.length} variant{p.variants.length === 1 ? "" : "s"}
-                                      </div>
-                                    )}
+                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] text-[11px] font-black text-[#8A6A1E]">
+                                    {(p.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("")}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="truncate text-sm font-black text-black">{p.name}</p>
+                                    <p className="truncate font-mono text-[10px] font-bold text-black/45">
+                                      {code || "No code"}
+                                      {p.variants && p.variants.length > 0 ? ` · ${p.variants.length} variant${p.variants.length === 1 ? "" : "s"}` : ""}
+                                    </p>
                                   </div>
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <span className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">
+                                  {p.category || "General"}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                {isService ? (
+                                  <span className="text-xs font-bold text-black/40">—</span>
+                                ) : (
+                                  <div className="ml-auto w-24">
+                                    <p className={`text-sm font-black ${stock <= 0 ? "text-[#DC2626]" : low ? "text-[#B45309]" : "text-black"}`}>
+                                      {stock} <span className="text-[10px] font-bold text-black/40">{p.unitLabel || "pcs"}</span>
+                                    </p>
+                                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/5">
+                                      <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />
+                                    </div>
+                                    {limit > 0 && <p className="mt-0.5 text-[9px] font-semibold text-black/40">Alert at {limit}</p>}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <p className="text-sm font-black text-[#A88426]">₹{(p.price ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                                <p className="text-[10px] font-bold text-black/45">Cost ₹{Number(p.purchasePrice ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <span className="inline-block rounded-md bg-black/5 px-2 py-0.5 text-[10px] font-black text-black/70">{Number(p.gstRate ?? 0)}%</span>
+                              </td>
+                              <td className="px-4 py-3.5 text-right text-sm font-black text-black">
+                                ₹{(Math.max(0, stock) * Number(p.price ?? 0)).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <div className="flex flex-col items-start gap-1">
+                                  <span className={`rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${status.cls}`}>{status.label}</span>
+                                  {p.showInBilling === false && (
+                                    <span className="rounded-md bg-black/5 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-black/50">Hidden in billing</span>
+                                  )}
                                 </div>
                               </td>
                               <td className="px-4 py-4 text-right">
@@ -9317,6 +9377,8 @@ export default function POSBilling() {
                                 </div>
                               </td>
                             </tr>
+                              );
+                            })()}
                             {isExpanded && (
                               <tr className="bg-[#FAFAFA] border-b border-black/5">
                                 <td colSpan={4} className="p-4">
