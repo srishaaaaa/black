@@ -1,5 +1,6 @@
 "use client";
 
+import DateParts from "@/app/components/DateParts";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -621,10 +622,9 @@ export default function AdminOutstandingCreditsPage() {
                             </span>
                           ) : (
                             <div className="space-y-1">
-                              <input
-                                type="date"
+                              <DateParts
                                 value={dueDateVal ? dueDateVal.slice(0, 10) : ""}
-                                onChange={(e) => handleUpdateDueDate(ord.id, e.target.value)}
+                                onChange={(v: string) => handleUpdateDueDate(ord.id, v)}
                                 className="text-[11px] font-semibold text-gray-800 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#D4AF37] cursor-pointer"
                               />
                               <div>

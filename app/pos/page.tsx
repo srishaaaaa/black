@@ -4944,12 +4944,11 @@ export default function POSBilling() {
                             Custom / Past
                           </span>
                         </label>
-                        <input
-                          type="date"
+                        <DateParts
                           max={new Date().toISOString().split("T")[0]}
                           className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#D4AF37] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-bold focus:outline-none transition-colors cursor-pointer shadow-sm"
                           value={customOrderDate}
-                          onChange={(e) => setCustomOrderDate(e.target.value)}
+                          onChange={(v: string) => setCustomOrderDate(v)}
                         />
                       </div>
                     </div>
@@ -4958,12 +4957,11 @@ export default function POSBilling() {
                         <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2">
                           Birthday (Optional)
                         </label>
-                        <input
-                          type="date"
+                        <DateParts
                           max={new Date().toISOString().split("T")[0]}
                           className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#D4AF37] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors cursor-pointer shadow-sm"
                           value={customerBirthday}
-                          onChange={(e) => setCustomerBirthday(e.target.value)}
+                          onChange={(v: string) => setCustomerBirthday(v)}
                         />
                       </div>
                     </div>
@@ -5669,10 +5667,9 @@ export default function POSBilling() {
                           <label className="block text-xs font-bold uppercase tracking-wider text-amber-900">
                             CREDIT SALE — DUE DATE <span className="text-red-500">*</span>
                           </label>
-                          <input
-                            type="date"
+                          <DateParts
                             value={creditDueDate}
-                            onChange={(e) => setCreditDueDate(e.target.value)}
+                            onChange={(v: string) => setCreditDueDate(v)}
                             min={new Date().toISOString().split("T")[0]}
                             className="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm text-[#111111] font-medium focus:ring-2 focus:ring-[#D4AF37] focus:outline-none"
                             required
@@ -5941,10 +5938,9 @@ export default function POSBilling() {
 
                 <div>
                   <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-wider mb-1.5">Expected Delivery Date</label>
-                  <input
-                    type="date"
+                  <DateParts
                     value={advDeliveryDate}
-                    onChange={(e) => setAdvDeliveryDate(e.target.value)}
+                    onChange={(v: string) => setAdvDeliveryDate(v)}
                     className="w-full bg-white border border-black/15 focus:border-[#F59E0B] rounded-lg px-3 py-2 text-sm font-bold text-black focus:outline-none"
                   />
                 </div>
@@ -6474,10 +6470,9 @@ export default function POSBilling() {
                         <p className="text-[10px] font-bold text-[#DC2626]">Balance ₹{rowTotals.balance.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
                       </div>
                       <div>
-                        <input
-                          type="date"
+                        <DateParts
                           value={a.delivery_date ? String(a.delivery_date).slice(0, 10) : ""}
-                          onChange={(e) => changeAdvanceDeliveryDate(a, e.target.value)}
+                          onChange={(v: string) => changeAdvanceDeliveryDate(a, v)}
                           title="Expected delivery date"
                           className="w-full max-w-[150px] bg-white border border-black/10 rounded-xl px-2.5 py-2 text-[11px] font-bold text-[#A88426] focus:outline-none focus:border-shop cursor-pointer"
                         />
@@ -6592,7 +6587,7 @@ export default function POSBilling() {
         {activeTab === "orders" && (
           <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 pr-2 animate-in fade-in duration-300">
             {/* Header Panel */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
               <div>
                 <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">
                   Order History
@@ -6603,8 +6598,8 @@ export default function POSBilling() {
               </div>
 
               {orders.length > 0 && (
-                <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                  <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs max-w-full">
+                <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
+                  <div className="flex flex-wrap 2xl:flex-nowrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs max-w-full">
                     <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">
                       Period:
                     </span>
@@ -6629,7 +6624,7 @@ export default function POSBilling() {
                               setHistoryStartDate("");
                               setHistoryEndDate("");
                             }}
-                            className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                            className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                               isActive
                                 ? "bg-[#A88426] text-white shadow-sm"
                                 : "text-[#000000] hover:bg-black/5"
@@ -6642,9 +6637,9 @@ export default function POSBilling() {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center border rounded-2xl px-3 py-2 gap-3 shadow-xs bg-white border-black/10 min-w-0">
-                    <div className="flex items-center gap-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">
+                  <div className="flex flex-wrap 2xl:flex-nowrap items-center bg-white border border-black/10 rounded-2xl px-3 py-2 gap-3 shadow-xs">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-black">
                         From:
                       </span>
                       <DateParts value={historyStartDate} onChange={(v: string) => {
@@ -6652,8 +6647,8 @@ export default function POSBilling() {
                           setHistoryStartDate(v);
                         }} />
                     </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-black">
                         To:
                       </span>
                       <DateParts value={historyEndDate} onChange={(v: string) => {
@@ -6665,9 +6660,9 @@ export default function POSBilling() {
 
                   <button
                     onClick={handleExportCSV}
-                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase text-[#A88426] hover:bg-[#A88426]/10 tracking-wider transition-all duration-200 cursor-pointer shadow-sm"
+                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     Export CSV
                   </button>
                 </div>
@@ -8469,10 +8464,9 @@ export default function POSBilling() {
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
                         Date
                       </label>
-                      <input
-                        type="date"
+                      <DateParts
                         value={expDate}
-                        onChange={(e) => setExpDate(e.target.value)}
+                        onChange={(v: string) => setExpDate(v)}
                         className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
                       />
                     </div>
@@ -8843,10 +8837,9 @@ export default function POSBilling() {
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
                           Date <span className="text-shop">*</span>
                         </label>
-                        <input
-                          type="date"
+                        <DateParts
                           value={editDate}
-                          onChange={(e) => setEditDate(e.target.value)}
+                          onChange={(v: string) => setEditDate(v)}
                           required
                           className="w-full bg-[#FAFAFA] border border-black/10 rounded-lg px-3 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#D4AF37]"
                         />

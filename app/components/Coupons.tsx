@@ -1,5 +1,6 @@
 "use client";
 
+import DateParts from "@/app/components/DateParts";
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tag, CheckCircle2, Repeat, RefreshCw, Edit2, Trash2, Plus, Search, MessageCircle, Lock, X, Info } from 'lucide-react';
 import {
@@ -313,8 +314,8 @@ export default function Coupons() {
             </div>
             <div>
               <label className={labelCls}>Expiry Date</label>
-              <input type="date" className={inputCls}
-                value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))} />
+              <DateParts className={inputCls}
+                value={form.expiry_date} onChange={(v: string) => setForm(f => ({ ...f, expiry_date: v }))} />
             </div>
             <div>
               <label className={labelCls}>Usage Limit</label>

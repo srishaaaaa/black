@@ -1,5 +1,6 @@
 "use client";
 
+import DateParts from "@/app/components/DateParts";
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Cake, UserPlus, ChevronLeft, ChevronRight, Gift, Pencil, Trash2, Plus, Save, MessageCircle, Download, X, Search } from 'lucide-react';
 import {
@@ -572,8 +573,8 @@ export default function Birthdays() {
               </div>
               <div>
                 <p className="mb-1.5 text-[9px] font-black uppercase tracking-wider text-black">Birthday</p>
-                <input className={selectCls} type="date" max={new Date().toISOString().slice(0, 10)}
-                  value={modal.birthDate} onChange={e => setModal({ ...modal, birthDate: e.target.value })} />
+                <DateParts className={selectCls} max={new Date().toISOString().slice(0, 10)}
+                  value={modal.birthDate} onChange={(v: string) => setModal({ ...modal, birthDate: v })} />
               </div>
               {modalError && <p className="text-xs font-bold text-red-600">{modalError}</p>}
               <button onClick={() => void saveModal()} className="w-full rounded-xl bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] py-3 text-[11px] font-black uppercase tracking-wider text-black hover:brightness-110 cursor-pointer">

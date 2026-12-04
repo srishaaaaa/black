@@ -587,11 +587,10 @@ export default function OutstandingCredits({
                         </span>
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] font-bold text-gray-500">Due:</span>
-                          <input
-                            type="date"
+                          <DateParts
                             value={order.credit_due_date || ""}
                             disabled={savingDueDateId === order.id}
-                            onChange={(e) => void handleDueDateChange(order, e.target.value)}
+                            onChange={(v: string) => void handleDueDateChange(order, v)}
                             className={`px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer outline-none ${
                               isOverdue
                                 ? "bg-rose-50 text-rose-700 border-rose-300"
@@ -701,11 +700,10 @@ export default function OutstandingCredits({
                           </td>
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-2">
-                              <input
-                                type="date"
+                              <DateParts
                                 value={order.credit_due_date || ""}
                                 disabled={savingDueDateId === order.id}
-                                onChange={(e) => void handleDueDateChange(order, e.target.value)}
+                                onChange={(v: string) => void handleDueDateChange(order, v)}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer outline-none transition-all ${
                                   isOverdue
                                     ? "bg-rose-50 text-rose-700 border-rose-300"
