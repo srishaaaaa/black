@@ -134,78 +134,65 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                 <span className="mb-2 rounded-full border border-[#D4AF37]/40 bg-white px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">
                   Page {idx + 1}
                 </span>
-                <div
-                  className="bg-white rounded-lg border border-black/10 px-3 py-2.5 shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col justify-center gap-[3px] items-center text-center relative transition-all"
-                  style={{
-                    width: `${cardWidthPx}px`,
-                    height: `${cardHeightPx}px`,
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {/* Header */}
-                  {label.header && (
+                {(() => {
+                  // Fit everything inside the label: text lines first, the barcode gets the height left.
+                  const fs = (k: number, min: number) => Math.max(min, Math.round(cardHeightPx * k))
+                  type L = { key: string; text: string; size: number; cls: string }
+                  const top: L[] = label.header
+                    ? [{ key: 'h', text: label.header, size: fs(0.075, 8), cls: 'font-black uppercase tracking-[0.06em] text-black' }]
+                    : []
+                  const codeLine: L = { key: 'c', text: label.barcodeValue, size: fs(0.068, 7), cls: 'font-semibold tracking-[0.18em] text-black/80' }
+                  const below: L[] = []
+                  if (label.line1) below.push({ key: 'l1', text: label.line1, size: fs(0.075, 7.5), cls: 'font-bold text-black' })
+                  if (label.line2) below.push({ key: 'l2', text: label.line2, size: fs(0.066, 7), cls: 'font-semibold text-black/60' })
+                  if (label.line3) below.push({ key: 'l3', text: label.line3, size: fs(0.08, 8), cls: 'font-black text-black' })
+                  if (label.line4) below.push({ key: 'l4', text: label.line4, size: fs(0.062, 6.5), cls: 'font-medium text-black/55' })
+                  const lineH = (l: L) => Math.ceil(l.size * 1.2)
+                  const padY = Math.max(6, Math.round(cardHeightPx * 0.06))
+                  const padX = Math.max(8, Math.round(cardWidthPx * 0.05))
+                  const gap = Math.max(1, Math.round(cardHeightPx * 0.012))
+                  const textH = [...top, codeLine, ...below].reduce((a, l) => a + lineH(l), 0)
+                  const barH = Math.max(18, cardHeightPx - padY * 2 - textH - gap * (top.length + below.length + 1) - 4)
+                  const Line = ({ l }: { l: L }) => (
                     <span
-                      className="w-full font-bold uppercase tracking-[0.04em] text-gray-900 leading-none truncate"
-                      style={{ fontSize: `${Math.max(7.5, Math.round(cardHeightPx * 0.08))}px` }}
+                      className={`block w-full truncate text-center ${l.cls}`}
+                      style={{ fontSize: `${l.size}px`, lineHeight: `${lineH(l)}px`, height: `${lineH(l)}px` }}
                     >
-                      {label.header}
+                      {l.text}
                     </span>
-                  )}
-
-                {/* Barcode Graphic Box (occupies ~48% height) */}
-                <div
-                  className="w-full flex items-center justify-center overflow-hidden my-1"
-                  style={{ height: `${cardBarcodeHeightPx}px` }}
-                >
-                  <svg
-                    className="preview-barcode-svg max-w-[98%] max-h-full h-auto"
-                    data-barcode={label.barcodeValue}
-                  />
-                </div>
-
-                {/* Item Code Number */}
-                <span
-                  className="font-mono font-medium text-gray-800 tracking-wider leading-none"
-                  style={{ fontSize: `${Math.max(7, Math.round(cardHeightPx * 0.075))}px` }}
-                >
-                  {label.barcodeValue}
-                </span>
-
-                {/* Lines */}
-                {label.line1 && (
-                  <span
-                    className="font-medium text-gray-700 truncate max-w-full leading-tight"
-                    style={{ fontSize: `${Math.max(7, Math.round(cardHeightPx * 0.075))}px` }}
-                  >
-                    {label.line1}
-                  </span>
-                )}
-                {label.line2 && (
-                  <span
-                    className="font-semibold text-gray-600 truncate max-w-full leading-tight"
-                    style={{ fontSize: `${Math.max(6.5, Math.round(cardHeightPx * 0.07))}px` }}
-                  >
-                    {label.line2}
-                  </span>
-                )}
-                {label.line3 && (
-                  <span
-                    className="font-bold text-black truncate max-w-full leading-none"
-                    style={{ fontSize: `${Math.max(8, Math.round(cardHeightPx * 0.095))}px` }}
-                  >
-                    {label.line3}
-                  </span>
-                )}
-                {label.line4 && (
-                  <span
-                    className="text-gray-500 truncate max-w-full leading-none"
-                    style={{ fontSize: `${Math.max(6, Math.round(cardHeightPx * 0.065))}px` }}
-                  >
-                    {label.line4}
-                  </span>
-                )}
+                  )
+                  return (
+                    <div
+                      className="bg-white rounded-lg border border-black/10 shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col items-center justify-center overflow-hidden"
+                      style={{
+                        width: `${cardWidthPx}px`,
+                        height: `${cardHeightPx}px`,
+                        padding: `${padY}px ${padX}px`,
+                        gap: `${gap}px`,
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      {top.map((l) => <Line key={l.key} l={l} />)}
+                      <div className="flex w-full flex-col items-center" style={{ marginTop: 2 }}>
+                        <div className="flex w-full items-center justify-center overflow-hidden" style={{ height: `${barH}px` }}>
+                          <svg
+                            className="preview-barcode-svg block"
+                            preserveAspectRatio="none"
+                            style={{ width: '88%', height: `${barH}px` }}
+                            data-barcode={label.barcodeValue}
+                          />
+                        </div>
+                        <Line l={codeLine} />
+                      </div>
+                      {below.length > 0 && (
+                        <div className="flex w-full flex-col items-center" style={{ gap: `${gap}px`, marginTop: 2 }}>
+                          {below.map((l) => <Line key={l.key} l={l} />)}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })()}
               </div>
-            </div>
           ))}
           </div>
         </div>
