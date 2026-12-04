@@ -1183,6 +1183,89 @@ export default function POSBilling() {
   };
 
   // Scanned item: +1 qty if already on the bill, else fill the first empty row or add a new one.
+  // Past customers from bills and advance orders, newest visit first, for name / number suggestions in billing.
+  const [custSuggestFor, setCustSuggestFor] = useState<"name" | "phone" | null>(null);
+  const knownCustomers = useMemo(() => {
+    const map = new Map<string, { name: string; phone: string; address: string; last: string; bills: number }>();
+    const add = (nameRaw: unknown, phoneRaw: unknown, addrRaw: unknown, when: unknown) => {
+      const name = String(nameRaw || "").trim();
+      const phone = String(phoneRaw || "").replace(/\D/g, "").slice(-10);
+      if (!phone && (!name || /^(guest|walk-in customer|counter customer)$/i.test(name))) return;
+      const key = phone || `name:${name.toLowerCase()}`;
+      const last = String(when || "");
+      const cur = map.get(key);
+      if (!cur) {
+        map.set(key, { name: /^(guest|walk-in customer)$/i.test(name) ? "" : name, phone, address: String(addrRaw || "").trim(), last, bills: 1 });
+        return;
+      }
+      cur.bills += 1;
+      if (last > cur.last) {
+        cur.last = last;
+        if (name && !/^(guest|walk-in customer)$/i.test(name)) cur.name = name;
+        if (addrRaw) cur.address = String(addrRaw).trim();
+      }
+      if (!cur.name && name && !/^(guest|walk-in customer)$/i.test(name)) cur.name = name;
+      if (!cur.address && addrRaw) cur.address = String(addrRaw).trim();
+    };
+    for (const o of orders) {
+      add(o.customerName || o.customer_name, o.customerPhone || o.customer_phone || o.phone, o.customerAddress || o.customer_address, o.createdAt || o.created_at || o.date);
+    }
+    for (const a of advanceOrders as any[]) {
+      add(a.customer_name, a.customer_phone, a.customer_address, a.created_at);
+    }
+    return Array.from(map.values()).sort((x, y) => (x.last < y.last ? 1 : -1));
+  }, [orders, advanceOrders]);
+
+  const customerSuggestions = useMemo(() => {
+    if (!custSuggestFor) return [];
+    if (custSuggestFor === "phone") {
+      const q = customerPhone.replace(/\D/g, "");
+      if (q.length < 2) return [];
+      return knownCustomers.filter((c) => c.phone.includes(q) && c.phone !== q).slice(0, 6);
+    }
+    const q = customerName.trim().toLowerCase();
+    if (q.length < 1) return [];
+    return knownCustomers.filter((c) => c.name.toLowerCase().includes(q) && c.name.toLowerCase() !== q).slice(0, 6);
+  }, [custSuggestFor, customerName, customerPhone, knownCustomers]);
+
+  const pickCustomer = (c: { name: string; phone: string; address: string }) => {
+    if (c.name) setCustomerName(c.name);
+    if (c.phone) setCustomerPhone(c.phone);
+    if (c.address) setCustomerAddress(c.address);
+    setCustSuggestFor(null);
+  };
+
+  const renderCustomerSuggestions = (kind: "name" | "phone") =>
+    custSuggestFor === kind && customerSuggestions.length > 0 ? (
+      <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-[#D4AF37]/40 bg-white shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)]">
+        <p className="border-b border-black/5 bg-[#FBF3DE] px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">
+          Past customers
+        </p>
+        {customerSuggestions.map((c) => (
+          <button
+            key={c.phone || c.name}
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              pickCustomer(c);
+            }}
+            className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-[#FBF3DE]/70 transition-colors cursor-pointer"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-black text-black">{c.name || "No name"}</span>
+              <span className="block truncate text-[11px] font-semibold text-black/55">
+                {c.phone || "No number"}
+                {c.address ? ` · ${c.address}` : ""}
+              </span>
+            </span>
+            <span className="shrink-0 rounded-md bg-black/5 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-black/60">
+              {c.bills} bill{c.bills === 1 ? "" : "s"}
+            </span>
+          </button>
+        ))}
+      </div>
+    ) : null;
+
   const handleScannedItem = (scanned: ScannedItemPayload) => {
     setItems((prev) => {
       const existing = prev.findIndex((i) => i.product_id === scanned.product_id && i.name === scanned.product_name);
@@ -4923,41 +5006,51 @@ export default function POSBilling() {
                 {/* Left Column */}
                 <div className="w-full lg:w-[60%] xl:w-[65%] flex flex-col gap-6 h-auto lg:h-full">
                   {/* Customer Details */}
-                  <div className="flex-shrink-0 bg-white border border-black/10 rounded-xl p-4 sm:p-6 shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 relative overflow-hidden group">
+                  <div className="flex-shrink-0 bg-white border border-black/10 rounded-xl p-4 sm:p-6 shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 relative z-20 group">
                     <h2 className="text-base font-black flex items-center gap-3 text-[#000000] mb-6 tracking-tight">
                       <User className="w-4 h-4 text-shop" />
                       Customer Details
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6">
-                      <div>
+                      <div className="relative">
                         <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2">
                           Customer Name
                         </label>
                         <input
                           type="text"
+                          autoComplete="off"
+                          onFocus={() => setCustSuggestFor("name")}
+                          onBlur={() => setCustSuggestFor(null)}
                           placeholder="Walk-in Customer"
                           className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#D4AF37] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-[#000000] placeholder:font-normal shadow-sm"
                           value={customerName}
-                          onChange={(e) => setCustomerName(e.target.value)}
+                          onChange={(e) => {
+                            setCustomerName(e.target.value);
+                            setCustSuggestFor("name");
+                          }}
                         />
+                        {renderCustomerSuggestions("name")}
                       </div>
-                      <div>
+                      <div className="relative">
                         <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2">
                           Mobile Number (WhatsApp)
                         </label>
                         <input
                           type="tel"
+                          autoComplete="off"
+                          onFocus={() => setCustSuggestFor("phone")}
+                          onBlur={() => setCustSuggestFor(null)}
                           placeholder="Enter 10-digit number"
                           maxLength={10}
                           className="w-full bg-[#FFFFFF]/40 border border-black/10 hover:border-black/10 focus:border-[#D4AF37] focus:bg-white rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-[#000000] placeholder:font-normal shadow-sm"
                           value={customerPhone}
-                          onChange={(e) =>
-                            setCustomerPhone(
-                              e.target.value.replace(/\D/g, "").slice(0, 10),
-                            )
-                          }
+                          onChange={(e) => {
+                            setCustomerPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
+                            setCustSuggestFor("phone");
+                          }}
                         />
+                        {renderCustomerSuggestions("phone")}
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2 flex items-center justify-between">

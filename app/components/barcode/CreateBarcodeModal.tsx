@@ -686,82 +686,58 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       const previewScale = Math.min(230 / currentSizeConfig.widthMm, 150 / currentSizeConfig.heightMm)
                       const previewWidthPx = Math.max(140, Math.round(currentSizeConfig.widthMm * previewScale))
                       const previewHeightPx = Math.max(90, Math.round(currentSizeConfig.heightMm * previewScale))
-                      const previewBarcodeHeightPx = Math.max(24, Math.round(previewHeightPx * 0.4))
+                      // Fit everything inside the label: text lines first, the barcode gets the height left.
+                      const padY = Math.max(6, Math.round(previewHeightPx * 0.06))
+                      const padX = Math.max(8, Math.round(previewWidthPx * 0.05))
+                      const fs = (k: number, min: number) => Math.max(min, Math.round(previewHeightPx * k))
+                      const lines: { key: string; text: string; size: number; cls: string }[] = []
+                      if (settings.showCompanyName)
+                        lines.push({ key: 'h', text: header || BRAND_EN, size: fs(0.075, 8), cls: 'font-black uppercase tracking-[0.06em] text-black' })
+                      const codeLine = { key: 'c', text: itemCode || 'BB0000000', size: fs(0.068, 7), cls: 'font-semibold tracking-[0.18em] text-black/80' }
+                      const below: { key: string; text: string; size: number; cls: string }[] = []
+                      if (settings.showItemName)
+                        below.push({ key: 'n', text: line1 || selectedProduct?.name || 'Item Name', size: fs(0.075, 7.5), cls: 'font-bold text-black' })
+                      if (line2) below.push({ key: 'l2', text: line2, size: fs(0.066, 7), cls: 'font-semibold text-black/60' })
+                      if (settings.showSalePrice)
+                        below.push({ key: 'p', text: line3 || (settings.showDiscount ? 'Discount: 0%' : 'Price: ₹0'), size: fs(0.08, 8), cls: 'font-black text-black' })
+                      if (line4) below.push({ key: 'l4', text: line4, size: fs(0.062, 6.5), cls: 'font-medium text-black/55' })
+                      const lineH = (l: { size: number }) => Math.ceil(l.size * 1.2)
+                      const gap = Math.max(1, Math.round(previewHeightPx * 0.012))
+                      const textH = [...lines, codeLine, ...below].reduce((a, l) => a + lineH(l), 0)
+                      const gapsH = gap * (lines.length + below.length + 1) + 4
+                      const barH = Math.max(18, previewHeightPx - padY * 2 - textH - gapsH)
+                      const Line = ({ l }: { l: { key: string; text: string; size: number; cls: string } }) => (
+                        <span
+                          className={`block w-full truncate text-center ${l.cls}`}
+                          style={{ fontSize: `${l.size}px`, lineHeight: `${lineH(l)}px`, height: `${lineH(l)}px` }}
+                        >
+                          {l.text}
+                        </span>
+                      )
 
                       return (
                         <div
-                          className="bg-white border border-black/10 rounded-lg px-3 py-2.5 shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col justify-center gap-[3px] items-center text-center relative transition-all"
+                          className="bg-white border border-black/10 rounded-lg shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col items-center justify-center overflow-hidden"
                           style={{
                             width: `${previewWidthPx}px`,
                             height: `${previewHeightPx}px`,
+                            padding: `${padY}px ${padX}px`,
+                            gap: `${gap}px`,
                             boxSizing: 'border-box',
                           }}
                         >
-                          {/* Company / Brand */}
-                          {settings.showCompanyName && (
-                            <span
-                              className="w-full font-bold uppercase tracking-[0.04em] text-gray-900 leading-none truncate"
-                              style={{ fontSize: `${Math.max(8, Math.round(previewHeightPx * 0.075))}px` }}
-                            >
-                              {header || BRAND_EN}
-                            </span>
-                          )}
+                          {lines.map((l) => <Line key={l.key} l={l} />)}
 
-                          {/* Barcode Graphic Box (takes ~46% height) */}
-                          <div
-                            className="w-full flex items-center justify-center overflow-hidden my-1"
-                            style={{ height: `${previewBarcodeHeightPx}px` }}
-                          >
-                            <svg ref={previewSvgRef} className="max-w-[98%] max-h-full h-auto" />
+                          <div className="flex w-full flex-col items-center" style={{ marginTop: 2 }}>
+                            <div className="flex w-full items-center justify-center overflow-hidden" style={{ height: `${barH}px` }}>
+                              <svg ref={previewSvgRef} className="block" preserveAspectRatio="none" style={{ width: '88%', height: `${barH}px` }} />
+                            </div>
+                            <Line l={codeLine} />
                           </div>
 
-                          {/* Barcode number text */}
-                          <span
-                            className="font-mono font-medium text-gray-800 tracking-wider leading-none"
-                            style={{ fontSize: `${Math.max(7.5, Math.round(previewHeightPx * 0.075))}px` }}
-                          >
-                            {itemCode || 'BB0000000'}
-                          </span>
-
-                          {/* Product Title */}
-                          {settings.showItemName && (
-                            <span
-                              className="font-medium text-gray-800 truncate max-w-full leading-tight"
-                              style={{ fontSize: `${Math.max(7.5, Math.round(previewHeightPx * 0.075))}px` }}
-                            >
-                              {line1 || selectedProduct?.name || 'Item Name'}
-                            </span>
-                          )}
-
-                          {/* Variant / Category */}
-                          {line2 && (
-                            <span
-                              className="font-semibold text-gray-600 truncate max-w-full leading-tight"
-                              style={{ fontSize: `${Math.max(7, Math.round(previewHeightPx * 0.07))}px` }}
-                            >
-                              {line2}
-                            </span>
-                          )}
-
-                          {/* Price */}
-                          {settings.showSalePrice && (
-                            <span
-                              className="font-semibold text-black truncate max-w-full leading-none"
-                              style={{ fontSize: `${Math.max(8.5, Math.round(previewHeightPx * 0.082))}px` }}
-                            >
-                              {line3 || (settings.showDiscount ? 'Discount: 0%' : 'Price: ₹0')}
-                            </span>
-                          )}
-
-                          {/* Extra line */}
-                          {line4 && (
-                            <span
-                              className="text-gray-500 truncate max-w-full leading-none"
-                              style={{ fontSize: `${Math.max(6.5, Math.round(previewHeightPx * 0.065))}px` }}
-                            >
-                              {line4}
-                            </span>
-                          )}
+                          <div className="flex w-full flex-col items-center" style={{ gap: `${gap}px`, marginTop: 2 }}>
+                            {below.map((l) => <Line key={l.key} l={l} />)}
+                          </div>
                         </div>
                       )
                     })()}
@@ -918,7 +894,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           placeholder="Enter Item Code"
                           value={itemCode}
                           onChange={(e) => setItemCode(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-mono font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
                         />
                         <button
                           type="button"
