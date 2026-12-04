@@ -161,7 +161,7 @@ export default function ExpenseCategoryManager({ open, categories, usage, saving
               <p className="text-[11px] font-semibold text-black/55 mt-0.5">Add, rename or remove expense categories</p>
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-black/5 flex items-center justify-center cursor-pointer" aria-label="Close">
+          <button onClick={onClose} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>

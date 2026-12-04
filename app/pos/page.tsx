@@ -3790,7 +3790,7 @@ export default function POSBilling() {
                   setEditCategoryName("");
                   setNewCategoryName("");
                 }}
-                className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer"
+                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3929,7 +3929,7 @@ export default function POSBilling() {
                   setEditingCatalogId(null);
                   setShowCatalogModal(false);
                 }}
-                className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer"
+                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4539,7 +4539,7 @@ export default function POSBilling() {
                 <button
                   onClick={() => setCompletedBillData(null)}
                   aria-label="Close"
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer"
+                  className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -5858,7 +5858,7 @@ export default function POSBilling() {
                   <h3 className="text-lg font-black text-[#000000] tracking-tight">Save as Advance Order</h3>
                   <p className="text-[10px] font-bold text-[#B45309] mt-0.5 uppercase tracking-wider">Not counted as revenue until fully paid</p>
                 </div>
-                <button onClick={() => setShowAdvanceSaveModal(false)} className="text-black hover:bg-black/5 w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer">
+                <button onClick={() => setShowAdvanceSaveModal(false)} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -5990,7 +5990,7 @@ export default function POSBilling() {
                         </div>
                         <button
                           onClick={closeAdvanceDialog}
-                          className="text-black hover:bg-black/5 w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors"
+                          className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -6163,7 +6163,7 @@ export default function POSBilling() {
                       <p className="text-[11px] font-mono font-bold text-shop">{selectedAdvance.id}</p>
                       <h3 className="text-lg font-black text-[#000000] tracking-tight">Advance Order Details</h3>
                     </div>
-                    <button onClick={closeAdvanceDialog} className="text-black hover:bg-black/5 w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer">
+                    <button onClick={closeAdvanceDialog} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -8831,7 +8831,7 @@ export default function POSBilling() {
                     <button
                       type="button"
                       onClick={() => setEditingExpense(null)}
-                      className="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-black/60 hover:text-black cursor-pointer"
+                      className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -9477,9 +9477,10 @@ export default function POSBilling() {
                 </div>
                 <button
                   onClick={() => setSelectedOrder(null)}
-                  className="p-2 hover:bg-black/10 rounded-full transition-colors group cursor-pointer"
+                  className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
+                  aria-label="Close"
                 >
-                  <X className="w-5 h-5 text-[#000000] group-hover:text-tertiary transition-colors" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 

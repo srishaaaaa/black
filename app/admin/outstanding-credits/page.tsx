@@ -397,7 +397,7 @@ export default function AdminOutstandingCreditsPage() {
             </button>
             <Link
               href="/admin/orders"
-              className="px-3.5 py-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-[#A88426] hover:bg-[#8A6A1E] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               Order History
             </Link>

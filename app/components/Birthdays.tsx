@@ -557,7 +557,7 @@ export default function Birthdays() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Cake size={17} /></span>
                 <h3 className="text-base font-black text-black">{modal.lockPhone ? 'Customer Birthday' : 'Add Customer'}</h3>
               </div>
-              <button onClick={() => setModal(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-black/60 hover:bg-black/5 hover:text-black cursor-pointer"><X size={16} /></button>
+              <button onClick={() => setModal(null)} aria-label="Close" className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"><X size={16} /></button>
             </div>
             <div className="space-y-4 p-5">
               <div>

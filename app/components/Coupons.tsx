@@ -479,7 +479,7 @@ export default function Coupons() {
                     <h3 className="font-mono text-lg font-black tracking-[0.12em] text-black">{sendTarget.code}</h3>
                   </div>
                 </div>
-                <button onClick={() => setSendTarget(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-black/60 hover:bg-black/5 hover:text-black cursor-pointer"><X size={16} /></button>
+                <button onClick={() => setSendTarget(null)} aria-label="Close" className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"><X size={16} /></button>
               </div>
               <div className="relative mt-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider">
                 <span className="rounded-lg bg-[#D4AF37] px-2 py-1 text-black">{sendTarget.percentage}% OFF</span>
