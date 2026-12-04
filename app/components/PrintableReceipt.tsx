@@ -81,6 +81,22 @@ export interface PrintableReceiptProps {
 }
 
 export default function PrintableReceipt({ order, paper, size }: PrintableReceiptProps) {
+  // Thermal: measure the slip so the printed page is exactly one strip of roll, not an A4 sheet.
+  const thermalRef = React.useRef<HTMLDivElement>(null);
+  const [rollMm, setRollMm] = React.useState(0);
+  React.useEffect(() => {
+    const el = thermalRef.current;
+    if (!el) return;
+    const measure = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) setRollMm(Math.ceil((h * 25.4) / 96) + 8);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [paper, size]);
+
   const totals = getOrderTotals(order);
   const isGst = totals.gstAmount > 0;
 
@@ -158,15 +174,40 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
   const payRows = buildPaymentRows(order);
 
   if (paper === "thermal") {
+    const roll = size === "58" ? 58 : 80;
+    const money = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const num = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const line = <div className="my-1 border-t border-dashed border-black" />;
+    const dbl = <div className="my-1 border-t-[3px] border-double border-black" />;
+    const lines = receiptItems.map((item) => {
+      const unitPrice = Number(item.snapshot_price ?? (item as any).price ?? (item as any).rate ?? 0);
+      const qty = Number(item.quantity ?? (item as any).qty ?? 1);
+      const name = item.snapshot_name || (item as any).name || (item as any).product_name || "Item";
+      return { name, qty, unitPrice };
+    });
+    const itemCount = lines.reduce((n, l) => n + l.qty, 0);
+    const when = new Date(order.created_at || new Date());
+    const date = `${String(when.getDate()).padStart(2, "0")}-${String(when.getMonth() + 1).padStart(2, "0")}-${when.getFullYear()}`;
+    const time = when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+    const row = (label: React.ReactNode, value: React.ReactNode, cls = "") => (
+      <div className={`flex justify-between gap-2 ${cls}`}>
+        <span className="min-w-0 break-words whitespace-pre-wrap">{label}</span>
+        <span className="shrink-0 whitespace-nowrap tabular-nums">{value}</span>
+      </div>
+    );
+
     return (
-      <div className={`invoice-sheet bg-white mx-auto text-black font-mono leading-tight ${size === "58" ? "w-[58mm] max-w-[58mm] p-2" : "w-[80mm] max-w-[80mm] p-3"} print:border-none print:shadow-none print:p-2 print:m-0`}>
+      <div
+        ref={thermalRef}
+        className={`invoice-sheet thermal-roll bg-white mx-auto text-black font-mono font-medium leading-snug shadow-md print:shadow-none ${
+          roll === 58 ? "w-[58mm] px-[2mm] text-[10px]" : "w-[80mm] px-[3mm] text-[11.5px]"
+        } py-[3mm]`}
+      >
         <style>{`
           @media print {
-            @page {
-              size: ${size === "58" ? "58mm auto" : "80mm auto"};
-              margin: 0;
-            }
+            @page { size: ${roll}mm ${rollMm || 297}mm; margin: 0; }
             html, body {
+              width: ${roll}mm !important;
               background: #ffffff !important;
               color: #000000 !important;
               padding: 0 !important;
@@ -174,92 +215,101 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
               -webkit-print-color-adjust: exact !important;
               print-color-adjust: exact !important;
             }
-            .no-print, .print-hidden, .print\:hidden {
-              display: none !important;
-            }
-            .invoice-sheet {
+            .no-print, .print-hidden, .print\:hidden { display: none !important; }
+            .invoice-sheet.thermal-roll {
               border: none !important;
               box-shadow: none !important;
-              max-width: ${size === "58" ? "58mm" : "80mm"} !important;
-              width: ${size === "58" ? "58mm" : "80mm"} !important;
-              padding: 2mm 3mm !important;
-              margin: 0 auto !important;
+              width: ${roll}mm !important;
+              max-width: ${roll}mm !important;
+              margin: 0 !important;
+              padding: 3mm ${roll === 58 ? 2 : 3}mm !important;
             }
           }
         `}</style>
-        {/* Thermal Receipt Layout */}
-        {(() => {
-          const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-          const dash = "border-t border-dashed border-black/70";
-          const itemCount = receiptItems.reduce((n, it) => n + Number(it.quantity ?? (it as any).qty ?? 1), 0);
-          const when = new Date(order.created_at || new Date());
-          const dateLine = `${when.getDate()}/${when.getMonth() + 1}/${when.getFullYear()}, ${when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase()}`;
-          const row = (label: React.ReactNode, value: React.ReactNode, cls = "") => (
-            <div className={`flex justify-between gap-2 ${cls}`}>
-              <span className="min-w-0 break-words">{label}</span>
-              <span className="shrink-0 whitespace-nowrap tabular-nums">{value}</span>
-            </div>
-          );
-          return (
-            <div className="text-[11px] leading-snug">
-              <div className="text-center pb-2">
-                <PrintLogo
-                  className="mx-auto mb-1.5 block h-auto max-h-[22mm] w-[78%] object-contain"
-                  fallback={<h1 className="text-lg font-bold uppercase tracking-tight">{BRAND_EN}</h1>}
-                />
-                {BRAND_ADDRESS && <p className="text-[10.5px] font-bold leading-tight">{BRAND_ADDRESS}</p>}
-                <p className="text-[10.5px] font-bold leading-tight">
-                  {[BRAND_PHONE_DISPLAY && `Ph: ${BRAND_PHONE_DISPLAY}`, BRAND_EMAIL].filter(Boolean).join(" · ")}
-                </p>
-                {isGst && <p className="text-[10px] font-bold">GSTIN: —</p>}
-              </div>
 
-              <div className={`${dash} py-1.5 space-y-0.5`}>
-                {row(<span className="font-bold">{displayInvoiceId}</span>, title === "INVOICE" ? "Counter" : title)}
-                <p>{dateLine}</p>
-                <p>{order.customer_name || "Walk-in customer"}{order.customer_phone ? ` · ${order.customer_phone}` : ""}</p>
-              </div>
+        {/* Shop header */}
+        <div className="text-center">
+          <PrintLogo
+            className="mx-auto mb-1 block h-auto max-h-[20mm] w-[70%] object-contain"
+            fallback={<h1 className="text-[1.5em] font-black uppercase tracking-tight">{BRAND_EN}</h1>}
+          />
+          {BRAND_ADDRESS && <p className="text-[0.92em] leading-tight">{BRAND_ADDRESS}</p>}
+          {BRAND_PHONE_DISPLAY && <p className="text-[0.92em] leading-tight">Ph: {BRAND_PHONE_DISPLAY}</p>}
+          {BRAND_EMAIL && <p className="text-[0.92em] leading-tight break-all">{BRAND_EMAIL}</p>}
+          {isGst && <p className="text-[0.92em] font-bold">GSTIN: —</p>}
+        </div>
 
-              <div className={`${dash} py-1.5 space-y-1`}>
-                {receiptItems.map((item, i) => {
-                  const unitPrice = Number(item.snapshot_price ?? (item as any).price ?? (item as any).rate ?? 0);
-                  const qty = Number(item.quantity ?? (item as any).qty ?? 1);
-                  const name = item.snapshot_name || (item as any).name || (item as any).product_name || "Item";
-                  return (
-                    <div key={i}>
-                      <p className="break-words">{name}</p>
-                      {row(`${qty} × ${money(unitPrice)}`, money(unitPrice * qty))}
-                    </div>
-                  );
-                })}
-              </div>
+        {line}
+        <p className="text-center font-black tracking-[0.2em] text-[1.1em]">{title}</p>
+        {line}
 
-              <div className={`${dash} py-1.5 space-y-0.5`}>
-                {row(`Subtotal (${itemCount})`, money(totals.subtotal))}
-                {totals.manualDiscount > 0 && row(`Discount${totals.discountType === "PERCENT" && totals.discountValue > 0 ? ` (${totals.discountValue}%)` : ""}`, `-${money(totals.manualDiscount)}`)}
-                {totals.couponDiscount > 0 && row(`Coupon${(order as any).coupon_code ? ` ${(order as any).coupon_code}` : ""}`, `-${money(totals.couponDiscount)}`)}
-                {totals.discount > 0 && totals.manualDiscount === 0 && totals.couponDiscount === 0 && row("Discount", `-${money(totals.discount)}`)}
-                {totals.gstAmount > 0 && (
-                  <>
-                    {row(`CGST @ ${totals.gstPercent / 2}%`, money(totals.cgst))}
-                    {row(`SGST @ ${totals.gstPercent / 2}%`, money(totals.sgst))}
-                  </>
-                )}
-                {totals.deliveryFee > 0 && row("Delivery", money(totals.deliveryFee))}
-              </div>
+        {/* Bill details */}
+        {row(`Bill No: ${displayInvoiceId}`, "")}
+        {row(`Date: ${date}`, time)}
+        <p className="break-words">
+          Name: {order.customer_name?.trim() || "Walk-in"}
+          {order.customer_phone ? ` · ${order.customer_phone}` : ""}
+        </p>
 
-              <div className={`${dash} py-1.5 space-y-0.5`}>
-                {row(totals.gstAmount > 0 ? (totals.taxMode === "exclusive" ? "TOTAL (GST added)" : "TOTAL (incl. GST)") : "TOTAL", money(totals.grandTotal), "text-[14px] font-bold")}
-                {payRows.map((r, i) => (
-                  <div key={i}>{row(r.label, r.value, r.strong ? "font-bold" : "")}</div>
-                ))}
-                {upiViaOf(order) && <p className="text-[10px]">via {upiViaOf(order)}</p>}
-              </div>
+        {line}
+        {/* Item table */}
+        <table className="w-full table-fixed border-collapse">
+          <colgroup>
+            <col />
+            <col className={roll === 58 ? "w-[4ch]" : "w-[5ch]"} />
+            <col className={roll === 58 ? "w-[8ch]" : "w-[10ch]"} />
+            <col className={roll === 58 ? "w-[9ch]" : "w-[11ch]"} />
+          </colgroup>
+          <thead>
+            <tr className="font-black">
+              <th className="text-left font-black">Item</th>
+              <th className="text-center font-black">Qty</th>
+              <th className="text-right font-black">Rate</th>
+              <th className="text-right font-black">Amount</th>
+            </tr>
+            <tr><td colSpan={4}>{line}</td></tr>
+          </thead>
+          <tbody>
+            {lines.map((l, i) => (
+              <tr key={i} className="align-top">
+                <td className="break-words pr-1 py-0.5">{l.name}</td>
+                <td className="text-center tabular-nums py-0.5">{l.qty}</td>
+                <td className="text-right tabular-nums py-0.5">{num(l.unitPrice)}</td>
+                <td className="text-right tabular-nums py-0.5">{num(l.unitPrice * l.qty)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {line}
+        {row(`Items: ${lines.length}   Qty: ${itemCount}`, money(totals.subtotal))}
+        {totals.manualDiscount > 0 && row(`Discount${totals.discountType === "PERCENT" && totals.discountValue > 0 ? ` (${totals.discountValue}%)` : ""}`, `-${money(totals.manualDiscount)}`)}
+        {totals.couponDiscount > 0 && row(`Coupon${(order as any).coupon_code ? ` ${(order as any).coupon_code}` : ""}`, `-${money(totals.couponDiscount)}`)}
+        {totals.discount > 0 && totals.manualDiscount === 0 && totals.couponDiscount === 0 && row("Discount", `-${money(totals.discount)}`)}
+        {totals.gstAmount > 0 && (
+          <>
+            {row(`CGST @ ${totals.gstPercent / 2}%`, money(totals.cgst))}
+            {row(`SGST @ ${totals.gstPercent / 2}%`, money(totals.sgst))}
+          </>
+        )}
+        {totals.deliveryFee > 0 && row("Delivery", money(totals.deliveryFee))}
 
-              <p className={`${dash} pt-2 text-center`}>thank you — come again</p>
-            </div>
-          );
-        })()}
+        {dbl}
+        {row(totals.gstAmount > 0 ? (totals.taxMode === "exclusive" ? "TOTAL (GST added)" : "TOTAL (incl. GST)") : "TOTAL", money(totals.grandTotal), "text-[1.35em] font-black")}
+        {dbl}
+
+        {/* Payment */}
+        <div className="space-y-0.5">
+          {payRows.map((r, i) => (
+            <div key={i}>{row(r.label, r.value, r.strong ? "font-black" : "")}</div>
+          ))}
+          {upiViaOf(order) && <p>via {upiViaOf(order)}</p>}
+        </div>
+
+        {line}
+        <div className="text-center">
+          <p className="font-bold">thank you — come again</p>
+        </div>
+        <p className="text-center mt-1">* * *</p>
       </div>
     );
   }

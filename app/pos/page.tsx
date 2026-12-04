@@ -1446,6 +1446,15 @@ export default function POSBilling() {
     if (!on) setNewCatStock(variantStockTotal || Number(newCatStock) || 0);
   };
 
+  // With variants on, a product-level price / cost / alert is only a fallback; it is unused once every variant has its own.
+  const variantFieldUnused = (k: "price" | "cost" | "alert") => {
+    const named = newCatVariants.filter((v) => v.name.trim());
+    return (
+      newCatHasVariants &&
+      named.length > 0 &&
+      named.every((v) => (k === "alert" ? Number(v.alert) > 0 : String(v[k]).trim() !== ""))
+    );
+  };
   const updateVariantDraft = (id: string, patch: Partial<VariantDraft>) =>
     setNewCatVariants((prev) =>
       prev.map((v) => (v.id === id ? { ...v, ...patch } : v)),
@@ -4122,16 +4131,16 @@ export default function POSBilling() {
 
               {/* 2. Pricing & stock */}
               <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
-                {section("2", "Pricing & Stock", "Cost price is for your records only — never used in billing")}
+                {section("2", "Pricing & Stock", newCatHasVariants ? "With variants these are defaults: used for any size / colour left blank" : "Cost price is for your records only — never used in billing")}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div>
+                  <div className={variantFieldUnused("price") ? "opacity-40 transition-opacity" : "transition-opacity"}>
                     <label className={pfLabel}>
-                      Selling Price (₹) <span className="text-[#DC2626]">*</span>
+                      {newCatHasVariants ? "Default Price (₹)" : <>Selling Price (₹) <span className="text-[#DC2626]">*</span></>}
                     </label>
                     {numInput(newCatPrice, setNewCatPrice, { float: true })}
                   </div>
-                  <div>
-                    <label className={pfLabel}>Cost Price (₹)</label>
+                  <div className={variantFieldUnused("cost") ? "opacity-40 transition-opacity" : "transition-opacity"}>
+                    <label className={pfLabel}>{newCatHasVariants ? "Default Cost (₹)" : "Cost Price (₹)"}</label>
                     {numInput(newCatCost, setNewCatCost, { float: true })}
                   </div>
                   <div>
@@ -4145,13 +4154,15 @@ export default function POSBilling() {
                       numInput(newCatStock, setNewCatStock)
                     )}
                   </div>
-                  <div>
-                    <label className={pfLabel}>Low Stock Alert</label>
+                  <div className={variantFieldUnused("alert") ? "opacity-40 transition-opacity" : "transition-opacity"}>
+                    <label className={pfLabel}>{newCatHasVariants ? "Default Alert" : "Low Stock Alert"}</label>
                     {numInput(newCatLowStock, setNewCatLowStock, { placeholder: String(shopPrefs.defaultStockLimit || 0) })}
                   </div>
                 </div>
                 <p className={pfHint}>
-                  Low stock alert warns you in Inventory when stock falls to this level{shopPrefs.defaultStockLimit > 0 ? ` (0 uses the default of ${shopPrefs.defaultStockLimit})` : ""}.
+                  {newCatHasVariants
+                    ? "Stock is the total of all variants. A faded box is not used because every variant has its own value."
+                    : `Low stock alert warns you in Inventory when stock falls to this level${shopPrefs.defaultStockLimit > 0 ? ` (0 uses the default of ${shopPrefs.defaultStockLimit})` : ""}.`}
                 </p>
               </section>
 
@@ -4173,7 +4184,7 @@ export default function POSBilling() {
                 {newCatHasVariants && (
                   <div className="space-y-3">
                     <div className="rounded-xl border border-black/5 bg-[#FCFBF7] p-3 space-y-2">
-                      <div className="hidden sm:grid grid-cols-[1.3fr_1.4fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 px-1">
+                      <div className="hidden sm:grid grid-cols-[1.2fr_1.6fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 px-1">
                         {["Variant", "Barcode", "Price (₹)", "Cost (₹)", "Stock", "Low Stock Alert"].map((h) => (
                           <span key={h} className="text-[9px] font-black text-black uppercase tracking-wider">
                             {h}
@@ -4189,7 +4200,7 @@ export default function POSBilling() {
                         return (
                           <div
                             key={v.id}
-                            className="grid grid-cols-2 sm:grid-cols-[1.3fr_1.4fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 items-center"
+                            className="grid grid-cols-2 sm:grid-cols-[1.2fr_1.6fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 items-center"
                           >
                             <input
                               type="text"
@@ -4199,12 +4210,12 @@ export default function POSBilling() {
                               value={v.name}
                               onChange={(e) => updateVariantDraft(v.id, { name: e.target.value })}
                             />
-                            <div className="relative col-span-2 sm:col-span-1">
+                            <div className="flex items-center gap-1.5 col-span-2 sm:col-span-1 min-w-0">
                               <input
                                 type="text"
                                 placeholder="Scan / generate"
                                 aria-label="Variant barcode"
-                                className={`${pfInput} font-mono pr-9 uppercase placeholder:normal-case placeholder:font-sans`}
+                                className={`${pfInput} min-w-0 flex-1 font-mono uppercase placeholder:normal-case placeholder:font-sans`}
                                 value={v.barcode}
                                 onChange={(e) => updateVariantDraft(v.id, { barcode: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "") })}
                               />
@@ -4213,7 +4224,7 @@ export default function POSBilling() {
                                 onClick={() => updateVariantDraft(v.id, { barcode: generateItemCode() })}
                                 title="Generate a new barcode"
                                 aria-label="Generate barcode"
-                                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-md bg-[#D4AF37]/15 text-[#8A6A1E] hover:bg-[#D4AF37]/30 transition-colors cursor-pointer"
+                                className="w-10 self-stretch shrink-0 flex items-center justify-center rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
                               >
                                 <ScanBarcode className="w-3.5 h-3.5" />
                               </button>
