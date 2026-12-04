@@ -252,7 +252,7 @@ export default function AdminAnalyticsPage() {
     <div className="min-h-screen bg-white text-[#111111] font-sans p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-shop/20 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#D4AF37]/20 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
@@ -282,13 +282,13 @@ export default function AdminAnalyticsPage() {
             </button>
             <button
               onClick={() => exportProductsExcel("filtered")}
-              className="px-3 py-2 bg-white hover:bg-shop/5 text-shop text-xs font-bold rounded-xl border border-shop cursor-pointer"
+              className="px-3 py-2 bg-white hover:bg-[#D4AF37]/5 text-shop text-xs font-bold rounded-xl border border-[#A88426] cursor-pointer"
             >
               Products Excel (Filtered)
             </button>
             <button
               onClick={() => exportProductsExcel("all")}
-              className="px-3 py-2 bg-white hover:bg-shop/5 text-shop text-xs font-bold rounded-xl border border-shop cursor-pointer"
+              className="px-3 py-2 bg-white hover:bg-[#D4AF37]/5 text-shop text-xs font-bold rounded-xl border border-[#A88426] cursor-pointer"
             >
               Products Excel (All)
             </button>
@@ -336,7 +336,7 @@ export default function AdminAnalyticsPage() {
                   onClick={() => setPeriod(p)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     period === p
-                      ? "bg-shop text-white shadow-xs"
+                      ? "bg-[#A88426] text-white shadow-xs"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
@@ -561,7 +561,7 @@ export default function AdminAnalyticsPage() {
                   <div
                     style={{ height: `${Math.max(pct, 4)}%` }}
                     className={`w-full rounded-t-md transition-all ${
-                      rev > 0 ? "bg-shop group-hover:brightness-90" : "bg-gray-100"
+                      rev > 0 ? "bg-[#A88426] group-hover:brightness-90" : "bg-gray-100"
                     }`}
                   />
                   <span className="text-[10px] font-semibold text-gray-400 group-hover:text-gray-900">

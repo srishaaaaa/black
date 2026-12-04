@@ -367,7 +367,7 @@ export default function AdminOutstandingCreditsPage() {
       />
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-shop/20 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#D4AF37]/20 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
@@ -403,7 +403,7 @@ export default function AdminOutstandingCreditsPage() {
             </Link>
             <Link
               href="/admin/analytics"
-              className="px-3.5 py-2 bg-shop hover:bg-[#D4AF37] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-[#A88426] hover:bg-[#D4AF37] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               Analytics
             </Link>
@@ -544,7 +544,7 @@ export default function AdminOutstandingCreditsPage() {
               placeholder="Search invoice, name, phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-shop"
+              className="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
         </div>
@@ -625,7 +625,7 @@ export default function AdminOutstandingCreditsPage() {
                                 type="date"
                                 value={dueDateVal ? dueDateVal.slice(0, 10) : ""}
                                 onChange={(e) => handleUpdateDueDate(ord.id, e.target.value)}
-                                className="text-[11px] font-semibold text-gray-800 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-shop cursor-pointer"
+                                className="text-[11px] font-semibold text-gray-800 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#D4AF37] cursor-pointer"
                               />
                               <div>
                                 <span

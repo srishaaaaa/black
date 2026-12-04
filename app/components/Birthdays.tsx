@@ -82,7 +82,7 @@ const fillTemplate = (tpl: string, name: string, offer: string) =>
     .replace(/\{phone\}/g, BRAND_PHONE_DISPLAY)
     .replace(/\{instagram\}/g, BRAND_INSTAGRAM);
 
-const selectCls = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none focus:border-shop focus:ring-2 focus:ring-shop/15';
+const selectCls = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15';
 const chip = (on: boolean) =>
   `rounded-xl border px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${on ? 'border-[#A88426] bg-[#A88426] text-white' : 'border-black/10 bg-white text-black hover:bg-[#8A6A1E]/5'}`;
 
@@ -92,7 +92,7 @@ function RangePicker({ preset, setPreset, from, setFrom, to, setTo }: {
   from: Partial<MD>; setFrom: (v: Partial<MD>) => void;
   to: Partial<MD>; setTo: (v: Partial<MD>) => void;
 }) {
-  const miniSel = 'rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[11px] font-bold text-black outline-none focus:border-shop cursor-pointer';
+  const miniSel = 'rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[11px] font-bold text-black outline-none focus:border-[#D4AF37] cursor-pointer';
   const sel = (label: string, v: Partial<MD>, set: (v: Partial<MD>) => void) => (
     <label className="flex items-center gap-1.5">
       <span className="text-[9px] font-black uppercase tracking-wider text-black">{label}:</span>
@@ -524,7 +524,7 @@ export default function Birthdays() {
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
               <input value={noneSearch} onChange={e => setNoneSearch(e.target.value)} placeholder="Search name or number..."
-                className="w-60 rounded-xl border border-black/10 py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-shop focus:ring-2 focus:ring-shop/15" />
+                className="w-60 rounded-xl border border-black/10 py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15" />
             </div>
           </div>
           <div className="max-h-[36rem] divide-y divide-black/5 overflow-y-auto">

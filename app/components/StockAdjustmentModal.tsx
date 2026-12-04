@@ -184,7 +184,7 @@ export default function StockAdjustmentModal({
                     onClick={() => setVariantId(v.id)}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                       v.id === variantId
-                        ? 'border-shop bg-shop text-white'
+                        ? 'border-[#A88426] bg-[#A88426] text-white'
                         : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                     }`}
                   >
@@ -246,7 +246,7 @@ export default function StockAdjustmentModal({
                 type="number"
                 min="0"
                 inputMode="numeric"
-                className="flex-1 min-w-0 h-11 bg-white border border-black/10 focus:border-shop focus:ring-2 focus:ring-shop/15 rounded-xl text-center text-lg font-black text-black outline-none"
+                className="flex-1 min-w-0 h-11 bg-white border border-black/10 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15 rounded-xl text-center text-lg font-black text-black outline-none"
                 placeholder={isSet ? String(currentStock) : '0'}
                 value={qty}
                 onWheel={(e) => e.currentTarget.blur()}
@@ -304,7 +304,7 @@ export default function StockAdjustmentModal({
             </label>
             <input
               type="text"
-              className="w-full bg-white border border-black/10 focus:border-shop focus:ring-2 focus:ring-shop/15 rounded-xl px-3 py-2.5 text-xs font-semibold text-black outline-none placeholder:font-medium placeholder:text-gray-400"
+              className="w-full bg-white border border-black/10 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15 rounded-xl px-3 py-2.5 text-xs font-semibold text-black outline-none placeholder:font-medium placeholder:text-gray-400"
               placeholder={active.placeholder}
               value={reason}
               onChange={(e) => setReason(e.target.value)}

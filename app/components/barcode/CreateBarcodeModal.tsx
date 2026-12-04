@@ -1080,7 +1080,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                   type="checkbox"
                   checked={updateStock}
                   onChange={(e) => setUpdateStock(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded border-gray-300 text-shop focus:ring-shop cursor-pointer"
+                  className="w-3.5 h-3.5 rounded border-gray-300 text-shop focus:ring-[#D4AF37] cursor-pointer"
                 />
                 <span className="text-[11px] font-medium text-gray-700 select-none hidden sm:inline">
                   Update Stock

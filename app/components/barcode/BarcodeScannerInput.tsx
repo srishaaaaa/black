@@ -382,24 +382,24 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseCamera()
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-shop/80 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
         >
-          <div className="bg-gradient-to-br from-shop to-[#000000] rounded-3xl max-w-md w-full border border-shop shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 text-white">
-            <div className="px-5 py-4 border-b border-[#C9A063]/40 flex items-center justify-between">
+          <div className="bg-white rounded-2xl max-w-md w-full border border-black/10 shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 text-black">
+            <div className="px-5 py-4 border-b border-[#D4AF37]/30 flex items-center justify-between bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF]">
               <div className="flex items-center gap-2">
-                <Camera size={18} className="text-[#F6E3B4]" />
-                <span className="text-base font-serif font-semibold tracking-normal text-white">Camera Barcode Scanner</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Camera size={17} /></span>
+                <span className="text-base font-black tracking-tight text-black">Camera Barcode Scanner</span>
               </div>
               <button
                 onClick={handleCloseCamera}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                className="w-8 h-8 rounded-xl border border-black/10 bg-white flex items-center justify-center text-black hover:bg-[#A88426] hover:text-white cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="p-4 flex flex-col items-center">
-              <div className="relative w-full aspect-square max-w-[320px] rounded-2xl overflow-hidden border-2 border-shop bg-black">
+              <div className="relative w-full aspect-square max-w-[320px] rounded-2xl overflow-hidden border-2 border-[#D4AF37] bg-black">
                 <video ref={videoRef} className="w-full h-full object-cover" />
                 {/* Visual Laser Reticle Guide */}
                 <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 h-0.5 bg-red-500 shadow-[0_0_12px_red] animate-pulse" />
@@ -409,11 +409,11 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
               {/* Camera Switcher if multiple devices */}
               {videoDevices.length > 1 && (
                 <div className="mt-3 flex items-center gap-2 w-full max-w-[320px]">
-                  <SwitchCamera size={15} className="text-[#F6E3B4] shrink-0" />
+                  <SwitchCamera size={15} className="text-[#A88426] shrink-0" />
                   <select
                     value={selectedDeviceId}
                     onChange={(e) => setSelectedDeviceId(e.target.value)}
-                    className="w-full bg-[#1F1F1F] border border-gray-700 text-xs font-medium text-white rounded-lg px-2 py-1.5 outline-none focus:border-shop"
+                    className="w-full bg-white border border-black/10 text-xs font-semibold text-black rounded-lg px-2 py-1.5 outline-none focus:border-[#D4AF37]"
                   >
                     {videoDevices.map((d) => (
                       <option key={d.deviceId} value={d.deviceId}>
@@ -424,7 +424,7 @@ export const BarcodeScannerInput: React.FC<BarcodeScannerInputProps> = ({
                 </div>
               )}
 
-              <p className="text-xs text-[#F6E3B4] mt-3 text-center font-medium">
+              <p className="text-xs text-black/55 mt-3 text-center font-semibold">
                 Align the red line with the barcode sticker on the product
               </p>
             </div>

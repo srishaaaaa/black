@@ -48,7 +48,7 @@ export default function SettledBillPopup({ order, onClose, onView, onPrint }: Pr
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-black tracking-tight">Bill Generated</h1>
-              <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${isGst ? "bg-shop/10 text-shop" : "bg-black/5 text-[#111827]"}`}>
+              <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${isGst ? "bg-[#D4AF37]/10 text-shop" : "bg-black/5 text-[#111827]"}`}>
                 {isGst ? "GST" : "Non-GST"}
               </span>
             </div>
@@ -116,7 +116,7 @@ export default function SettledBillPopup({ order, onClose, onView, onPrint }: Pr
           <button onClick={sendWhatsApp} className="bg-[#10B981] hover:bg-[#059669] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
             WhatsApp Invoice
           </button>
-          <button onClick={onClose} className="bg-black hover:bg-black/80 text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+          <button onClick={onClose} className="bg-[#A88426] hover:bg-[#8A6A1E] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
             <Plus className="w-3.5 h-3.5" /> Done
           </button>
         </div>
