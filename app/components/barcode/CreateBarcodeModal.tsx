@@ -375,6 +375,9 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     const priceFontSize = isSmall ? '8pt' : isLarge ? '12pt' : '9.5pt'
     const stickerPadding = isSmall ? '0.6mm 1.2mm' : '1.0mm 1.6mm'
 
+    const esc = (t: string) =>
+      t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
     // Generate individual sticker cards HTML with pre-rendered SVGs
     const allStickers: string[] = []
     selectedItems.forEach((item) => {
@@ -390,17 +393,25 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
         displayValue: true,
       })
       for (let i = 0; i < count; i++) {
+        // Print exactly what is in the queue row's boxes (header, line 1-4), as edited.
+        const header = esc(item.header.trim() || BRAND_EN)
+        const title = esc(item.line1.trim() || fullTitle)
+        const tag = esc(item.line2.trim())
+        const price = esc(item.line3.trim() || `₹${item.price}`)
+        const extra = esc(item.line4.trim())
+        const showFooter = Boolean(tag) || settings.showSalePrice
         allStickers.push(`
           <div class="label-sticker">
-            ${settings.showCompanyName ? `<div class="header">${item.header || BRAND_EN}</div>` : ''}
-            ${settings.showItemName ? `<div class="prod-title">${fullTitle}</div>` : ''}
+            ${settings.showCompanyName ? `<div class="header">${header}</div>` : ''}
+            ${settings.showItemName ? `<div class="prod-title">${title}</div>` : ''}
             <div class="barcode-box">
               ${svgMarkup}
             </div>
-            <div class="footer">
-              <span>${item.line2 ? `<span class="tag">${item.line2}</span>` : `<span class="tag">${BRAND_EN.toUpperCase()}</span>`}</span>
-              ${settings.showSalePrice ? `<span class="price">₹${item.price}</span>` : ''}
-            </div>
+            ${showFooter ? `<div class="footer${tag && settings.showSalePrice ? '' : ' single'}">
+              ${tag ? `<span class="tag">${tag}</span>` : ''}
+              ${settings.showSalePrice ? `<span class="price">${price}</span>` : ''}
+            </div>` : ''}
+            ${extra ? `<div class="extra">${extra}</div>` : ''}
           </div>
         `)
       }
@@ -547,14 +558,36 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
               line-height: 1;
               flex-shrink: 0;
             }
+            .footer.single {
+              justify-content: center;
+            }
+            .extra {
+              font-size: ${tagFontSize};
+              font-weight: 600;
+              color: #444;
+              line-height: 1.1;
+              margin-top: 0.3mm;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              max-width: 98%;
+              flex-shrink: 0;
+            }
             .tag {
               font-size: ${tagFontSize};
               font-weight: 700;
               color: #444;
+              min-width: 0;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              margin-right: 1mm;
             }
             .price {
               font-size: ${priceFontSize};
               font-weight: 900;
+              white-space: nowrap;
+              flex-shrink: 0;
               color: #000;
             }
           </style>
