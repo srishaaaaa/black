@@ -85,8 +85,8 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
   const [rows, setRows] = useState<StockMovementRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState<Range>('all');
-  const [from, setFrom] = useState(today());
-  const [to, setTo] = useState(today());
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | MoveType>('ALL');
 
@@ -112,8 +112,9 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
 
   const inRange = useMemo(() => {
     if (range === 'custom') {
-      const a = new Date(`${from}T00:00:00`).getTime();
-      const b = new Date(`${to}T23:59:59.999`).getTime();
+      // An empty date means no limit on that side.
+      const a = from ? new Date(`${from}T00:00:00`).getTime() : -Infinity;
+      const b = to ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
       return parsed.filter(r => { const t = new Date(r.created_at).getTime(); return t >= a && t <= b; });
     }
     const start = startOf(range);

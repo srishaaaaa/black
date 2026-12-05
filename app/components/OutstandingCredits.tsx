@@ -164,15 +164,10 @@ export default function OutstandingCredits({
       .sort((a, b) => (b.credit_paid_at || b.created_at || "").localeCompare(a.credit_paid_at || a.created_at || ""));
   }, [effectiveOrders]);
 
+  // Period pills filter by their own range; the From / To boxes stay empty (dd-mm-yyyy) until a date is picked.
   const applyDatePreset = (preset: DatePreset) => {
-    if (preset === "today" || preset === "week" || preset === "month" || preset === "year") {
-      const { from, to } = getPresetRange(preset);
-      setFromDate(from);
-      setToDate(to);
-    } else {
-      setFromDate("");
-      setToDate("");
-    }
+    setFromDate("");
+    setToDate("");
     setDatePreset(preset);
   };
 
@@ -189,10 +184,14 @@ export default function OutstandingCredits({
   };
 
   const matchesDate = (o: OrderWithRelations) => {
-    if (!fromDate && !toDate) return true;
+    const range =
+      datePreset === "today" || datePreset === "week" || datePreset === "month" || datePreset === "year"
+        ? getPresetRange(datePreset)
+        : { from: fromDate, to: toDate };
+    if (!range.from && !range.to) return true;
     const saleDateStr = (o.bill_date || o.created_at || "").split("T")[0];
-    if (fromDate && saleDateStr < fromDate) return false;
-    if (toDate && saleDateStr > toDate) return false;
+    if (range.from && saleDateStr < range.from) return false;
+    if (range.to && saleDateStr > range.to) return false;
     return true;
   };
 
@@ -204,11 +203,11 @@ export default function OutstandingCredits({
         ...o,
         daysOverdue: toDaysOverdue(o.credit_due_date),
       }));
-  }, [allOutstanding, search, searchName, searchPhone, fromDate, toDate]);
+  }, [allOutstanding, search, searchName, searchPhone, fromDate, toDate, datePreset]);
 
   const filteredHistory = useMemo(() => {
     return allHistory.filter((o) => matchesSearch(o, search)).filter(matchesDate);
-  }, [allHistory, search, searchName, searchPhone, fromDate, toDate]);
+  }, [allHistory, search, searchName, searchPhone, fromDate, toDate, datePreset]);
 
   // Metric KPI Cards Calculation (respects active date/period filters)
   const totalReceived = useMemo(() => {

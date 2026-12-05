@@ -608,12 +608,8 @@ export default function POSBilling() {
   const [analyticsPeriod, setAnalyticsPeriod] = useState<
     "all" | "today" | "week" | "month" | "year" | "custom"
   >("all");
-  const [analyticsStartDate, setAnalyticsStartDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
-  const [analyticsEndDate, setAnalyticsEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
+  const [analyticsStartDate, setAnalyticsStartDate] = useState<string>("");
+  const [analyticsEndDate, setAnalyticsEndDate] = useState<string>("");
   const [analyticsSubTab, setAnalyticsSubTab] = useState<
     "revenue" | "today" | "products" | "coupons"
   >("revenue");
@@ -702,12 +698,8 @@ export default function POSBilling() {
   const [expensePeriod, setExpensePeriod] = useState<
     "all" | "today" | "week" | "month" | "year" | "custom"
   >("month");
-  const [expenseStartDate, setExpenseStartDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
-  const [expenseEndDate, setExpenseEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
+  const [expenseStartDate, setExpenseStartDate] = useState<string>("");
+  const [expenseEndDate, setExpenseEndDate] = useState<string>("");
   const [expenseCategoryFilter, setExpenseCategoryFilter] = useState<string>("ALL");
   // Expense categories are managed from the Expense Tracker (Manage Categories)
   const [expenseCategoryList, setExpenseCategoryList] = useState<string[]>([...DEFAULT_EXPENSE_CATEGORIES]);
@@ -1086,12 +1078,8 @@ export default function POSBilling() {
   const [historyPeriod, setHistoryPeriod] = useState<
     "all" | "today" | "week" | "month" | "year" | "custom"
   >("all");
-  const [historyStartDate, setHistoryStartDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
-  const [historyEndDate, setHistoryEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
+  const [historyStartDate, setHistoryStartDate] = useState<string>("");
+  const [historyEndDate, setHistoryEndDate] = useState<string>("");
   const deferredOrderSearchId = React.useDeferredValue(orderSearchId);
   const deferredOrderSearchName = React.useDeferredValue(orderSearchName);
   const deferredOrderSearchPhone = React.useDeferredValue(orderSearchPhone);
@@ -1102,8 +1090,8 @@ export default function POSBilling() {
   const [advPeriod, setAdvPeriod] = useState<
     "all" | "today" | "week" | "month" | "year" | "custom"
   >("all");
-  const [advStartDate, setAdvStartDate] = useState<string>(() => localToday());
-  const [advEndDate, setAdvEndDate] = useState<string>(() => localToday());
+  const [advStartDate, setAdvStartDate] = useState<string>("");
+  const [advEndDate, setAdvEndDate] = useState<string>("");
 
   const [selectedCoupon, setSelectedCoupon] = useState<string>("none");
   const coupons = [
@@ -6454,8 +6442,8 @@ export default function POSBilling() {
                         key={p}
                         onClick={() => {
                           setAdvPeriod(p);
-                          setAdvStartDate(localToday());
-                          setAdvEndDate(localToday());
+                          setAdvStartDate("");
+                          setAdvEndDate("");
                         }}
                         className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                           active ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
@@ -8451,8 +8439,8 @@ export default function POSBilling() {
                       key={key}
                       onClick={() => {
                         setExpensePeriod(key);
-                        setExpenseStartDate(localToday());
-                        setExpenseEndDate(localToday());
+                        setExpenseStartDate("");
+                        setExpenseEndDate("");
                       }}
                       className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                         expensePeriod === key ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
