@@ -107,13 +107,13 @@ export default function SettledBillPopup({ order, onClose, onView, onPrint }: Pr
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button onClick={() => onPrint?.(order)} className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+          <button onClick={() => onPrint?.(order)} className="bg-white border border-gray-300 hover:bg-gray-50 text-black h-11 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer">
             <Printer className="w-3.5 h-3.5 text-shop" /> Print Receipt
           </button>
-          <button onClick={sendWhatsApp} className="bg-[#10B981] hover:bg-[#059669] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+          <button onClick={sendWhatsApp} className="bg-[#10B981] hover:bg-[#059669] text-white h-11 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer">
             WhatsApp Invoice
           </button>
-          <button onClick={onClose} className="bg-[#A88426] hover:bg-[#8A6A1E] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+          <button onClick={onClose} className="bg-[#A88426] hover:bg-[#8A6A1E] text-white h-11 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer">
             <Plus className="w-3.5 h-3.5" /> Done
           </button>
         </div>

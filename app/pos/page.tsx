@@ -4822,27 +4822,17 @@ export default function POSBilling() {
               </div>
 
               {/* Action Buttons Bar */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   onClick={() => setPrintModalData({ id: completedBillData.id, type: "invoice" })}
-                  className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                  className="bg-white border border-gray-300 hover:bg-gray-50 text-black h-11 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5 text-shop" />
                   Print Receipt
                 </button>
                 <button
-                  onClick={() => {
-                    setActiveInvoiceData(completedBillData);
-                    setActiveInvoiceId(completedBillData.id);
-                  }}
-                  className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5 text-shop" />
-                  View
-                </button>
-                <button
                   onClick={() => resendWhatsApp(completedBillData)}
-                  className="bg-[#10B981] hover:bg-[#059669] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                  className="bg-[#10B981] hover:bg-[#059669] text-white h-11 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                 >
                   <svg
                     className="w-3.5 h-3.5"
@@ -4858,7 +4848,7 @@ export default function POSBilling() {
                     setCompletedBillData(null);
                     setActiveTab("billing");
                   }}
-                  className="bg-[#A88426] hover:bg-[#8A6A1E] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                  className="bg-[#A88426] hover:bg-[#8A6A1E] text-white h-11 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   New Sale
