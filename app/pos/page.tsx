@@ -1694,6 +1694,22 @@ export default function POSBilling() {
       return lim > 0 && v.stock <= lim;
     });
 
+  // Money figures for a product: with variants they come from each size / colour, not the product row.
+  const variantPrice = (p: CatalogItem, v: ProductVariant) => Number(v.price ?? p.price ?? 0);
+  const variantCost = (p: CatalogItem, v: ProductVariant) => Number(v.cost ?? p.purchasePrice ?? 0);
+  const productStockValue = (p: CatalogItem) =>
+    p.variants && p.variants.length > 0
+      ? p.variants.reduce((n, v) => n + Math.max(0, v.stock) * variantPrice(p, v), 0)
+      : Math.max(0, Number(p.stockQuantity ?? 0)) * Number(p.price ?? 0);
+  const productRange = (p: CatalogItem, kind: "price" | "cost") => {
+    if (!p.variants || p.variants.length === 0) {
+      const n = Number(kind === "price" ? p.price ?? 0 : p.purchasePrice ?? 0);
+      return { min: n, max: n };
+    }
+    const list = p.variants.map((v) => (kind === "price" ? variantPrice(p, v) : variantCost(p, v)));
+    return { min: Math.min(...list), max: Math.max(...list) };
+  };
+
   const lowStockItems = useMemo(() => {
     if (alarmDismissed || !shopPrefs.lowStockAlarm) return [];
     return catalog
@@ -9064,7 +9080,7 @@ export default function POSBilling() {
         {role === "admin" && activeTab === "inventory" && (() => {
           const stockable = inventoryProducts.filter((p) => p.itemType !== "service");
           const units = stockable.reduce((n, p) => n + Math.max(0, Number(p.stockQuantity ?? 0)), 0);
-          const value = stockable.reduce((n, p) => n + Math.max(0, Number(p.stockQuantity ?? 0)) * Number(p.price ?? 0), 0);
+          const value = stockable.reduce((n, p) => n + productStockValue(p), 0);
           const cards = [
             { label: "Products", value: String(inventoryProducts.length), sub: `${categories.length} categories`, Icon: Boxes, tile: "bg-[#D4AF37]/15 text-[#8A6A1E]" },
             { label: "Units In Stock", value: units.toLocaleString("en-IN"), sub: "Across all products", Icon: Package, tile: "bg-[#DBEAFE] text-[#2563EB]" },
@@ -9319,7 +9335,7 @@ export default function POSBilling() {
                             {(() => {
                               const stock = Number(p.stockQuantity ?? 0);
                               const limit = stockLimitOf(p);
-                              const low = limit > 0 && stock <= limit;
+                              const low = p.variants && p.variants.length > 0 ? variantIsLow(p) : limit > 0 && stock <= limit;
                               const isService = p.itemType === "service";
                               const status = isService
                                 ? { label: "Service", cls: "bg-[#F4F4F5] text-[#52525B] border-black/10" }
@@ -9391,16 +9407,30 @@ export default function POSBilling() {
                                       <span className={`h-2 w-2 rounded-full ${barCls}`} />
                                       {stock}
                                     </span>
-                                    {limit > 0 && <span className="text-[9px] font-semibold text-black/40">Alert at {limit}</span>}
+                                    {limit > 0 && !(p.variants && p.variants.length > 0) && <span className="text-[9px] font-semibold text-black/40">Alert at {limit}</span>}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5 text-right">
-                                <p className="text-sm font-black text-[#A88426]">₹{(p.price ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
-                                <p className="text-[10px] font-bold text-black/45">Cost ₹{Number(p.purchasePrice ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                                {(() => {
+                                  const fmt = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+                                  const short = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+                                  const pr = productRange(p, "price");
+                                  const co = productRange(p, "cost");
+                                  return (
+                                    <>
+                                      <p className="text-sm font-black text-[#A88426] whitespace-nowrap">
+                                        {pr.min === pr.max ? `₹${fmt(pr.min)}` : `₹${short(pr.min)} – ₹${short(pr.max)}`}
+                                      </p>
+                                      <p className="text-[10px] font-bold text-black/45 whitespace-nowrap">
+                                        Cost {co.min === co.max ? `₹${fmt(co.min)}` : `₹${short(co.min)} – ₹${short(co.max)}`}
+                                      </p>
+                                    </>
+                                  );
+                                })()}
                               </td>
                               <td className="px-4 py-3.5 text-right text-sm font-black text-black">
-                                ₹{(Math.max(0, stock) * Number(p.price ?? 0)).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                                ₹{productStockValue(p).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="flex flex-col items-start gap-1">
@@ -9463,67 +9493,73 @@ export default function POSBilling() {
                             </tr>
                               );
                             })()}
-                            {isExpanded && p.variants && p.variants.length > 0 && (
-                              <tr className="bg-[#FCFBF7]">
-                                <td colSpan={7} className="px-4 pb-4 pt-1">
-                                  <div className="ml-4 border-l-2 border-[#D4AF37]/50 pl-4">
-                                    <table className="w-full text-left">
-                                      <thead>
-                                        <tr>
-                                          {["Size / Colour", "Barcode", "Stock", "Price", "Cost", ""].map((h, i) => (
-                                            <th key={i} className={`px-3 py-2 text-[9px] font-black text-black/60 uppercase tracking-wider ${i >= 2 ? "text-right" : ""}`}>{h}</th>
-                                          ))}
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-black/5">
-                                        {p.variants.map((v) => {
-                                          const vLimit = Number(v.lowStockAlert) > 0 ? Number(v.lowStockAlert) : stockLimitOf(p);
-                                          const vLow = vLimit > 0 && v.stock > 0 && v.stock <= vLimit;
-                                          const dot = v.stock <= 0 ? "bg-[#DC2626]" : vLow ? "bg-[#F59E0B]" : "bg-[#16A34A]";
-                                          return (
-                                            <tr key={v.id} className="bg-white/60">
-                                              <td className="px-3 py-2.5 text-xs font-black text-black">{v.name}</td>
-                                              <td className="px-3 py-2.5">
-                                                {v.barcode ? (
-                                                  <span className="font-mono text-[11px] font-bold text-black/70">{v.barcode}</span>
-                                                ) : (
-                                                  <span className="rounded-md bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#92400E]">No barcode</span>
-                                                )}
-                                              </td>
-                                              <td className="px-3 py-2.5 text-right">
-                                                <span className={`inline-flex items-center gap-1.5 text-sm font-black ${v.stock <= 0 ? "text-[#DC2626]" : vLow ? "text-[#B45309]" : "text-black"}`}>
-                                                  <span className={`h-2 w-2 rounded-full ${dot}`} />
-                                                  {v.stock}
-                                                </span>
-                                              </td>
-                                              <td className="px-3 py-2.5 text-right text-xs font-black text-[#A88426]">
-                                                ₹{Number(v.price ?? p.price ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                                              </td>
-                                              <td className="px-3 py-2.5 text-right text-xs font-bold text-black/50">
-                                                ₹{Number(v.cost ?? p.purchasePrice ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                                              </td>
-                                              <td className="px-3 py-2.5 text-right">
-                                                <button
-                                                  onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setBarcodeForProductId(`${p.id}::${v.id}`);
-                                                    setShowBarcodeModal(true);
-                                                  }}
-                                                  title={v.barcode ? `Print labels for the ${v.stock} in stock` : "Create a barcode and print labels"}
-                                                  className="inline-flex items-center gap-1.5 rounded-lg bg-black/5 hover:bg-black/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-black transition-colors cursor-pointer"
-                                                >
-                                                  <ScanBarcode className="w-3.5 h-3.5" /> {v.barcode ? "Print" : "Create"}
-                                                </button>
-                                              </td>
-                                            </tr>
-                                          );
-                                        })}
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </td>
-                              </tr>
-                            )}
+                            {isExpanded && p.variants && p.variants.length > 0 &&
+                              p.variants.map((v, vi) => {
+                                const vPrice = Number(v.price ?? p.price ?? 0);
+                                const vCost = Number(v.cost ?? p.purchasePrice ?? 0);
+                                const vLimit = Number(v.lowStockAlert) > 0 ? Number(v.lowStockAlert) : stockLimitOf(p);
+                                const vLow = vLimit > 0 && v.stock > 0 && v.stock <= vLimit;
+                                const vStatus =
+                                  v.stock <= 0
+                                    ? { label: "Out of Stock", cls: "bg-[#FEE2E2] text-[#B91C1C] border-[#DC2626]/30" }
+                                    : vLow
+                                      ? { label: "Low Stock", cls: "bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/40" }
+                                      : { label: "In Stock", cls: "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40" };
+                                const dot = v.stock <= 0 ? "bg-[#DC2626]" : vLow ? "bg-[#F59E0B]" : "bg-[#16A34A]";
+                                const last = vi === p.variants!.length - 1;
+                                return (
+                                  <tr key={v.id} className="bg-[#FCFBF7]">
+                                    <td className={`px-4 py-2.5 ${last ? "pb-3.5" : ""}`}>
+                                      <div className="flex items-center gap-2.5 pl-3 border-l-2 border-[#D4AF37]/60">
+                                        <div className="min-w-0">
+                                          <p className="truncate text-xs font-black text-black">{v.name}</p>
+                                          {v.barcode ? (
+                                            <p className="truncate font-mono text-[10px] font-bold text-black/45">{v.barcode}</p>
+                                          ) : (
+                                            <span className="mt-0.5 inline-flex items-center gap-1 rounded-md border border-[#F59E0B]/40 bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#92400E]">
+                                              <ScanBarcode className="w-3 h-3" /> Barcode not generated
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <span className="text-[9px] font-black uppercase tracking-wider text-black/35">Variant</span>
+                                    </td>
+                                    <td className="px-4 py-2.5 text-right">
+                                      <div className="flex flex-col items-end">
+                                        <span className={`inline-flex items-center gap-1.5 text-sm font-black ${v.stock <= 0 ? "text-[#DC2626]" : vLow ? "text-[#B45309]" : "text-black"}`}>
+                                          <span className={`h-2 w-2 rounded-full ${dot}`} />
+                                          {v.stock}
+                                        </span>
+                                        {vLimit > 0 && <span className="text-[9px] font-semibold text-black/40">Alert at {vLimit}</span>}
+                                      </div>
+                                    </td>
+                                    <td className="px-4 py-2.5 text-right">
+                                      <p className="text-xs font-black text-[#A88426]">₹{vPrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                                      <p className="text-[10px] font-bold text-black/45">Cost ₹{vCost.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                                    </td>
+                                    <td className="px-4 py-2.5 text-right text-xs font-black text-black">
+                                      ₹{(Math.max(0, v.stock) * vPrice).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <span className={`rounded-lg border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${vStatus.cls}`}>{vStatus.label}</span>
+                                    </td>
+                                    <td className="px-4 py-2.5 text-right">
+                                      <button
+                                        onClick={() => {
+                                          setBarcodeForProductId(`${p.id}::${v.id}`);
+                                          setShowBarcodeModal(true);
+                                        }}
+                                        title={v.barcode ? `Print labels for the ${v.stock} in stock` : "Create a barcode and print labels"}
+                                        className="inline-flex items-center gap-1.5 rounded-lg bg-black/5 hover:bg-black/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-black transition-colors cursor-pointer"
+                                      >
+                                        <ScanBarcode className="w-3.5 h-3.5" /> {v.barcode ? "Print" : "Create"}
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
                           </React.Fragment>
                         );
                       })}
