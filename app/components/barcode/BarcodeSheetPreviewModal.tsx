@@ -153,7 +153,7 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                   const gap = Math.max(1, Math.round(cardHeightPx * 0.012))
                   const textH = [...top, codeLine, ...below].reduce((a, l) => a + lineH(l), 0)
                   const barH = Math.max(18, cardHeightPx - padY * 2 - textH - gap * (top.length + below.length + 1) - 4)
-                  const Line = ({ l }: { l: L }) => (
+                  const renderLine = (l: L) => (
                     <span
                       className={`block w-full truncate text-center ${l.cls}`}
                       style={{ fontSize: `${l.size}px`, lineHeight: `${lineH(l)}px`, height: `${lineH(l)}px` }}
@@ -172,7 +172,7 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                         boxSizing: 'border-box',
                       }}
                     >
-                      {top.map((l) => <Line key={l.key} l={l} />)}
+                      {top.map((l) => <React.Fragment key={l.key}>{renderLine(l)}</React.Fragment>)}
                       <div className="flex w-full flex-col items-center" style={{ marginTop: 2 }}>
                         <div className="flex w-full items-center justify-center overflow-hidden" style={{ height: `${barH}px` }}>
                           <svg
@@ -182,11 +182,11 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                             data-barcode={label.barcodeValue}
                           />
                         </div>
-                        <Line l={codeLine} />
+                        {renderLine(codeLine)}
                       </div>
                       {below.length > 0 && (
                         <div className="flex w-full flex-col items-center" style={{ gap: `${gap}px`, marginTop: 2 }}>
-                          {below.map((l) => <Line key={l.key} l={l} />)}
+                          {below.map((l) => <React.Fragment key={l.key}>{renderLine(l)}</React.Fragment>)}
                         </div>
                       )}
                     </div>

@@ -706,7 +706,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       const textH = [...lines, codeLine, ...below].reduce((a, l) => a + lineH(l), 0)
                       const gapsH = gap * (lines.length + below.length + 1) + 4
                       const barH = Math.max(18, previewHeightPx - padY * 2 - textH - gapsH)
-                      const Line = ({ l }: { l: { key: string; text: string; size: number; cls: string } }) => (
+                      const renderLine = (l: { key: string; text: string; size: number; cls: string }) => (
                         <span
                           className={`block w-full truncate text-center ${l.cls}`}
                           style={{ fontSize: `${l.size}px`, lineHeight: `${lineH(l)}px`, height: `${lineH(l)}px` }}
@@ -726,17 +726,17 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                             boxSizing: 'border-box',
                           }}
                         >
-                          {lines.map((l) => <Line key={l.key} l={l} />)}
+                          {lines.map((l) => <React.Fragment key={l.key}>{renderLine(l)}</React.Fragment>)}
 
                           <div className="flex w-full flex-col items-center" style={{ marginTop: 2 }}>
                             <div className="flex w-full items-center justify-center overflow-hidden" style={{ height: `${barH}px` }}>
                               <svg ref={previewSvgRef} className="block" preserveAspectRatio="none" style={{ width: '88%', height: `${barH}px` }} />
                             </div>
-                            <Line l={codeLine} />
+                            {renderLine(codeLine)}
                           </div>
 
                           <div className="flex w-full flex-col items-center" style={{ gap: `${gap}px`, marginTop: 2 }}>
-                            {below.map((l) => <Line key={l.key} l={l} />)}
+                            {below.map((l) => <React.Fragment key={l.key}>{renderLine(l)}</React.Fragment>)}
                           </div>
                         </div>
                       )
