@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload, Receipt, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload, Receipt, KeyRound, Eye, EyeOff, Bell, Volume2 } from 'lucide-react';
 import {
   BRAND_ADDRESS,
   BRAND_EMAIL,
@@ -282,6 +282,8 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     const errs: Partial<Record<keyof FormState, string>> = {};
     if (!form.ownerName.trim()) errs.ownerName = 'Full name is required';
     if (!form.name.trim()) errs.name = 'Shop name is required';
+    const stockLimit = Number(form.defaultStockLimit);
+    if (!Number.isInteger(stockLimit) || stockLimit < 0) errs.defaultStockLimit = 'Enter a whole number, 0 or more';
 
     const pDigits = digitsOf(form.phone);
     if (!pDigits) errs.phone = 'Phone number is required';
@@ -340,9 +342,9 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           taxMode: form.taxMode,
           gstRate: Number(form.gstRate),
           // Stock alert settings live in Inventory now; keep whatever is set there.
-          lowStockAlarm: getPrefs().lowStockAlarm,
-          alarmSound: getPrefs().alarmSound,
-          defaultStockLimit: getPrefs().defaultStockLimit,
+          lowStockAlarm: form.lowStockAlarm,
+          alarmSound: form.alarmSound,
+          defaultStockLimit: Number(form.defaultStockLimit) || 0,
         };
         savePrefsLocal(prefs); // works on this device straight away
         const prefRes = await saveShopPrefs(prefs);
@@ -396,6 +398,15 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     }
   };
 
+  const testAlarmSound = () => {
+    try {
+      const audio = new Audio('/alarm-buzzer.wav');
+      void audio.play();
+      setTimeout(() => audio.pause(), 2500);
+    } catch {
+      // ignore audio failure
+    }
+  };
 
   return (
     <div className="space-y-5 max-w-[1400px] mx-auto w-full animate-in fade-in duration-200">
@@ -498,12 +509,31 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
-        {/* SHOP ADDRESS */}
+        {/* CONTACT DETAILS */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
-          <Field label="Shop Address" error={errors.address}>
-            <textarea rows={3} className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
-          </Field>
+          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Phone, email and Instagram shown on bills and messages" />
+          <div className="space-y-4">
+            <Field label="Primary Phone Number" error={errors.phone}>
+              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="63812 67329" />
+            </Field>
+            <Field label="Secondary / Shop Contact Number">
+              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.shopContact} onChange={e => set('shopContact', e.target.value)} placeholder="63812 67329" />
+            </Field>
+            <Field label="Email Address" error={errors.email}>
+              <input type="email" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.email} onChange={e => set('email', e.target.value)} placeholder="mrblackmenswear09@gmail.com" />
+            </Field>
+            <Field label="Instagram ID">
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"><AtSign size={16} /></span>
+                <input className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 pl-9" value={form.instagramId} onChange={e => set('instagramId', e.target.value)} placeholder="mr.blackmenswear" autoCapitalize="none" spellCheck={false} />
+              </div>
+            </Field>
+            {form.instagramId.trim() && (
+              <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-bold text-shop hover:underline">
+                Visit Instagram Profile: {instagramLink}
+              </a>
+            )}
+          </div>
         </div>
 
           <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
@@ -603,32 +633,56 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         </div>
 
         <div className="flex flex-col gap-5">
-        {/* CONTACT DETAILS */}
+        {/* SHOP ADDRESS */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Phone, email and Instagram shown on bills and messages" />
-          <div className="space-y-4">
-            <Field label="Primary Phone Number" error={errors.phone}>
-              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="63812 67329" />
-            </Field>
-            <Field label="Secondary / Shop Contact Number">
-              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.shopContact} onChange={e => set('shopContact', e.target.value)} placeholder="63812 67329" />
-            </Field>
-            <Field label="Email Address" error={errors.email}>
-              <input type="email" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.email} onChange={e => set('email', e.target.value)} placeholder="mrblackmenswear09@gmail.com" />
-            </Field>
-            <Field label="Instagram ID">
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"><AtSign size={16} /></span>
-                <input className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 pl-9" value={form.instagramId} onChange={e => set('instagramId', e.target.value)} placeholder="mr.blackmenswear" autoCapitalize="none" spellCheck={false} />
-              </div>
-            </Field>
-            {form.instagramId.trim() && (
-              <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-bold text-shop hover:underline">
-                Visit Instagram Profile: {instagramLink}
-              </a>
-            )}
-          </div>
+          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
+          <Field label="Shop Address" error={errors.address}>
+            <textarea rows={3} className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
+          </Field>
         </div>
+
+        {/* INVENTORY STOCK ALERT */}
+          <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+            <SectionTitle icon={<Bell size={18} />} title="Inventory Stock Alert" hint="Shown only on the Inventory page. A product, or each size of it, alerts when its stock reaches its own “Low Stock Alert” number. Set a default below for products without one." />
+            <div className="space-y-3">
+              {([
+                ['lowStockAlarm', 'Low-stock alarm', 'A pop-up on the Inventory page when a product or size is at or below its alert limit. Turn off to stop the pop-up completely.'],
+                ['alarmSound', 'Alarm sound', 'Beeps on the Inventory page until someone acknowledges the alarm. Turn off for a silent pop-up.'],
+              ] as const).map(([key, title, desc]) => (
+                <div key={key} className="flex items-center justify-between gap-4 rounded-xl border border-black/10 bg-white px-4 py-3">
+                  <div>
+                    <p className="text-xs font-black text-black">{title}</p>
+                    <p className="text-xs font-medium text-gray-500">{desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={form[key]}
+                    onClick={() => set(key, !form[key])}
+                    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${form[key] ? 'bg-[#A88426]' : 'bg-gray-300'}`}
+                  >
+                    <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${form[key] ? 'left-6' : 'left-1'}`} />
+                  </button>
+                </div>
+              ))}
+              <Field label="Default low-stock limit (units)" error={errors.defaultStockLimit}>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]"
+                  value={form.defaultStockLimit}
+                  onChange={e => set('defaultStockLimit', e.target.value)}
+                />
+                <span className="mt-1.5 block text-[11px] font-medium text-gray-500">
+                  Used for products that have no limit of their own. {Number(form.defaultStockLimit) > 0 ? `They alert at ${Number(form.defaultStockLimit)} or fewer.` : '0 means those products never alert.'}
+                </span>
+              </Field>
+              <button type="button" onClick={testAlarmSound} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 hover:bg-gray-50">
+                <Volume2 size={14} /> Test sound
+              </button>
+            </div>
+          </div>
 
         {/* UPI PAYMENTS */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
