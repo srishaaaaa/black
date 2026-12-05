@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload, Receipt, Bell, KeyRound, Volume2, Eye, EyeOff } from 'lucide-react';
+import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette, Upload, Receipt, KeyRound, Eye, EyeOff } from 'lucide-react';
 import {
   BRAND_ADDRESS,
   BRAND_EMAIL,
@@ -300,8 +300,6 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
     const rate = Number(form.gstRate);
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) errs.gstRate = 'Enter a rate from 0 to 100';
-    const stockLimit = Number(form.defaultStockLimit);
-    if (!Number.isInteger(stockLimit) || stockLimit < 0) errs.defaultStockLimit = 'Enter a whole number, 0 or more';
     const q = Number(form.qrMinutes);
     if (!Number.isFinite(q) || q < 1 || q > 60) errs.qrMinutes = 'Enter 1 to 60 minutes';
 
@@ -341,9 +339,10 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           gstDefault: form.gstDefault,
           taxMode: form.taxMode,
           gstRate: Number(form.gstRate),
-          lowStockAlarm: form.lowStockAlarm,
-          alarmSound: form.alarmSound,
-          defaultStockLimit: Number(form.defaultStockLimit) || 0,
+          // Stock alert settings live in Inventory now; keep whatever is set there.
+          lowStockAlarm: getPrefs().lowStockAlarm,
+          alarmSound: getPrefs().alarmSound,
+          defaultStockLimit: getPrefs().defaultStockLimit,
         };
         savePrefsLocal(prefs); // works on this device straight away
         const prefRes = await saveShopPrefs(prefs);
@@ -397,15 +396,6 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     }
   };
 
-  const testAlarmSound = () => {
-    try {
-      const audio = new Audio('/alarm-buzzer.wav');
-      void audio.play();
-      setTimeout(() => audio.pause(), 2500);
-    } catch {
-      // ignore audio failure
-    }
-  };
 
   return (
     <div className="space-y-5 max-w-[1400px] mx-auto w-full animate-in fade-in duration-200">
@@ -508,32 +498,42 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
-        {/* CONTACT DETAILS */}
+        {/* SHOP ADDRESS */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Phone, email and Instagram shown on bills and messages" />
-          <div className="space-y-4">
-            <Field label="Primary Phone Number" error={errors.phone}>
-              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="63812 67329" />
-            </Field>
-            <Field label="Secondary / Shop Contact Number">
-              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.shopContact} onChange={e => set('shopContact', e.target.value)} placeholder="63812 67329" />
-            </Field>
-            <Field label="Email Address" error={errors.email}>
-              <input type="email" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.email} onChange={e => set('email', e.target.value)} placeholder="mrblackmenswear09@gmail.com" />
-            </Field>
-            <Field label="Instagram ID">
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"><AtSign size={16} /></span>
-                <input className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 pl-9" value={form.instagramId} onChange={e => set('instagramId', e.target.value)} placeholder="mr.blackmenswear" autoCapitalize="none" spellCheck={false} />
-              </div>
-            </Field>
-            {form.instagramId.trim() && (
-              <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-bold text-shop hover:underline">
-                Visit Instagram Profile: {instagramLink}
-              </a>
-            )}
-          </div>
+          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
+          <Field label="Shop Address" error={errors.address}>
+            <textarea rows={3} className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
+          </Field>
         </div>
+
+          <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+            <SectionTitle icon={<Receipt size={18} />} title="Billing Defaults" hint="Every new bill starts with these. Staff can still change them on a single bill." />
+            <div className="space-y-5">
+              <div>
+                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Bill Type</span>
+                <div className="flex rounded-xl border border-black/10 bg-white p-1">
+                <button type="button" onClick={() => set('gstDefault', false)} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${!form.gstDefault ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Non-GST Bill</button>
+                <button type="button" onClick={() => set('gstDefault', true)} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${form.gstDefault ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>GST Invoice</button>
+                </div>
+              </div>
+              <div>
+                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">GST Is</span>
+                <div className="flex rounded-xl border border-black/10 bg-white p-1">
+                <button type="button" onClick={() => set('taxMode', 'exclusive')} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${form.taxMode === 'exclusive' ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Exclusive (+GST)</button>
+                <button type="button" onClick={() => set('taxMode', 'inclusive')} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${form.taxMode === 'inclusive' ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Inclusive (Tax Incl.)</button>
+                </div>
+              </div>
+              <Field label="GST Rate (%)" error={errors.gstRate}>
+                <input type="number" min={0} max={100} step="0.5" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]" value={form.gstRate} onChange={e => set('gstRate', e.target.value)} />
+                <span className="mt-1.5 block text-[11px] font-medium text-gray-500">Split equally into CGST and SGST on the bill.</span>
+              </Field>
+              {form.gstDefault && (
+                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
+                  GST is applied automatically to every new bill ({form.taxMode === 'exclusive' ? 'added on top' : 'included in the price'} at {form.gstRate || 0}%).
+                </p>
+              )}
+            </div>
+          </div>
 
         {/* THEME */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
@@ -600,130 +600,35 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             })()}
           </div>
         </div>
-
-        {/* PASSCODES */}
-        <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-          <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
-          <div className="grid grid-cols-1 gap-5">
-            <div className="space-y-4">
-              <div>
-                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Change the passcode for</span>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setPcTarget('staff')} className={`flex-1 rounded-xl border px-3 py-2.5 text-[10px] font-black uppercase tracking-wider transition-colors ${pcTarget === 'staff' ? 'border-[#A88426] bg-[#D4AF37]/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Staff (billing only)</button>
-                  <button type="button" onClick={() => setPcTarget('admin')} className={`flex-1 rounded-xl border px-3 py-2.5 text-[10px] font-black uppercase tracking-wider transition-colors ${pcTarget === 'admin' ? 'border-[#A88426] bg-[#D4AF37]/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Admin (full access)</button>
-                </div>
-              </div>
-              <Field label="Current admin passcode *">
-                <PasswordInput autoComplete="off" value={pcCurrent} onChange={v => { setPcCurrent(v); setPcMsg(null); }} />
-              </Field>
-            </div>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label={`New ${pcTarget} passcode *`}>
-                  <PasswordInput autoComplete="new-password" value={pcNew} onChange={v => { setPcNew(v); setPcMsg(null); }} />
-                </Field>
-                <Field label="Type it again *">
-                  <PasswordInput autoComplete="new-password" value={pcAgain} onChange={v => { setPcAgain(v); setPcMsg(null); }} />
-                </Field>
-              </div>
-              <p className="text-[11px] font-medium text-gray-500">
-                At least 4 characters, no spaces.{pcAgain && pcNew !== pcAgain ? ' The two entries do not match yet.' : ''}
-              </p>
-              <button
-                type="button"
-                onClick={handleChangePasscode}
-                disabled={!pcReady || pcBusy}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#A88426] px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-400"
-              >
-                <KeyRound size={14} /> {pcBusy ? 'Changing…' : `Change ${pcTarget} passcode`}
-              </button>
-              {pcMsg && (
-                <p className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${pcMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>{pcMsg.text}</p>
-              )}
-            </div>
-          </div>
-        </div>
         </div>
 
         <div className="flex flex-col gap-5">
-        {/* SHOP ADDRESS */}
+        {/* CONTACT DETAILS */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
-          <Field label="Shop Address" error={errors.address}>
-            <textarea rows={3} className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.address} onChange={e => set('address', e.target.value)} placeholder="4/2 NGGO Colony main road, Asokapuram, Coimbatore 22" />
-          </Field>
+          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Phone, email and Instagram shown on bills and messages" />
+          <div className="space-y-4">
+            <Field label="Primary Phone Number" error={errors.phone}>
+              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="63812 67329" />
+            </Field>
+            <Field label="Secondary / Shop Contact Number">
+              <input type="tel" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.shopContact} onChange={e => set('shopContact', e.target.value)} placeholder="63812 67329" />
+            </Field>
+            <Field label="Email Address" error={errors.email}>
+              <input type="email" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25" value={form.email} onChange={e => set('email', e.target.value)} placeholder="mrblackmenswear09@gmail.com" />
+            </Field>
+            <Field label="Instagram ID">
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"><AtSign size={16} /></span>
+                <input className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 pl-9" value={form.instagramId} onChange={e => set('instagramId', e.target.value)} placeholder="mr.blackmenswear" autoCapitalize="none" spellCheck={false} />
+              </div>
+            </Field>
+            {form.instagramId.trim() && (
+              <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-bold text-shop hover:underline">
+                Visit Instagram Profile: {instagramLink}
+              </a>
+            )}
+          </div>
         </div>
-
-          <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-            <SectionTitle icon={<Receipt size={18} />} title="Billing Defaults" hint="Every new bill starts with these. Staff can still change them on a single bill." />
-            <div className="space-y-5">
-              <div>
-                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Bill Type</span>
-                <div className="flex rounded-xl border border-black/10 bg-white p-1">
-                <button type="button" onClick={() => set('gstDefault', false)} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${!form.gstDefault ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Non-GST Bill</button>
-                <button type="button" onClick={() => set('gstDefault', true)} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${form.gstDefault ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>GST Invoice</button>
-                </div>
-              </div>
-              <div>
-                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">GST Is</span>
-                <div className="flex rounded-xl border border-black/10 bg-white p-1">
-                <button type="button" onClick={() => set('taxMode', 'exclusive')} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${form.taxMode === 'exclusive' ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Exclusive (+GST)</button>
-                <button type="button" onClick={() => set('taxMode', 'inclusive')} className={`flex-1 rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ${form.taxMode === 'inclusive' ? 'bg-[#A88426] text-white shadow' : 'text-gray-800 hover:bg-gray-50'}`}>Inclusive (Tax Incl.)</button>
-                </div>
-              </div>
-              <Field label="GST Rate (%)" error={errors.gstRate}>
-                <input type="number" min={0} max={100} step="0.5" className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]" value={form.gstRate} onChange={e => set('gstRate', e.target.value)} />
-                <span className="mt-1.5 block text-[11px] font-medium text-gray-500">Split equally into CGST and SGST on the bill.</span>
-              </Field>
-              {form.gstDefault && (
-                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
-                  GST is applied automatically to every new bill ({form.taxMode === 'exclusive' ? 'added on top' : 'included in the price'} at {form.gstRate || 0}%).
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-            <SectionTitle icon={<Bell size={18} />} title="Inventory Stock Alert" hint="A product alerts when its stock reaches its own “Low Stock Alert” number in Inventory. Set a default below for products without one." />
-            <div className="space-y-3">
-              {([
-                ['lowStockAlarm', 'Low-stock alarm', 'A pop-up on every screen when a product is at or below its alert limit. Acknowledging it keeps it quiet until another product runs low.'],
-                ['alarmSound', 'Alarm sound', 'Beeps every few seconds until someone acknowledges the alarm.'],
-              ] as const).map(([key, title, desc]) => (
-                <div key={key} className="flex items-center justify-between gap-4 rounded-xl border border-black/10 bg-white px-4 py-3">
-                  <div>
-                    <p className="text-xs font-black text-black">{title}</p>
-                    <p className="text-xs font-medium text-gray-500">{desc}</p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={form[key]}
-                    onClick={() => set(key, !form[key])}
-                    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${form[key] ? 'bg-[#A88426]' : 'bg-gray-300'}`}
-                  >
-                    <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${form[key] ? 'left-6' : 'left-1'}`} />
-                  </button>
-                </div>
-              ))}
-              <Field label="Default low-stock limit (units)" error={errors.defaultStockLimit}>
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
-                  className="w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 sm:max-w-[10rem]"
-                  value={form.defaultStockLimit}
-                  onChange={e => set('defaultStockLimit', e.target.value)}
-                />
-                <span className="mt-1.5 block text-[11px] font-medium text-gray-500">
-                  Used for products that have no limit of their own. {Number(form.defaultStockLimit) > 0 ? `They alert at ${Number(form.defaultStockLimit)} or fewer.` : '0 means those products never alert.'}
-                </span>
-              </Field>
-              <button type="button" onClick={testAlarmSound} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 hover:bg-gray-50">
-                <Volume2 size={14} /> Test sound
-              </button>
-            </div>
-          </div>
 
         {/* UPI PAYMENTS */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
@@ -784,6 +689,49 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   bill: 'INV-0001',
                 })}
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* PASSCODES */}
+        <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+          <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
+          <div className="grid grid-cols-1 gap-5">
+            <div className="space-y-4">
+              <div>
+                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Change the passcode for</span>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setPcTarget('staff')} className={`flex-1 rounded-xl border px-3 py-2.5 text-[10px] font-black uppercase tracking-wider transition-colors ${pcTarget === 'staff' ? 'border-[#A88426] bg-[#D4AF37]/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Staff (billing only)</button>
+                  <button type="button" onClick={() => setPcTarget('admin')} className={`flex-1 rounded-xl border px-3 py-2.5 text-[10px] font-black uppercase tracking-wider transition-colors ${pcTarget === 'admin' ? 'border-[#A88426] bg-[#D4AF37]/10 text-shop' : 'border-gray-200 text-gray-800 hover:bg-gray-50'}`}>Admin (full access)</button>
+                </div>
+              </div>
+              <Field label="Current admin passcode *">
+                <PasswordInput autoComplete="off" value={pcCurrent} onChange={v => { setPcCurrent(v); setPcMsg(null); }} />
+              </Field>
+            </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label={`New ${pcTarget} passcode *`}>
+                  <PasswordInput autoComplete="new-password" value={pcNew} onChange={v => { setPcNew(v); setPcMsg(null); }} />
+                </Field>
+                <Field label="Type it again *">
+                  <PasswordInput autoComplete="new-password" value={pcAgain} onChange={v => { setPcAgain(v); setPcMsg(null); }} />
+                </Field>
+              </div>
+              <p className="text-[11px] font-medium text-gray-500">
+                At least 4 characters, no spaces.{pcAgain && pcNew !== pcAgain ? ' The two entries do not match yet.' : ''}
+              </p>
+              <button
+                type="button"
+                onClick={handleChangePasscode}
+                disabled={!pcReady || pcBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#A88426] px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-400"
+              >
+                <KeyRound size={14} /> {pcBusy ? 'Changing…' : `Change ${pcTarget} passcode`}
+              </button>
+              {pcMsg && (
+                <p className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${pcMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>{pcMsg.text}</p>
+              )}
             </div>
           </div>
         </div>

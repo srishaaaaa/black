@@ -617,7 +617,7 @@ export default function OutstandingCredits({
                             <button
                               onClick={() => onViewInvoice(order.id)}
                               className="p-2 text-gray-600 hover:text-black bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
-                              title="View Invoice"
+                              title="View order details"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
@@ -733,7 +733,7 @@ export default function OutstandingCredits({
                                   type="button"
                                   onClick={() => onViewInvoice(order.id)}
                                   className="flex items-center justify-center w-8 h-8 bg-black/5 hover:bg-black/10 text-black rounded-lg transition-colors cursor-pointer"
-                                  title="View Invoice"
+                                  title="View order details"
                                 >
                                   <Eye className="w-4 h-4" />
                                 </button>
@@ -841,7 +841,7 @@ export default function OutstandingCredits({
                         <button
                           onClick={() => onViewInvoice(order.id)}
                           className="p-2 text-gray-600 hover:text-black bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
-                          title="View Invoice"
+                          title="View order details"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -921,7 +921,7 @@ export default function OutstandingCredits({
                                 type="button"
                                 onClick={() => onViewInvoice(order.id)}
                                 className="flex items-center justify-center w-8 h-8 bg-black/5 hover:bg-black/10 text-black rounded-lg transition-colors cursor-pointer"
-                                title="View Invoice"
+                                title="View order details"
                               >
                                 <Eye className="w-4 h-4" />
                               </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import StockAlertSettingsModal from "@/app/components/StockAlertSettingsModal";
 import DateParts from "@/app/components/DateParts";
 import { summarizeCashflow, dedupeAdvance, allocatePayment } from "@/lib/paymentSplit";
 import { buildPaymentRows, paymentModeLabel, advancePaymentSummary, upiViaOf } from "@/lib/paymentRows";
@@ -495,6 +496,7 @@ export default function POSBilling() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [adjustProduct, setAdjustProduct] = useState<CatalogItem | null>(null);
   const [adjustVariantId, setAdjustVariantId] = useState<string | null>(null);
+  const [showStockAlertSettings, setShowStockAlertSettings] = useState(false);
   const [couponCodeInput, setCouponCodeInput] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; percentage: number; discountAmount: number } | null>(null);
   const [couponValidationMessage, setCouponValidationMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -1690,7 +1692,7 @@ export default function POSBilling() {
     setCouponValidationMessage(null);
   };
 
-  // A product's own "Low Stock Alert" number wins; otherwise the default from Settings applies (0 = no alert).
+  // A product's own "Low Stock Alert" number wins; otherwise the default from Inventory → Stock Alert applies (0 = no alert).
   const stockLimitOf = (p: CatalogItem) =>
     (p.lowStockAlert ?? 0) > 0 ? (p.lowStockAlert as number) : shopPrefs.defaultStockLimit;
   // A product with variants is low when any variant is at / below its own alert (else the product limit).
@@ -2346,8 +2348,8 @@ export default function POSBilling() {
 
       // Instantly update orders history and open the completed receipt banner
       setOrders((prev) => [mappedOrder, ...prev]);
+      // Show the Bill Generated popup only; its View button opens the invoice preview.
       setCompletedBillData(mappedOrder as any);
-      setActiveInvoiceData(mappedOrder as any);
 
       // Non-blocking sync with backend database in the background
       fetchProducts()
@@ -4307,7 +4309,7 @@ export default function POSBilling() {
                               type="number"
                               min="0"
                               aria-label="Variant low stock alert"
-                              title="Alert when this variant's stock falls to this number. Blank uses the default from Settings."
+                              title="Alert when this variant's stock falls to this number. Blank uses the default in Inventory → Stock Alert."
                               placeholder={String(shopPrefs.defaultStockLimit || 0)}
                               className={pfInput}
                               value={v.alert}
@@ -4335,7 +4337,7 @@ export default function POSBilling() {
                       <Plus className="w-3.5 h-3.5" /> Add Variant
                     </button>
                     <p className={pfHint}>
-                      Barcodes for each size / colour are made from Inventory → Show variants. Each variant needs a price; cost is optional. Blank alert uses the default from Settings. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
+                      Barcodes for each size / colour are made from Inventory → Show variants. Each variant needs a price; cost is optional. Blank alert uses the default in Inventory → Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
                     </p>
                   </div>
                 )}
@@ -9099,6 +9101,12 @@ export default function POSBilling() {
                         <Tag className="w-4 h-4" /> Categories
                       </button>
                       <button
+                        onClick={() => setShowStockAlertSettings(true)}
+                        className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-black/10 bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-black hover:border-[#A88426] hover:text-[#A88426] transition-colors cursor-pointer"
+                      >
+                        <Bell className="w-4 h-4" /> Stock Alert
+                      </button>
+                      <button
                         onClick={() => {
                           resetCatalogForm();
                           setEditingCatalogId(null);
@@ -9150,7 +9158,14 @@ export default function POSBilling() {
               {!shopPrefs.lowStockAlarm ? (
                 <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-xs font-semibold text-black/60">
                   <Bell className="w-4 h-4 text-gray-400" />
-                  Stock alerts are switched off. Turn them on in Settings &rarr; Inventory Stock Alert.
+                  Stock alerts are switched off.
+                  <button
+                    type="button"
+                    onClick={() => setShowStockAlertSettings(true)}
+                    className="font-black text-[#A88426] hover:text-[#8A6A1E] underline-offset-2 hover:underline cursor-pointer"
+                  >
+                    Turn them on
+                  </button>
                 </div>
               ) : lowStockProducts.length > 0 ? (
                 <div className="rounded-2xl border border-[#F59E0B]/40 bg-gradient-to-r from-[#FEF3C7] to-white px-4 py-3 shadow-sm">
@@ -9853,8 +9868,13 @@ export default function POSBilling() {
                   o.invoice_no === clean ||
                   (o.id && o.id.includes(clean))
                 );
-                setActiveInvoiceData(found || null);
-                setActiveInvoiceId(invId);
+                // Same Order Details popup as the eye button in Order History.
+                if (found) {
+                  setSelectedOrder(found);
+                } else {
+                  setActiveInvoiceData(null);
+                  setActiveInvoiceId(invId);
+                }
               }}
               onPrintInvoice={(invId) => setPrintModalData({ id: invId, type: "invoice" })}
               onDeleteOrder={(orderId) => void handleDeleteOrder(orderId)}
@@ -9885,6 +9905,7 @@ export default function POSBilling() {
           onSuccess={() => void fetchData()}
         />
         )}
+        {showStockAlertSettings && <StockAlertSettingsModal onClose={() => setShowStockAlertSettings(false)} />}
         <LowStockAlarmModal
           items={lowStockItems}
           sound={shopPrefs.alarmSound}
