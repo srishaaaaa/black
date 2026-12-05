@@ -1,6 +1,5 @@
 "use client";
 
-import { generateItemCode } from "@/lib/barcode";
 import DateParts from "@/app/components/DateParts";
 import { summarizeCashflow, dedupeAdvance, allocatePayment } from "@/lib/paymentSplit";
 import { buildPaymentRows, paymentModeLabel, advancePaymentSummary, upiViaOf } from "@/lib/paymentRows";
@@ -1331,8 +1330,8 @@ export default function POSBilling() {
       (catItem.variants || []).map((v) => ({
         id: v.id,
         name: v.name,
-        price: v.price === null ? "" : String(v.price),
-        cost: v.cost === null ? "" : String(v.cost),
+        price: v.price !== null ? String(v.price) : catItem.price ? String(catItem.price) : "",
+        cost: v.cost !== null ? String(v.cost) : catItem.purchasePrice ? String(catItem.purchasePrice) : "",
         stock: v.stock,
         barcode: v.barcode || "",
         alert: v.lowStockAlert ? String(v.lowStockAlert) : "",
@@ -1435,8 +1434,8 @@ export default function POSBilling() {
         {
           id: newVariantId(),
           name: "",
-          price: "",
-          cost: "",
+          price: newCatPrice === "" ? "" : String(newCatPrice),
+          cost: newCatCost === "" ? "" : String(newCatCost),
           stock: Number(newCatStock) || 0,
           barcode: "",
           alert: "",
@@ -1511,6 +1510,19 @@ export default function POSBilling() {
       return;
     }
 
+    // With variants, every size / colour carries its own price; the product shows the lowest.
+    if (newCatHasVariants) {
+      const noPrice = variants.find((v) => v.price === null || !(Number(v.price) > 0));
+      if (noPrice) {
+        alert(`Enter a price for "${noPrice.name}". With variants, each size / colour needs its own price.`);
+        return;
+      }
+    }
+    const lowest = (list: (number | null)[]) => {
+      const nums = list.filter((n): n is number => n !== null && Number.isFinite(n));
+      return nums.length ? Math.min(...nums) : 0;
+    };
+
     const stockQty = newCatHasVariants
       ? variants.reduce((sum, v) => sum + v.stock, 0)
       : Math.max(0, Math.floor(Number(newCatStock) || 0));
@@ -1521,8 +1533,8 @@ export default function POSBilling() {
       category: newCatCategory.trim() || "General",
       gst_rate: 0,
       hsn_code: null,
-      selling_price: newCatPrice === "" ? 0 : Number(newCatPrice),
-      purchase_price: newCatCost === "" ? 0 : Number(newCatCost),
+      selling_price: newCatHasVariants ? lowest(variants.map((v) => v.price)) : newCatPrice === "" ? 0 : Number(newCatPrice),
+      purchase_price: newCatHasVariants ? lowest(variants.map((v) => v.cost)) : newCatCost === "" ? 0 : Number(newCatCost),
       stock_quantity: stockQty,
       low_stock_alert: Math.max(0, Math.floor(Number(newCatLowStock) || 0)),
       barcode: newCatBarcode.trim() || null,
@@ -4043,12 +4055,13 @@ export default function POSBilling() {
             </div>
           </div>
         );
-        const numInput = (value: number | "", set: (v: number | "") => void, opts: { float?: boolean; placeholder?: string } = {}) => (
+        const numInput = (value: number | "", set: (v: number | "") => void, opts: { float?: boolean; placeholder?: string; disabled?: boolean } = {}) => (
           <input
             type="number"
             min="0"
+            disabled={opts.disabled}
             placeholder={opts.placeholder ?? (opts.float ? "0.00" : "0")}
-            className={`${pfInput} font-bold`}
+            className={`${pfInput} font-bold disabled:cursor-not-allowed disabled:bg-black/[0.03] disabled:text-black/30 disabled:placeholder:text-black/35 disabled:placeholder:font-semibold`}
             value={value}
             onWheel={(e) => e.currentTarget.blur()}
             onChange={(e) => set(e.target.value === "" ? "" : opts.float ? parseFloat(e.target.value) : parseInt(e.target.value, 10))}
@@ -4131,17 +4144,21 @@ export default function POSBilling() {
 
               {/* 2. Pricing & stock */}
               <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
-                {section("2", "Pricing & Stock", newCatHasVariants ? "With variants these are defaults: used for any size / colour left blank" : "Cost price is for your records only — never used in billing")}
+                {section("2", "Pricing & Stock", newCatHasVariants ? "With variants, price and cost are set for each size / colour below" : "Cost price is for your records only — never used in billing")}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className={variantFieldUnused("price") ? "opacity-40 transition-opacity" : "transition-opacity"}>
+                  <div className={newCatHasVariants ? "opacity-60" : ""}>
                     <label className={pfLabel}>
-                      {newCatHasVariants ? "Default Price (₹)" : <>Selling Price (₹) <span className="text-[#DC2626]">*</span></>}
+                      Selling Price (₹) {!newCatHasVariants && <span className="text-[#DC2626]">*</span>}
                     </label>
-                    {numInput(newCatPrice, setNewCatPrice, { float: true })}
+                    {newCatHasVariants
+                      ? numInput("", () => {}, { float: true, disabled: true, placeholder: "Per variant" })
+                      : numInput(newCatPrice, setNewCatPrice, { float: true })}
                   </div>
-                  <div className={variantFieldUnused("cost") ? "opacity-40 transition-opacity" : "transition-opacity"}>
-                    <label className={pfLabel}>{newCatHasVariants ? "Default Cost (₹)" : "Cost Price (₹)"}</label>
-                    {numInput(newCatCost, setNewCatCost, { float: true })}
+                  <div className={newCatHasVariants ? "opacity-60" : ""}>
+                    <label className={pfLabel}>Cost Price (₹)</label>
+                    {newCatHasVariants
+                      ? numInput("", () => {}, { float: true, disabled: true, placeholder: "Per variant" })
+                      : numInput(newCatCost, setNewCatCost, { float: true })}
                   </div>
                   <div>
                     <label className={pfLabel}>Current Stock</label>
@@ -4161,7 +4178,7 @@ export default function POSBilling() {
                 </div>
                 <p className={pfHint}>
                   {newCatHasVariants
-                    ? "Stock is the total of all variants. A faded box is not used because every variant has its own value."
+                    ? "Price, cost and stock come from the variants. Default Alert is used for any variant without its own alert."
                     : `Low stock alert warns you in Inventory when stock falls to this level${shopPrefs.defaultStockLimit > 0 ? ` (0 uses the default of ${shopPrefs.defaultStockLimit})` : ""}.`}
                 </p>
               </section>
@@ -4184,8 +4201,8 @@ export default function POSBilling() {
                 {newCatHasVariants && (
                   <div className="space-y-3">
                     <div className="rounded-xl border border-black/5 bg-[#FCFBF7] p-3 space-y-2">
-                      <div className="hidden sm:grid grid-cols-[1.2fr_1.6fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 px-1">
-                        {["Variant", "Barcode", "Price (₹)", "Cost (₹)", "Stock", "Low Stock Alert"].map((h) => (
+                      <div className="hidden sm:grid grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_0.9fr_auto] gap-2 px-1">
+                        {["Variant", "Price (₹)", "Cost (₹)", "Stock", "Low Stock Alert"].map((h) => (
                           <span key={h} className="text-[9px] font-black text-black uppercase tracking-wider">
                             {h}
                           </span>
@@ -4200,7 +4217,7 @@ export default function POSBilling() {
                         return (
                           <div
                             key={v.id}
-                            className="grid grid-cols-2 sm:grid-cols-[1.2fr_1.6fr_0.8fr_0.8fr_0.7fr_0.8fr_auto] gap-2 items-center"
+                            className="grid grid-cols-2 sm:grid-cols-[1.4fr_0.9fr_0.9fr_0.8fr_0.9fr_auto] gap-2 items-center"
                           >
                             <input
                               type="text"
@@ -4210,30 +4227,11 @@ export default function POSBilling() {
                               value={v.name}
                               onChange={(e) => updateVariantDraft(v.id, { name: e.target.value })}
                             />
-                            <div className="flex items-center gap-1.5 col-span-2 sm:col-span-1 min-w-0">
-                              <input
-                                type="text"
-                                placeholder="Scan / generate"
-                                aria-label="Variant barcode"
-                                className={`${pfInput} min-w-0 flex-1 font-mono uppercase placeholder:normal-case placeholder:font-sans`}
-                                value={v.barcode}
-                                onChange={(e) => updateVariantDraft(v.id, { barcode: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "") })}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => updateVariantDraft(v.id, { barcode: generateItemCode() })}
-                                title="Generate a new barcode"
-                                aria-label="Generate barcode"
-                                className="w-10 self-stretch shrink-0 flex items-center justify-center rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
-                              >
-                                <ScanBarcode className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
                             <input
                               type="number"
                               min="0"
                               aria-label="Variant price"
-                              placeholder={newCatPrice === "" ? "Price" : String(newCatPrice)}
+                              placeholder="Price *"
                               className={pfInput}
                               value={v.price}
                               onWheel={(e) => e.currentTarget.blur()}
@@ -4243,7 +4241,7 @@ export default function POSBilling() {
                               type="number"
                               min="0"
                               aria-label="Variant cost"
-                              placeholder={newCatCost === "" ? "Cost" : String(newCatCost)}
+                              placeholder="Cost"
                               className={pfInput}
                               value={v.cost}
                               onWheel={(e) => e.currentTarget.blur()}
@@ -4301,7 +4299,7 @@ export default function POSBilling() {
                       <Plus className="w-3.5 h-3.5" /> Add Variant
                     </button>
                     <p className={pfHint}>
-                      Give each size / colour its own barcode (scan one in, or tap the barcode button to generate). Blank price or cost uses the product&apos;s selling / cost price. Blank alert uses the product&apos;s Low Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
+                      Barcodes for each size / colour are made from Inventory → Show variants. Each variant needs a price; cost is optional. Blank alert uses the product&apos;s Low Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
                     </p>
                   </div>
                 )}
@@ -4367,10 +4365,10 @@ export default function POSBilling() {
                 className="w-11 h-11 rounded-xl bg-black object-cover flex-shrink-0 ring-1 ring-[#D4AF37]/60"
               />
               <div>
-                <span className="font-black text-sm tracking-tight text-[#FFFFFF] block leading-tight">
-                  {BRAND_EN.toUpperCase()}
+                <span className="font-serif font-bold text-[15px] tracking-[0.04em] block leading-[1.15] bg-gradient-to-br from-[#F8E7B9] via-[#D4AF37] to-[#A88426] bg-clip-text text-transparent">
+                  {BRAND_EN}
                 </span>
-                <span className="text-[9px] text-white/80 font-bold tracking-wider block mt-0.5">
+                <span className="text-[8px] text-white/60 font-semibold uppercase tracking-[0.3em] block mt-1">
                   {BRAND_SUBTITLE || "Men's Wear"}
                 </span>
               </div>
@@ -9338,9 +9336,31 @@ export default function POSBilling() {
                                 <div className="flex items-center">
                                   <div className="min-w-0">
                                     <p className="truncate text-sm font-black text-black">{p.name}</p>
-                                    <p className="truncate font-mono text-[10px] font-bold text-black/45">
-                                      {p.variants && p.variants.length > 0 ? `${p.variants.length} size${p.variants.length === 1 ? "" : "s"} / colour${p.variants.length === 1 ? "" : "s"}` : code || "No code"}
-                                    </p>
+                                    {(() => {
+                                      const hasVariants = !!(p.variants && p.variants.length > 0);
+                                      const missing = hasVariants ? p.variants!.filter((v) => !(v.barcode || "").trim()).length : 0;
+                                      const noCodePill = (text: string) => (
+                                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-md border border-[#F59E0B]/40 bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#92400E]">
+                                          <ScanBarcode className="w-3 h-3" /> {text}
+                                        </span>
+                                      );
+                                      if (hasVariants) {
+                                        return (
+                                          <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className="font-mono text-[10px] font-bold text-black/45">
+                                              {p.variants!.length} size{p.variants!.length === 1 ? "" : "s"} / colour{p.variants!.length === 1 ? "" : "s"}
+                                            </span>
+                                            {missing > 0 &&
+                                              noCodePill(missing === p.variants!.length ? "Barcode not generated" : `${missing} without barcode`)}
+                                          </div>
+                                        );
+                                      }
+                                      return (p.barcode || "").trim() ? (
+                                        <p className="truncate font-mono text-[10px] font-bold text-black/45">{p.barcode}</p>
+                                      ) : (
+                                        noCodePill("Barcode not generated")
+                                      );
+                                    })()}
                                     {p.variants && p.variants.length > 0 && (
                                       <button
                                         type="button"
@@ -9721,7 +9741,7 @@ export default function POSBilling() {
         {/* Print Settings Modal */}
         {/* STORE SETTINGS TAB */}
         {role === "admin" && activeTab === "store_settings" && (
-          <div className="max-w-7xl mx-auto w-full pb-8">
+          <div className="max-w-7xl mx-auto w-full">
             <StoreSettings
               productsCount={catalog.length}
               categoriesList={categories.map((c: any) => {
