@@ -1266,6 +1266,20 @@ export default function POSBilling() {
       </div>
     ) : null;
 
+  // Same rule as the Outstanding Credits page: a credit bill is settled once it is COMPLETED or marked paid.
+  const outstandingCreditCount = useMemo(
+    () =>
+      orders.filter((o) => {
+        const isCredit = Boolean(
+          o.is_credit ||
+            String(o.payment_mode || o.payment_method || "").toUpperCase() === "CREDIT" ||
+            o.credit_status,
+        );
+        return isCredit && String(o.status || "").toUpperCase() !== ORDER_STATUS.COMPLETED && o.credit_status !== "paid";
+      }).length,
+    [orders],
+  );
+
   const handleScannedItem = (scanned: ScannedItemPayload) => {
     setItems((prev) => {
       const existing = prev.findIndex((i) => i.product_id === scanned.product_id && i.name === scanned.product_name);
@@ -1704,15 +1718,27 @@ export default function POSBilling() {
 
   const lowStockItems = useMemo(() => {
     if (alarmDismissed || !shopPrefs.lowStockAlarm) return [];
+    // A product with sizes / colours is listed per low variant (its own stock and alert), never as a total.
     return catalog
-      .filter((p) => !p.id.startsWith('default-') && typeof p.stockQuantity === 'number' && ((stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p)) || variantIsLow(p)))
-      .map((p) => ({
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        stock: p.stockQuantity ?? 0,
-        alertLimit: stockLimitOf(p),
-      }));
+      .filter((p) => !p.id.startsWith('default-') && typeof p.stockQuantity === 'number')
+      .flatMap((p) => {
+        if (p.variants && p.variants.length > 0) {
+          return p.variants
+            .map((v) => ({ v, lim: (v.lowStockAlert ?? 0) > 0 ? (v.lowStockAlert as number) : stockLimitOf(p) }))
+            .filter(({ v, lim }) => lim > 0 && v.stock <= lim)
+            .map(({ v, lim }) => ({
+              id: `${p.id}::${v.id}`,
+              name: `${p.name} (${v.name})`,
+              category: p.category ? `${p.category} · Size / colour: ${v.name}` : `Size / colour: ${v.name}`,
+              stock: v.stock,
+              alertLimit: lim,
+            }));
+        }
+        const lim = stockLimitOf(p);
+        return lim > 0 && (p.stockQuantity ?? 0) <= lim
+          ? [{ id: p.id, name: p.name, category: p.category, stock: p.stockQuantity ?? 0, alertLimit: lim }]
+          : [];
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalog, alarmDismissed, shopPrefs.lowStockAlarm, shopPrefs.defaultStockLimit]);
 
@@ -4464,9 +4490,9 @@ export default function POSBilling() {
               >
                 <CreditCard className="w-5 h-5 shrink-0" />
                 Outstanding Credits
-                {orders.filter((o: any) => (o.is_credit || o.payment_mode === "CREDIT" || o.credit_status) && o.credit_status !== "paid").length > 0 && (
+                {outstandingCreditCount > 0 && (
                   <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-white text-shop shadow-xs">
-                    {orders.filter((o: any) => (o.is_credit || o.payment_mode === "CREDIT" || o.credit_status) && o.credit_status !== "paid").length}
+                    {outstandingCreditCount}
                   </span>
                 )}
               </button>
@@ -6399,33 +6425,6 @@ export default function POSBilling() {
                     </div>
                   )}
 
-                  <div className="pt-3 border-t border-black/10 grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => printAdvanceReceipt(selectedAdvance.id)}
-                      className="bg-white border border-gray-300 hover:bg-gray-50 text-black py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Printer className="w-3.5 h-3.5 text-shop" />
-                      Print Receipt
-                    </button>
-                    <button
-                      onClick={() =>
-                        shareAdvanceReceiptWhatsApp({
-                          id: selectedAdvance.id,
-                          customerName: selectedAdvance.customer_name || "Guest",
-                          customerPhone: selectedAdvance.customer_phone,
-                          total: Number(selectedAdvance.total_amount) || 0,
-                          deposit: Number(selectedAdvance.deposit_amount) || 0,
-                          balance: balanceRemaining(selectedAdvance),
-                        })
-                      }
-                      className="bg-[#10B981] hover:bg-[#059669] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.012c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-                    </svg>
-                    Share Receipt
-                  </button>
-                </div>
               </div>
             )}
           </div>
@@ -8427,50 +8426,33 @@ export default function POSBilling() {
 
         {role === "admin" && activeTab === "expenses" && (
           <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 pr-2 animate-in fade-in duration-300">
-            {/* Header */}
-            <div className="mb-6 space-y-4">
+            {/* Header (matches Advance Orders) */}
+            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
               <div>
-                <h2 className="text-[28px] font-black text-black tracking-tight leading-tight">
-                  Expense Tracker
-                </h2>
-                <p className="text-xs text-black/70 font-semibold mt-1">
-                  Record what the shop spends. Expenses are offset against sales
-                  to show your real Net Profit on the dashboard.
-                </p>
+                <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Expense Tracker</h2>
+                <p className="text-xs text-black/70 font-semibold mt-1">Track shop spending against sales</p>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={exportExpensesExcel}
-                    disabled={expenseStats.count === 0}
-                    className="text-[11px] font-black uppercase tracking-wider border-2 border-[#A88426] text-[#A88426] bg-white hover:bg-[#A88426]/10 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
-                  >
-                    <Download className="w-4 h-4" /> Export Excel
-                  </button>
-                  <button
-                    onClick={() => setShowCategoryManager(true)}
-                    className="text-[11px] font-black uppercase tracking-wider border-2 border-[#A88426] text-white bg-[#A88426] hover:bg-[#8A6A1E] hover:border-[#8A6A1E] px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
-                  >
-                    <Tag className="w-4 h-4" /> Manage Categories
-                  </button>
-                </div>
-                {/* Period filter */}
-                <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs">
+
+              <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
+                <div className="flex flex-wrap 2xl:flex-nowrap items-center bg-white border border-black/10 rounded-2xl p-1.5 gap-0.5 shadow-xs max-w-full">
                   <span className="text-[9px] font-black text-black uppercase tracking-wider px-2">Period:</span>
                   {(
                     [
+                      ["all", "All Time"],
                       ["today", "Today"],
-                      ["week", "Week"],
-                      ["month", "Month"],
-                      ["year", "Year"],
-                      ["all", "All"],
-                      ["custom", "Custom"],
+                      ["week", "This Week"],
+                      ["month", "This Month"],
+                      ["year", "This Year"],
                     ] as [PeriodKey, string][]
                   ).map(([key, label]) => (
                     <button
                       key={key}
-                      onClick={() => setExpensePeriod(key)}
-                      className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                      onClick={() => {
+                        setExpensePeriod(key);
+                        setExpenseStartDate(localToday());
+                        setExpenseEndDate(localToday());
+                      }}
+                      className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                         expensePeriod === key ? "bg-[#A88426] text-white shadow-sm" : "text-black hover:bg-black/5"
                       }`}
                     >
@@ -8478,80 +8460,60 @@ export default function POSBilling() {
                     </button>
                   ))}
                 </div>
+
+                <div className="flex flex-wrap 2xl:flex-nowrap items-center bg-white border border-black/10 rounded-2xl px-3 py-2 gap-3 shadow-xs">
+                  <label className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-black">From:</span>
+                    <DateParts
+                      value={expenseStartDate}
+                      onChange={(v: string) => {
+                        setExpensePeriod("custom");
+                        setExpenseStartDate(v);
+                      }}
+                    />
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-black">To:</span>
+                    <DateParts
+                      value={expenseEndDate}
+                      onChange={(v: string) => {
+                        setExpensePeriod("custom");
+                        setExpenseEndDate(v);
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <button
+                  onClick={exportExpensesExcel}
+                  disabled={expenseStats.count === 0}
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <Download className="w-4 h-4" /> Export Excel
+                </button>
               </div>
             </div>
 
-            {expensePeriod === "custom" && (
-              <div className="flex flex-wrap items-end gap-3 mb-6 bg-white border border-black/10 rounded-xl p-4">
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
-                    From
-                  </label>
-                  <DateParts value={expenseStartDate} onChange={(v: string) => setExpenseStartDate(v)} />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#000000] mb-1">
-                    To
-                  </label>
-                  <DateParts value={expenseEndDate} onChange={(v: string) => setExpenseEndDate(v)} />
-                </div>
-              </div>
-            )}
-
-            {/* Summary cards */}
+            {/* Summary cards (match Advance Orders) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              <div className="rounded-2xl p-5 shadow-sm text-white bg-gradient-to-br from-[#A88426] to-[#D4AF37]">
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/90">
-                    Total Expenses
-                  </span>
-                  <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
-                    <Coins className="w-4 h-4 text-white" />
+              {[
+                {
+                  label: "Total Expenses",
+                  value: `₹${expenseStats.total.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                  icon: <Coins className="w-5 h-5 text-[#DC2626]" />,
+                  tile: "bg-[#FEE2E2]",
+                },
+                { label: "Entries", value: String(expenseStats.count), icon: <Receipt className="w-5 h-5 text-[#2563EB]" />, tile: "bg-[#DBEAFE]" },
+                { label: "Top Category", value: expenseStats.topCategory, icon: <Tag className="w-5 h-5 text-[#16A34A]" />, tile: "bg-[#DCFCE7]" },
+              ].map((c) => (
+                <div key={c.label} className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex justify-between items-center gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-black text-[#A88426] uppercase tracking-wider">{c.label}</p>
+                    <p className="text-xl font-black text-black mt-1.5 truncate">{c.value}</p>
                   </div>
+                  <div className={`w-10 h-10 shrink-0 rounded-lg border border-black/5 ${c.tile} flex items-center justify-center`}>{c.icon}</div>
                 </div>
-                <div className="text-2xl font-black">
-                  ₹
-                  {expenseStats.total.toLocaleString("en-IN", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </div>
-                <div className="text-[9px] text-white/80 font-semibold mt-1 uppercase tracking-wider">
-                  {expensePeriod} period
-                </div>
-              </div>
-              <div className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm">
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">
-                    Entries
-                  </span>
-                  <div className="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center">
-                    <Receipt className="w-4 h-4 text-tertiary" />
-                  </div>
-                </div>
-                <div className="text-2xl font-black text-[#000000]">
-                  {expenseStats.count}
-                </div>
-                <div className="text-[9px] text-[#000000] font-semibold mt-1">
-                  Expenses recorded
-                </div>
-              </div>
-              <div className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm">
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">
-                    Top Category
-                  </span>
-                  <div className="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center">
-                    <Tag className="w-4 h-4 text-tertiary" />
-                  </div>
-                </div>
-                <div className="text-lg font-black text-[#000000] truncate">
-                  {expenseStats.topCategory}
-                </div>
-                <div className="text-[9px] text-[#000000] font-semibold mt-1">
-                  Highest spend
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Two-column: add form + category breakdown */}
@@ -9929,7 +9891,7 @@ export default function POSBilling() {
           onAcknowledge={() => setAlarmDismissed(true)}
         />
 
-        <AppFooter className="pt-10" />
+        <AppFooter className="!pt-4" />
       </main>
     </div>
   );

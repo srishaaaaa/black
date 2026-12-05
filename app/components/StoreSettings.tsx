@@ -452,7 +452,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
         <div className="flex flex-col gap-5">
         {/* SHOP PROFILE */}
         <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
@@ -602,7 +602,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         </div>
 
         {/* PASSCODES */}
-        <div className="flex-1 rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
           <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
           <div className="grid grid-cols-1 gap-5">
             <div className="space-y-4">
@@ -726,7 +726,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
 
         {/* UPI PAYMENTS */}
-        <div className="flex-1 rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
           <SectionTitle icon={<QrCode size={18} />} title="UPI Payments" hint="Used for the billing QR code and the WhatsApp payment link" />
           <div className="space-y-5">
             <Field label="UPI ID" error={errors.upiId}>
