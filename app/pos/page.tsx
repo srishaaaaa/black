@@ -4382,7 +4382,7 @@ export default function POSBilling() {
                 className="w-11 h-11 rounded-xl bg-black object-cover flex-shrink-0 ring-1 ring-[#D4AF37]/60"
               />
               <div>
-                <span className="font-serif font-bold text-[15px] tracking-[0.04em] block leading-[1.15] bg-gradient-to-br from-[#F8E7B9] via-[#D4AF37] to-[#A88426] bg-clip-text text-transparent">
+                <span className="font-black text-sm uppercase tracking-tight block leading-tight bg-gradient-to-br from-[#F8E7B9] via-[#D4AF37] to-[#A88426] bg-clip-text text-transparent">
                   {BRAND_EN}
                 </span>
                 <span className="text-[8px] text-white/60 font-semibold uppercase tracking-[0.3em] block mt-1">
@@ -9402,6 +9402,8 @@ export default function POSBilling() {
                               <td className="px-4 py-3.5 text-right">
                                 {isService ? (
                                   <span className="text-xs font-bold text-black/40">—</span>
+                                ) : p.variants && p.variants.length > 0 ? (
+                                  <span title="See each size / colour in the variant rows" className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">Variant</span>
                                 ) : (
                                   <div className="flex flex-col items-end">
                                     <span className={`inline-flex items-center gap-1.5 text-base font-black ${stock <= 0 ? "text-[#DC2626]" : low ? "text-[#B45309]" : "text-black"}`}>
@@ -9441,7 +9443,9 @@ export default function POSBilling() {
                                 })()}
                               </td>
                               <td className="px-4 py-3.5 text-right text-sm font-black text-black">
-                                ₹{productStockValue(p).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                                {p.variants && p.variants.length > 0
+                                  ? <span title="See each size / colour in the variant rows" className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">Variant</span>
+                                  : `₹${productStockValue(p).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`}
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="flex flex-col items-start gap-1">
