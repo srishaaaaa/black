@@ -494,6 +494,7 @@ export default function POSBilling() {
   >("billing");
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [adjustProduct, setAdjustProduct] = useState<CatalogItem | null>(null);
+  const [adjustVariantId, setAdjustVariantId] = useState<string | null>(null);
   const [couponCodeInput, setCouponCodeInput] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; percentage: number; discountAmount: number } | null>(null);
   const [couponValidationMessage, setCouponValidationMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -9417,6 +9418,16 @@ export default function POSBilling() {
                                   const short = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
                                   const pr = productRange(p, "price");
                                   const co = productRange(p, "cost");
+                                  if (p.variants && p.variants.length > 0) {
+                                    return (
+                                      <span
+                                        title="Each size / colour has its own price: see the variant rows"
+                                        className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]"
+                                      >
+                                        Variant
+                                      </span>
+                                    );
+                                  }
                                   return (
                                     <>
                                       <p className="text-sm font-black text-[#A88426] whitespace-nowrap">
@@ -9446,7 +9457,10 @@ export default function POSBilling() {
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
-                                    onClick={() => setAdjustProduct(p)}
+                                    onClick={() => {
+                                      setAdjustVariantId(null);
+                                      setAdjustProduct(p);
+                                    }}
                                     title="Adjust stock"
                                     className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-[#D4AF37]/15 hover:bg-[#D4AF37]/30 text-[#8A6A1E]"
                                   >
@@ -9546,16 +9560,28 @@ export default function POSBilling() {
                                       <span className={`rounded-lg border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${vStatus.cls}`}>{vStatus.label}</span>
                                     </td>
                                     <td className="px-4 py-2.5 text-right">
+                                      <div className="flex justify-end items-center gap-1.5">
+                                      <button
+                                        onClick={() => {
+                                          setAdjustVariantId(v.id);
+                                          setAdjustProduct(p);
+                                        }}
+                                        title={`Adjust stock for ${v.name}`}
+                                        className="flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer bg-[#D4AF37]/15 hover:bg-[#D4AF37]/30 text-[#8A6A1E]"
+                                      >
+                                        <SlidersHorizontal className="w-4 h-4" />
+                                      </button>
                                       <button
                                         onClick={() => {
                                           setBarcodeForProductId(`${p.id}::${v.id}`);
                                           setShowBarcodeModal(true);
                                         }}
                                         title={v.barcode ? `Print labels for the ${v.stock} in stock` : "Create a barcode and print labels"}
-                                        className="inline-flex items-center gap-1.5 rounded-lg bg-black/5 hover:bg-black/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-black transition-colors cursor-pointer"
+                                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-black/5 hover:bg-black/10 px-2.5 text-[10px] font-black uppercase tracking-wider text-black transition-colors cursor-pointer"
                                       >
                                         <ScanBarcode className="w-3.5 h-3.5" /> {v.barcode ? "Print" : "Create"}
                                       </button>
+                                      </div>
                                     </td>
                                   </tr>
                                 );
@@ -9890,10 +9916,14 @@ export default function POSBilling() {
 
         {adjustProduct && (
         <StockAdjustmentModal
-          key={adjustProduct.id}
+          key={`${adjustProduct.id}::${adjustVariantId ?? ""}`}
           isOpen={!!adjustProduct}
           product={adjustProduct}
-          onClose={() => setAdjustProduct(null)}
+          initialVariantId={adjustVariantId}
+          onClose={() => {
+            setAdjustProduct(null);
+            setAdjustVariantId(null);
+          }}
           onSuccess={() => void fetchData()}
         />
         )}

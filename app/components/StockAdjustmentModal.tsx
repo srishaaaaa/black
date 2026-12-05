@@ -29,6 +29,8 @@ interface StockAdjustmentModalProps {
     price?: number;
     variants?: ProductVariant[];
   } | null;
+  /** Opened from a size / colour row: start with that variant selected. */
+  initialVariantId?: string | null;
 }
 
 type AdjustType = 'RESTOCK' | 'RETURN' | 'DAMAGE' | 'CORRECTION';
@@ -56,12 +58,17 @@ export default function StockAdjustmentModal({
   onClose,
   onSuccess,
   product,
+  initialVariantId,
 }: StockAdjustmentModalProps) {
   const [adjustmentType, setAdjustmentType] = useState<AdjustType>('RESTOCK');
   const [qty, setQty] = useState<number | ''>('');
   const [reason, setReason] = useState('');
   // The parent mounts this modal fresh for each product, so state starts clean.
-  const [variantId, setVariantId] = useState<string>(() => product?.variants?.[0]?.id ?? '');
+  const [variantId, setVariantId] = useState<string>(() =>
+    initialVariantId && product?.variants?.some((v) => v.id === initialVariantId)
+      ? initialVariantId
+      : product?.variants?.[0]?.id ?? ''
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
