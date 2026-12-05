@@ -9906,8 +9906,9 @@ export default function POSBilling() {
         />
         )}
         {showStockAlertSettings && <StockAlertSettingsModal onClose={() => setShowStockAlertSettings(false)} />}
+        {/* The low-stock alarm (pop-up and sound) only runs on the Inventory page. */}
         <LowStockAlarmModal
-          items={lowStockItems}
+          items={activeTab === "inventory" ? lowStockItems : []}
           sound={shopPrefs.alarmSound}
           onAcknowledge={() => setAlarmDismissed(true)}
         />
