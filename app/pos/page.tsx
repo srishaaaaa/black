@@ -502,6 +502,12 @@ export default function POSBilling() {
   const [couponValidationMessage, setCouponValidationMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState<boolean>(false);
   const [alarmDismissed, setAlarmDismissed] = useState<boolean>(false);
+  // Acknowledging the alarm quiets it for this visit only: it re-arms each time Inventory is opened again.
+  const [alarmTab, setAlarmTab] = useState(activeTab);
+  if (alarmTab !== activeTab) {
+    setAlarmTab(activeTab);
+    if (activeTab === "inventory") setAlarmDismissed(false);
+  }
   const [isOnline, setIsOnline] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -1680,14 +1686,15 @@ export default function POSBilling() {
     setCouponValidationMessage(null);
   };
 
-  // A product's own "Low Stock Alert" number wins; otherwise the default from Inventory → Stock Alert applies (0 = no alert).
+  // A product's own "Low Stock Alert" number wins; otherwise the default from Stock Alert settings applies.
+  // With a limit of 0 an item still alerts once it is out of stock.
   const stockLimitOf = (p: CatalogItem) =>
     (p.lowStockAlert ?? 0) > 0 ? (p.lowStockAlert as number) : shopPrefs.defaultStockLimit;
   // A product with variants is low when any variant is at / below its own alert (else the product limit).
   const variantIsLow = (p: CatalogItem) =>
     (p.variants || []).some((v) => {
       const lim = (v.lowStockAlert ?? 0) > 0 ? (v.lowStockAlert as number) : stockLimitOf(p);
-      return lim > 0 && v.stock <= lim;
+      return v.stock <= lim;
     });
 
   // Money figures for a product: with variants they come from each size / colour, not the product row.
@@ -1710,12 +1717,12 @@ export default function POSBilling() {
     if (alarmDismissed || !shopPrefs.lowStockAlarm) return [];
     // A product with sizes / colours is listed per low variant (its own stock and alert), never as a total.
     return catalog
-      .filter((p) => !p.id.startsWith('default-') && typeof p.stockQuantity === 'number')
+      .filter((p) => !p.id.startsWith('default-') && p.itemType !== 'service' && typeof p.stockQuantity === 'number')
       .flatMap((p) => {
         if (p.variants && p.variants.length > 0) {
           return p.variants
             .map((v) => ({ v, lim: (v.lowStockAlert ?? 0) > 0 ? (v.lowStockAlert as number) : stockLimitOf(p) }))
-            .filter(({ v, lim }) => lim > 0 && v.stock <= lim)
+            .filter(({ v, lim }) => v.stock <= lim)
             .map(({ v, lim }) => ({
               id: `${p.id}::${v.id}`,
               name: `${p.name} (${v.name})`,
@@ -1725,7 +1732,7 @@ export default function POSBilling() {
             }));
         }
         const lim = stockLimitOf(p);
-        return lim > 0 && (p.stockQuantity ?? 0) <= lim
+        return (p.stockQuantity ?? 0) <= lim
           ? [{ id: p.id, name: p.name, category: p.category, stock: p.stockQuantity ?? 0, alertLimit: lim }]
           : [];
       });
@@ -3468,10 +3475,11 @@ export default function POSBilling() {
   // Inventory-derived data (pure catalog — stock tracking removed).
   const inventoryProducts = catalog.filter((c) => !c.id.startsWith("default-"));
 
-  // Products at or below their own "Low Stock Alert" number (0 = no alert set for that product).
+  // Products at or below their alert limit; out of stock always counts, even with no limit set.
   const isLowStock = (p: CatalogItem) =>
+    p.itemType !== "service" &&
     typeof p.stockQuantity === "number" &&
-    ((stockLimitOf(p) > 0 && p.stockQuantity <= stockLimitOf(p)) || variantIsLow(p));
+    (p.variants && p.variants.length > 0 ? variantIsLow(p) : p.stockQuantity <= stockLimitOf(p));
   const lowStockProducts = inventoryProducts.filter(isLowStock);
   const outOfStockCount = lowStockProducts.filter((p) => (p.stockQuantity ?? 0) <= 0).length;
 
@@ -9283,7 +9291,7 @@ export default function POSBilling() {
                             {(() => {
                               const stock = Number(p.stockQuantity ?? 0);
                               const limit = stockLimitOf(p);
-                              const low = p.variants && p.variants.length > 0 ? variantIsLow(p) : limit > 0 && stock <= limit;
+                              const low = p.variants && p.variants.length > 0 ? variantIsLow(p) : p.itemType !== "service" && stock <= limit;
                               const isService = p.itemType === "service";
                               const status = isService
                                 ? { label: "Service", cls: "bg-[#F4F4F5] text-[#52525B] border-black/10" }

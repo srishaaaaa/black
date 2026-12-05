@@ -110,7 +110,7 @@ export default function StockAlertSettingsModal({ onClose }: { onClose: () => vo
             />
             <span className="mt-1.5 block text-[11px] font-medium text-black/50">
               Used for products and sizes without their own alert.{" "}
-              {limitOk && limitNum > 0 ? `They alert at ${limitNum} or fewer.` : "0 means those never alert."}
+              {limitOk && limitNum > 0 ? `They alert at ${limitNum} or fewer.` : "0 means they alert only when out of stock."}
             </span>
           </label>
           <button

@@ -675,7 +675,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   onChange={e => set('defaultStockLimit', e.target.value)}
                 />
                 <span className="mt-1.5 block text-[11px] font-medium text-gray-500">
-                  Used for products that have no limit of their own. {Number(form.defaultStockLimit) > 0 ? `They alert at ${Number(form.defaultStockLimit)} or fewer.` : '0 means those products never alert.'}
+                  Used for products that have no limit of their own. {Number(form.defaultStockLimit) > 0 ? `They alert at ${Number(form.defaultStockLimit)} or fewer.` : '0 means they alert only when out of stock.'}
                 </span>
               </Field>
               <button type="button" onClick={testAlarmSound} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 hover:bg-gray-50">
