@@ -1335,7 +1335,7 @@ export default function POSBilling() {
         cost: v.cost !== null ? String(v.cost) : catItem.purchasePrice ? String(catItem.purchasePrice) : "",
         stock: v.stock,
         barcode: v.barcode || "",
-        alert: v.lowStockAlert ? String(v.lowStockAlert) : "",
+        alert: v.lowStockAlert ? String(v.lowStockAlert) : catItem.lowStockAlert ? String(catItem.lowStockAlert) : "",
       })),
     );
     setNewCatShowInBilling(catItem.showInBilling !== false);
@@ -1439,22 +1439,13 @@ export default function POSBilling() {
           cost: newCatCost === "" ? "" : String(newCatCost),
           stock: Number(newCatStock) || 0,
           barcode: "",
-          alert: "",
+          alert: Number(newCatLowStock) > 0 ? String(newCatLowStock) : "",
         },
       ]);
     }
     if (!on) setNewCatStock(variantStockTotal || Number(newCatStock) || 0);
   };
 
-  // With variants on, a product-level price / cost / alert is only a fallback; it is unused once every variant has its own.
-  const variantFieldUnused = (k: "price" | "cost" | "alert") => {
-    const named = newCatVariants.filter((v) => v.name.trim());
-    return (
-      newCatHasVariants &&
-      named.length > 0 &&
-      named.every((v) => (k === "alert" ? Number(v.alert) > 0 : String(v[k]).trim() !== ""))
-    );
-  };
   const updateVariantDraft = (id: string, patch: Partial<VariantDraft>) =>
     setNewCatVariants((prev) =>
       prev.map((v) => (v.id === id ? { ...v, ...patch } : v)),
@@ -1537,7 +1528,7 @@ export default function POSBilling() {
       selling_price: newCatHasVariants ? lowest(variants.map((v) => v.price)) : newCatPrice === "" ? 0 : Number(newCatPrice),
       purchase_price: newCatHasVariants ? lowest(variants.map((v) => v.cost)) : newCatCost === "" ? 0 : Number(newCatCost),
       stock_quantity: stockQty,
-      low_stock_alert: Math.max(0, Math.floor(Number(newCatLowStock) || 0)),
+      low_stock_alert: newCatHasVariants ? 0 : Math.max(0, Math.floor(Number(newCatLowStock) || 0)),
       barcode: newCatBarcode.trim() || null,
       name_ta: newCatNameTa.trim() || null,
       variants,
@@ -4188,14 +4179,16 @@ export default function POSBilling() {
                       numInput(newCatStock, setNewCatStock)
                     )}
                   </div>
-                  <div className={variantFieldUnused("alert") ? "opacity-40 transition-opacity" : "transition-opacity"}>
-                    <label className={pfLabel}>{newCatHasVariants ? "Default Alert" : "Low Stock Alert"}</label>
-                    {numInput(newCatLowStock, setNewCatLowStock, { placeholder: String(shopPrefs.defaultStockLimit || 0) })}
+                  <div className={newCatHasVariants ? "opacity-60" : ""}>
+                    <label className={pfLabel}>Low Stock Alert</label>
+                    {newCatHasVariants
+                      ? numInput("", () => {}, { disabled: true, placeholder: "Per variant" })
+                      : numInput(newCatLowStock, setNewCatLowStock, { placeholder: String(shopPrefs.defaultStockLimit || 0) })}
                   </div>
                 </div>
                 <p className={pfHint}>
                   {newCatHasVariants
-                    ? "Price, cost and stock come from the variants. Default Alert is used for any variant without its own alert."
+                    ? "Price, cost and stock come from the variants. Low stock alert is also set per variant."
                     : `Low stock alert warns you in Inventory when stock falls to this level${shopPrefs.defaultStockLimit > 0 ? ` (0 uses the default of ${shopPrefs.defaultStockLimit})` : ""}.`}
                 </p>
               </section>
@@ -4228,7 +4221,7 @@ export default function POSBilling() {
                       </div>
                       {newCatVariants.map((v) => {
                         const own = Number(v.alert) > 0 ? Number(v.alert) : 0;
-                        const limit = own || (Number(newCatLowStock) > 0 ? Number(newCatLowStock) : shopPrefs.defaultStockLimit);
+                        const limit = own || shopPrefs.defaultStockLimit;
                         const qty = v.stock === "" ? 0 : Number(v.stock);
                         const state = qty <= 0 ? "out" : limit > 0 && qty <= limit ? "low" : "ok";
                         return (
@@ -4288,8 +4281,8 @@ export default function POSBilling() {
                               type="number"
                               min="0"
                               aria-label="Variant low stock alert"
-                              title="Alert when this variant's stock falls to this number. Blank uses the product's alert."
-                              placeholder={String(Number(newCatLowStock) > 0 ? Number(newCatLowStock) : shopPrefs.defaultStockLimit || 0)}
+                              title="Alert when this variant's stock falls to this number. Blank uses the default from Settings."
+                              placeholder={String(shopPrefs.defaultStockLimit || 0)}
                               className={pfInput}
                               value={v.alert}
                               onWheel={(e) => e.currentTarget.blur()}
@@ -4316,7 +4309,7 @@ export default function POSBilling() {
                       <Plus className="w-3.5 h-3.5" /> Add Variant
                     </button>
                     <p className={pfHint}>
-                      Barcodes for each size / colour are made from Inventory → Show variants. Each variant needs a price; cost is optional. Blank alert uses the product&apos;s Low Stock Alert. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
+                      Barcodes for each size / colour are made from Inventory → Show variants. Each variant needs a price; cost is optional. Blank alert uses the default from Settings. The dot shows green (in stock), amber (low) or red (out). Product stock is the total of all variants.
                     </p>
                   </div>
                 )}
