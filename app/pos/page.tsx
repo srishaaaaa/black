@@ -117,7 +117,7 @@ import { getCustomerProfile, saveCustomerBirthday } from "@/app/pos/birthdayActi
 import InvoiceModal from "@/app/components/InvoiceModal";
 import PrintSettingsModal from "@/app/components/PrintSettingsModal";
 import { checkCoupon, adjustProductStock } from "@/app/pos/actions";
-import { BRAND_EN, BRAND_SUBTITLE, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_LOGO, DEFAULT_SHOP_PROFILE } from "@/lib/brand";
+import { BRAND_EN, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_LOGO, DEFAULT_SHOP_PROFILE } from "@/lib/brand";
 import { calculateTaxAndTotals, formatINR } from "@/lib/money";
 import { getOrderTotals, calculateOrderTotals, calculateBillTotals } from "@/lib/orderTotals";
 import { ORDER_STATUS } from "@/lib/orderStatus";
@@ -4381,14 +4381,13 @@ export default function POSBilling() {
                 alt="Mr.Black men's wear"
                 className="w-11 h-11 rounded-xl bg-black object-cover flex-shrink-0 ring-1 ring-[#D4AF37]/60"
               />
-              <div>
-                <span className="font-black text-sm uppercase tracking-tight block leading-tight bg-gradient-to-br from-[#F8E7B9] via-[#D4AF37] to-[#A88426] bg-clip-text text-transparent">
-                  {BRAND_EN}
-                </span>
-                <span className="text-[8px] text-white/60 font-semibold uppercase tracking-[0.3em] block mt-1">
-                  {BRAND_SUBTITLE || "Men's Wear"}
-                </span>
-              </div>
+              {/* Script wordmark: the dark-on-white print logo, inverted and tinted gold for the black sidebar */}
+              <img
+                src="/logo-print.png"
+                alt={BRAND_EN}
+                className="h-12 w-auto max-w-[150px] object-contain mix-blend-screen"
+                style={{ filter: "invert(1) sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(0.95)" }}
+              />
             </div>
 
             {/* Close Button Inside Sidebar (Mobile) */}
