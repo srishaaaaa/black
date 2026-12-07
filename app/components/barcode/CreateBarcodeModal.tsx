@@ -112,6 +112,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
   // Queue of items to generate (Bottom Table)
   const [queue, setQueue] = useState<BarcodeQueueItem[]>([])
+  // Lets item selection read the queue without being re-run each time the queue changes.
+  const queueRef = useRef(queue)
+  useEffect(() => {
+    queueRef.current = queue
+  }, [queue])
 
   // Submission & Status
   const [generating, setGenerating] = useState(false)
@@ -134,12 +139,12 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     setDropdownOpen(false)
 
     // Already queued: bring its values back into the fields above, which are the only place to edit it.
-    const queued = queue.find(
+    const queued = queueRef.current.find(
       (it) => it.productId === (prod.productId ?? prod.id) && (it.variantId ?? null) === (prod.variantId ?? null)
     )
     if (queued) {
       setItemCode(queued.barcodeValue)
-      setNoOfLabels(String(queued.noOfLabels))
+      setNoOfLabels('1')
       setHeader(queued.header)
       setLine1(queued.line1)
       setLine2(queued.line2)
@@ -155,7 +160,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     setLine1(prod.name)
     setLine2(prod.category || '')
     setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: ₹${prod.price}`)
-  }, [settings.showDiscount, queue])
+  }, [settings.showDiscount])
 
   // Initialize with preselected product if passed
   const preselectDoneRef = useRef<string | null>(null)
@@ -286,6 +291,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
         ? prev.map((it) => (it.id === queuedItem.id ? { ...newItem, id: it.id, selected: it.selected } : it))
         : [...prev, newItem]
     )
+    // The count at the top starts again at 1 for the next entry.
+    setNoOfLabels('1')
     setStatusMessage(null)
   }
 
