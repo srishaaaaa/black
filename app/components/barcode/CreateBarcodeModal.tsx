@@ -816,7 +816,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                         : 'bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] border-[#D4AF37] text-black hover:brightness-110 shadow-lg shadow-[#D4AF37]/30'
                     }`}
                   >
-                    <Plus size={15} /> {isBarcodeAlreadyAssigned ? 'Barcode Already Exists' : queuedItem ? 'Update Queue' : 'Add to Print Queue'}
+                    <Plus size={15} /> {isBarcodeAlreadyAssigned ? 'Barcode Already Exists' : 'Add to Print Queue'}
                   </button>
                 </div>
               </aside>
@@ -1059,10 +1059,10 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                             {(['header', 'line1', 'line2', 'line3', 'line4'] as const).map((k) => (
                               <span
                                 key={k}
-                                title={item[k]}
-                                className="flex h-8 min-w-0 items-center rounded-lg bg-black/[0.04] px-2 text-[11px] font-semibold text-black/70"
+                                title={item[k] || undefined}
+                                className={`flex h-8 min-w-0 items-center rounded-lg border border-black/5 bg-black/[0.03] px-2 text-[11px] font-semibold select-none ${item[k] ? 'text-black' : 'text-black/30'}`}
                               >
-                                <span className="truncate">{item[k] || '—'}</span>
+                                <span className="truncate">{item[k] || (k === 'header' ? 'Header' : `Line ${k.slice(-1)}`)}</span>
                               </span>
                             ))}
                           </div>
