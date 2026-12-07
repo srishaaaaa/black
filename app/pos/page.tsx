@@ -3903,8 +3903,6 @@ export default function POSBilling() {
       "Stock Value (Cost)",
       "Status",
       "Shown in Billing",
-      "Added On",
-      "Product ID",
     ];
     // A leading = keeps Excel from turning long numeric barcodes into 8.9E+12 or dropping leading zeros.
     const asText = (v?: string | null) => (v && /^\d+$/.test(v) ? `="${v}"` : v || "");
@@ -3933,8 +3931,6 @@ export default function POSBilling() {
           isService ? "" : Math.max(0, stock) * cost,
           isService ? "Service" : stock <= 0 ? "Out of Stock" : stock <= limit ? "Low Stock" : "In Stock",
           p.showInBilling === false ? "No" : "Yes",
-          p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-GB").replace(/\//g, "-") : "",
-          p.id,
         ];
       });
     });
