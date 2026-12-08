@@ -1001,7 +1001,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                     ] as const).map(([id, label, value, setter]) => (
                       <div key={id}>
                         <label htmlFor={`barcode-${id}`} className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">{label}</label>
-                        <input id={`barcode-${id}`} name={id} type="text" placeholder={`Enter ${label}`} value={value} onChange={(e) => setter(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20" />
+                        <input id={`barcode-${id}`} name={id} type="text" placeholder={id === 'line4' ? '' : `Enter ${label}`} value={value} onChange={(e) => setter(e.target.value)} disabled={id === 'line4'} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 disabled:bg-black/[0.05] disabled:cursor-not-allowed" />
                       </div>
                     ))}
                   </div>
